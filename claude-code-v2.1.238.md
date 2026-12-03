@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (5건)
+## 신기능 (5건)
 - **`keybindingFlavor` 설정 추가** — `"readline"` 로 두면 프롬프트에서 Ctrl+W 가 Bash 처럼 앞쪽 공백까지 지운다. 기본값 `"classic"` 은 그대로다.
 - **플러그인 마켓플레이스 `headersHelper`** — url 마켓플레이스나 카탈로그 항목에 `headersHelper` 를 두면, 명령을 실행해 HTTP 헤더(예: 단기 토큰)를 만들어 카탈로그·동일 출처 아카이브 요청에 붙인다.
   - 카탈로그 항목의 `headersHelper` 는 해당 플러그인을 설치·업데이트할 때만 실행되고, 실행할 명령을 먼저 보여준다. `claude plugin install/update` 는 `[y/N]` 로 묻는다(`-y` 로 생략).
@@ -14,7 +14,7 @@
 - **`claude self-hosted-runner --proxy-authorization-command` / `--proxy-authorization-file`** — 연결마다 새로 발급한 `Proxy-Authorization` 헤더를 요구하는 egress 프록시용 옵션이다.
 - **크로스 세션 메시징 실패 통보** — 같은 기기의 세션이 수신을 거부하거나(`crossSessionInbound: "refuse"`) 받은편지함이 메시지를 버리면(rate limit·큐 포화) 보낸 세션에 "거부됨"·"드롭됨"이 알려진다. 전에는 조용히 성공으로 보였다.
 
-## 🛠️ 개선/수정 (30건)
+## 개선/수정 (30건)
 - **긴 세션 메모리 누수 수정** — 서브에이전트 도구 결과가 최근 표시 창에서 벗어나면 해제된다. 무한정 늘던 메모리가 잡혔다.
 - **출력 스타일 유지** — 커스텀·프로젝트·플러그인 출력 스타일이 세션 중간에 기본 어조로 되돌아가는 문제를 고쳤다.
 - **`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=true`** — 사용량 한도에 근접했지만 넘지는 않은 계정에서 프롬프트 제안이 꺼지던 문제를 고쳤다.
@@ -48,12 +48,12 @@
 - **프로젝트 `.mcp.json` 의 MCP `headersHelper`** — 프로젝트나 `--add-dir` 에이전트 파일의 인라인 MCP 서버와 함께, 해당 폴더의 신뢰 대화상자를 수락해야 동작한다(`claude -p` 에서도 동일).
 - **MCP `headersHelper` 실행 환경 격리** — 프로젝트 `.mcp.json`·플러그인·에이전트 파일에서 온 helper 는 상속된 자격증명 환경변수 없이 실행된다. user·managed·claude.ai 범위 helper 는 Claude 설정 디렉터리에서 실행된다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"Remote Control 안정화와 `headersHelper` 자격증명 경계"** — 원격 세션이 끊기고 사라지던 경로를 대거 정리하고, 마켓플레이스·MCP 헤더 발급 명령에 신뢰·환경 격리를 걸었다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -96,29 +96,3 @@
 - `claude mcp list` 와 `claude mcp get` 이 비활성 서버를 헬스체크로 연결하지 않고 `⊘ Disabled` 로 표시하도록 변경
 - 프로젝트 `.mcp.json` 의 MCP `headersHelper`, 그리고 프로젝트나 `--add-dir` 에이전트 파일의 인라인 MCP 서버는 이제 해당 폴더의 신뢰 대화상자를 수락했을 것을 요구한다(`claude -p` 에서도 동일)
 - 프로젝트 `.mcp.json`·플러그인·에이전트 파일의 MCP `headersHelper` 는 상속된 자격증명 환경변수 없이 실행된다. user·managed·claude.ai 범위 helper 는 Claude 설정 디렉터리에서 실행된다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. Ctrl+W 를 Bash 방식으로 바꾸기
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전에 추가된 `keybindingFlavor` 를 `"readline"` 로 두면 프롬프트에서 Ctrl+W 가 공백 단위로 지운다. zsh 를 쓰는 환경이라 터미널 습관과 맞고, 긴 경로(`infra-compose/docker-compose.yml` 같은 것)를 지울 때 한 번에 끊긴다. 현재 settings.json 에 이 키가 없으므로 새로 추가한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 비활성 플러그인 정리 + `claude mcp list` 로 상태 확인
-- **파일**: `~/.claude/settings.json` 의 `enabledPlugins`
-- **근거**: `false` 로 꺼둔 플러그인이 6개다(`token-optimizer`, `andrej-karpathy-skills`, `vercel` 등). 그런데 `statusLine` 은 꺼둔 `token-optimizer` 플러그인 캐시 경로의 스크립트를 그대로 가리킨다 — 플러그인을 정리하면 상태줄이 깨진다. 이번 버전에서 `claude mcp list` 가 비활성 서버를 연결 시도 없이 `⊘ Disabled` 로 보여주니, 먼저 목록으로 실제 상태를 확인한 뒤 안 쓰는 항목을 빼고 statusLine 경로를 정리한다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. Bash 훅에 `/tmp` 잔여 파일·zsh 조건문 확인 추가
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 Bash 명령이 kill·타임아웃될 때 남던 `/tmp/claude-*-cwd` 파일을 정리하고, 셸 조건문의 zsh 전용 문법 판정을 개선했다. `deploy-guard.sh` 는 `git push` 를 문자열로 판정하는데 zsh 조건문·따옴표 조합에서 우회될 수 있다. 훅이 `feat/*` push 를 실제로 막는지 한 번 실행해 검증하고, 우회 케이스가 있으면 매칭을 보강한다.
-- **난이도**: ★★☆ (약 20분)
-
-### 4. Remote Control 수신 정책 명시
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전에서 크로스 세션 메시징이 거부·드롭을 발신자에게 알려주게 됐고, `ListAgents`/`SendMessage` 가 서버 모드·IDE 호스트에서도 동작한다. 여러 세션을 병렬로 돌리는 작업 방식(§7.2)이라면 `crossSessionInbound` 를 의도한 값으로 명시해 두는 편이 낫다 — 지금은 설정이 없어 기본값에 의존한다. 원치 않는 메시지를 막으려면 `"refuse"`, 세션 간 조율을 쓰려면 허용값으로 둔다.
-- **난이도**: ★☆☆ (약 10분)

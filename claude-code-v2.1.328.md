@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (8건)
+## 신기능 (8건)
 - **서드파티 플랫폼에서 Opus 4.6·Sonnet 4.6 auto mode 지원** — Amazon Bedrock, Google Cloud Agent Platform, Microsoft Foundry, Claude apps gateway에서 auto mode를 쓸 수 있다. 권한 모드를 지정하지 않은 대화형 세션은 auto mode로 시작한다.
 - **`mcp_tool` hook에 `"onFailure": "block"` 추가** — command·HTTP hook과 같은 방식이다. hook 호출이 실패하면 동작을 막는다.
 - **세션 간 메시지 보류 경고** — 권한 확인을 건너뛰는 세션에서 보낸 메시지는 클라우드 세션이 보류하거나 버릴 수 있다. 이때 경고를 띄운다. VSCode에서도 보류 알림과 허용 설정 파일 링크를 보여준다.
@@ -16,7 +16,7 @@
 - **Self-hosted runner 옵션 추가** — `--repository-folder`, `--hook-label`, `claude --environment`의 `--metadata key=value`를 추가했다. settings.json의 기본 권한 모드를 세션이 무시하는 경우 시작 시 경고한다.
 - **Self-hosted orchestrator 지표 2종** — 대기 사유별 큐 대기 시간과, 원인별 runner 시작 포기 횟수를 집계한다.
 
-## 🛠️ 개선/수정 (14건)
+## 개선/수정 (14건)
 - **zsh Bash 명령 `=` 오류 수정** — `echo ====`, `[ a == b ]`처럼 `=`로 시작하는 단어에서 "not found"로 멈추던 문제를 고쳤다.
 - **자동 compaction 시스템 프롬프트 재구성** — 자동 요약(compaction)도 `/compact`처럼 시스템 프롬프트를 새로 만든다.
 - **`/code-review` 역할 축소·등급 표시** — 버그와 CLAUDE.md 위반만 보고한다. 지적마다 Important / Pre-existing / Nit 등급을 붙이고, 요약 끝에 수정 제안을 넣는다. 재사용·단순화·효율 정리는 `/simplify`가 맡는다.
@@ -32,12 +32,12 @@
 - **subagent 대기 정책** — `CLAUDE_CODE_FORK_SUBAGENT=0`이면 subagent가 자기 하위 subagent를 기다린다. `claude -p`의 대기 상한은 10분이다.
 - **Self-hosted runner 안정성** — 프록시 응답 오인, 임시 디스크 오류 시 데이터 삭제, 토큰 만료, git 인증 등 십수 건을 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"서드파티 auto mode 확대 + Code Mode·runner 안정화"** — Opus 4.6·Sonnet 4.6의 auto mode를 클라우드 플랫폼으로 넓혔다. 많은 수정이 Code Mode와 self-hosted runner의 경계 상황 오류를 다룬다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -185,24 +185,3 @@
 - [VSCode] 다른 세션의 메시지가 보류되면 알림과 함께 이를 허용할 수 있는 설정 파일 링크 추가
 - [VSCode] 패널이 낮거나 명령·URL·설명이 길 때 권한 프롬프트의 No 버튼, 응답 칸, 제목이 잘리던 문제 수정
 - [VSCode] 실패하거나 차단된 tool 호출의 사유가 표시되지 않거나 잘리던 문제, Glob·Grep이 오류를 결과 수로 세던 문제 수정
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. deploy-guard hook이 실패하면 push 차단
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전은 `"onFailure": "block"`을 `mcp_tool` hook까지 넓혔고, command hook에는 이미 같은 옵션이 있다고 밝혔다. 지금 `deploy-guard.sh`는 스크립트 자체가 죽으면(문법 오류, 권한 문제 등) 검사 없이 통과될 수 있다. PreToolUse의 해당 hook 객체에 `"onFailure": "block"`을 추가하면 가드가 고장 났을 때 `feat/*` push가 그냥 나가지 않는다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. CLAUDE.md §7 Review 항목에 `/simplify` 역할 나누기
-- **파일**: `~/.claude/CLAUDE.md`
-- **근거**: `/code-review`가 이제 버그와 CLAUDE.md 위반만 본다. 정리 작업(재사용·단순화·효율)은 `/simplify`로 넘어갔다. §7 "Review" 줄은 `/code-review`만 적고 있어 품질 정리가 빠질 수 있다. "치명 등급: `/code-review`(버그) / 정리 필요 시: `/simplify`"로 둘을 나눠 적는다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. `/code-review` 등급별 처리 기준 명시
-- **파일**: `~/.claude/CLAUDE.md` (§7.1 검증 등급)
-- **근거**: 리뷰 결과에 Important / Pre-existing / Nit 표시가 붙는다. §7.1에 "Important는 반드시 수정, Pre-existing은 보고만, Nit는 생략" 규칙을 한 줄 넣는다. §3 Surgical Changes 원칙에 맞게 지금 바꾼 범위 밖 코드를 건드리지 않게 하고, 검증이 반복되는 시간도 줄인다.
-- **난이도**: ★☆☆ (약 10분)

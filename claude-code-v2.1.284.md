@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (9건)
+## 신기능 (9건)
 - **Claude Sonnet 5.5 추가** — `claude-sonnet-5-5`가 Anthropic API의 기본 Sonnet 모델이 된다. 1M 컨텍스트를 지원한다. 요금은 입력 $2, 출력 $10, 캐시 읽기 $0.20(모두 Mtok당)이다.
 - **auto mode에 "이번만 허용" 선택지 추가** — 작업 디렉토리 밖의 파일을 읽기 전에 묻는 창에 "Yes, but ask again next time"이 생긴다. 이번 한 번만 허용하고, 다음 읽기에서는 다시 묻는다.
 - **gateway 지출 한도를 금액으로 표시** — `/usage`와 status line에 "$271.40 / $500.00 spent this month" 형식으로 나온다. status line의 `rate_limits.spend_limit`에 `used_usd`, `limit_usd`, `period` 필드가 추가된다.
@@ -23,7 +23,7 @@
   - Effort 슬라이더 아래에 Ultracode on/off 스위치가 생긴다.
 - **Claude Tag 기능 추가** — "Opus (latest)"처럼 모델 계열을 고르면 그 계열의 최신 모델을 자동으로 따라간다. 지출 예측 차트에 조직 전체 한도의 사용량이 함께 표시된다.
 
-## 🛠️ 개선/수정 (15건)
+## 개선/수정 (15건)
 - **auto mode 기본 시작** — 권한 모드를 설정하지 않은 터미널·VSCode 세션은 이제 auto mode로 시작한다. `permissions.defaultMode`를 설정하면 그 값이 우선한다.
 - **Ultracode 독립 토글** — `/effort`에서 Tab 또는 `/effort ultracode [on|off]`로 켜고 끈다. 켜도 effort가 xhigh로 강제되지 않고, 어떤 effort 단계에서도 켜진 상태를 유지한다.
 - **응답 스트림 오류 복구** — 스트림이 손상돼 "JSON Parse error"나 "undefined"가 답변에 섞이던 문제를 고쳤다. 이제 재시도하거나 중단된 응답으로 보고한다. thinking 블록 직후의 overloaded 오류도 재시도한다. 연결 끊김 후 재시도는 요청 전체의 재시도 예산을 함께 쓴다.
@@ -45,12 +45,12 @@
 - **VSCode 수정** — Memory 편집 후 Reload 순서, 다른 프로세스가 연 대화의 중복 열기, 서브에이전트 작업 중 접히는 섹션, `/model` 입력, 비ASCII 파일 링크 등을 고쳤다.
 - **Claude Tag·Code Review 개선** — 채널 안내·권한·러너 대기 문구를 개선했다. 제출되지 않은 리뷰가 열려 있어도 Code Review가 포기하지 않고 게시를 재시도한다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"auto mode 기본화와 복원력"** — 권한 모드 기본값이 auto로 바뀌었다. 스트림·컴팩트·MCP 연결 실패에서 스스로 회복하는 능력을 크게 보강했다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -154,24 +154,3 @@
 - [Claude Tag] 관리자 설정의 채널 접근 목록을 개선했다. auto-join 패턴이 붙이는 connector·저장소·플러그인과 각각의 출처를 보여준다.
 - [Claude Tag] 채널 관리자로 저장소를 추가하는 흐름을 개선했다. GitHub 로그인으로 저장소 관리자임을 확인할 수 없으면 GitHub 로그인을 요청한다.
 - [Code Review] GitHub App 아래에 제출되지 않은 리뷰가 PR에 열려 있으면 Code Review가 완료된 리뷰를 게시하지 않고 포기하던 문제를 고쳤다. 이제 먼저 게시를 재시도한다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 권한 기본 모드 명시 고정
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전부터 권한 모드를 정하지 않은 세션은 auto mode로 시작한다. CLAUDE.md는 확인 게이트와 복명복창을 요구한다. 그래서 의도한 모드를 `permissions.defaultMode`에 적어 두어야 업데이트 때 동작이 조용히 바뀌지 않는다. 현재 요약된 설정에서는 이 키가 보이지 않는다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. deploy-guard hook의 차단 사유 로그 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 실패한 hook의 stderr와 상태 코드가 이제 디버그 로그에 남는다. `feat/*` push를 막을 때 차단 사유를 stderr로 쓰고 exit 2로 끝나는지 확인한다. 그런 다음 `claude --debug`로 로그에 사유가 찍히는지 본다. 차단 원인을 추적하기 쉬워진다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. Ultracode 토글 단축키 지정
-- **파일**: `~/.claude/keybindings.json`
-- **근거**: Ultracode가 effort와 독립된 토글이 되었고, `effortSlider:toggleUltracode` 액션을 다시 지정할 수 있다. `effortLevel`을 `xhigh`로 쓰면서 Workflow를 자주 쓰는 환경이므로, 익숙한 키에 붙이면 켜고 끄는 조작이 빨라진다.
-- **난이도**: ★☆☆ (약 10분)

@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (10건)
+## 신기능 (10건)
 - **`sed -i` 처리 방식 변경** — 더 이상 파일 편집 미리보기로 흉내 내지 않는다. 일반 Bash 확인 창을 거쳐 쓴 그대로 실행한다.
   - 다른 Bash 편집처럼 `/rewind`로 되돌릴 수 없다.
 - **`claude ultrareview` 실행 전 작업 폴더 신뢰 확인** — 터미널에서는 신뢰 여부를 묻고, 터미널이 아니면 실행을 거부한다.
@@ -21,7 +21,7 @@
 - **[VSCode] 인증서 검증 실패 시 안내 로그 추가** — TLS를 검사하는 프록시 뒤에 있을 때 무엇을 해야 하는지 로그로 알려준다.
 - **[Self-hosted runner] runner 이동 시 중단된 도구 호출 표시** — 세션이 새 runner로 옮겨가면, 끊긴 도구 호출을 "결과 알 수 없음"으로 표시해 Claude에게 보여준다.
 
-## 🛠️ 개선/수정 (14건)
+## 개선/수정 (14건)
 - **sandbox 우회 구멍 차단** — 셸 시작 파일이 sandbox 밖에서 실행되던 문제, symlink를 거쳐 들어간 경로에 `denyWrite`가 적용되지 않던 문제, `--mcp-config` 파일이 수정되던 문제, Linux에서 백그라운드 명령이 세션보다 오래 남으면 쓰기 차단이 풀리던 문제를 고쳤다.
 - **Bash 권한 검사 강화** — 감싸거나 앞에 무언가 붙인 `cd` 뒤에 git을 실행하는 복합 명령도 이제 확인을 묻는다. 열기에 실패할 수 있는 redirect가 붙은 명령이 설정한 변수를 믿던 문제, subshell이 섞인 명령에서 `Edit(path)` deny 규칙이 redirect를 막지 못하던 문제도 고쳤다.
 - **worktree 격리 우회 차단** — locale 접두어가 붙은 명령과 zsh 산술 명령이 격리 검사를 통과하던 문제를 고쳤다. git replace ref도 무시한다.
@@ -37,12 +37,12 @@
 - **[VSCode] 패널·입력 개선** — 빈 패널 자동 복구, "Untitled" 빈 세션이 쌓이던 문제, 긴 메시지 접기, Ctrl+J 동작, LaTeX 붙여넣기를 고쳤다. Edit·Write 후 대기 시간이 0.75초로 줄었다.
 - **Cloud sessions·Claude Tag·Code Review 수정** — 커넥터 목록, 환경 변수 편집기, Slack 게시 채널 오류와 승인 카드, 리뷰 check 표시 문제를 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"권한·sandbox 구멍 메우기"** — 우회될 수 있던 권한 검사, sandbox, worktree 격리를 대거 막은 보안 정비 버전이다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -125,24 +125,3 @@
 - [Claude Tag] Claude Tag 관리자 설정의 Slack 페이지가 목록 로드에 실패하면 연결된 workspace가 없다고 표시하던 문제 수정. 이제 Retry 버튼과 함께 오류를 보여준다
 - [Code Review] 앞선 check 생성 시도가 실패하면 끝난 리뷰가 pull request에 check를 표시하지 않던 문제 수정. 마지막 시도로 완료된 check를 추가한다
 - [Code Review] `@claude review stop` 뒤에도 실행 중인 리뷰 뒤에 대기하던 push가 리뷰를 시작하던 문제 수정. 이제 그 check는 닫히고 이유를 알려준다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. deploy-guard.sh 우회 패턴 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 감싸거나 접두어가 붙은 `cd` 뒤에 git을 실행하는 복합 명령이 권한 검사를 빠져나가던 문제를 고쳤다. 내 `PreToolUse` hook도 같은 구멍이 있을 수 있다. `cd repo && git push origin feat/x`, `(cd repo; git push origin feat/x)`, `git -C repo push origin feat/x`, `env LANG=C git push origin fix/y`를 hook에 직접 넣어 모두 막히는지 확인하고, 빠지는 패턴은 정규식에 추가한다.
-- **난이도**: ★★☆ (약 20분)
-
-### 2. CLAUDE.md에 `sed -i` 금지 규칙 추가
-- **파일**: `~/.claude/CLAUDE.md`
-- **근거**: 이제 `sed -i`는 그냥 Bash 명령으로 실행되고 `/rewind`로 되돌릴 수 없다. "실수가 잦지 않게" 원칙에 맞게 §3 Surgical Changes에 "파일 수정은 Edit/Write 도구로만 한다. `sed -i`·`perl -i`로 파일을 고치지 않는다(`/rewind` 복원 불가)" 한 줄을 넣는다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. 프로젝트 CLAUDE.md 크기 점검과 핵심 규칙 앞으로 옮기기
-- **파일**: `~/gitlab/**/CLAUDE.md` (EOS-H5·flyff 등 프로젝트별 nested CLAUDE.md)
-- **근거**: 크기 제한을 넘는 nested CLAUDE.md는 이제 앞부분만 읽힌다. 뒤쪽에 있는 ⛔ 규칙(브랜치 정책, CDN 배포 순서 등)은 조용히 빠질 수 있다. `find ~/gitlab -name CLAUDE.md -exec wc -c {} +`로 크기를 확인하고, 큰 파일은 필수 규칙을 맨 위로 올린다. 긴 절차는 별도 문서로 빼고 링크만 남긴다.
-- **난이도**: ★★☆ (약 15분)

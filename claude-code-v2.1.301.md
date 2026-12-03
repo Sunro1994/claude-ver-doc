@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (8건)
+## 신기능 (8건)
 - **사용량 한도 대기 상한 환경변수** — `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS`를 추가했다. 무인 재시도 모드(`CLAUDE_CODE_RETRY_WATCHDOG`)에서 사용량 한도가 너무 먼 시점에 풀리면, 기다리지 않고 요청을 끝낸다.
   - cron처럼 사람이 지켜보지 않는 `claude -p` 작업이 몇 시간씩 멈춰 있는 일을 막는다.
 - **`claude-api` 스킬에 OpenTelemetry 추적 안내 추가** — 추적 데이터를 보낼 곳을 `ant` CLI로 설정하는 방법을 담았다.
@@ -17,7 +17,7 @@
 - **[VSCode] LaTeX 수식 렌더링** — `$$`, 여러 줄 `\[ … \]` 블록, 인라인 `$…$`·`\(…\)` 수식을 그려 준다.
 - **[VSCode] "Get more usage" 링크** — Pro·Max 요금제에서 VS Code와 JetBrains 패널의 사용량 한도 배너에 표시된다.
 
-## 🛠️ 개선/수정 (43건)
+## 개선/수정 (43건)
 - **WorktreeCreate 워크트리 삭제** — 종료할 때 `WorktreeCreate` hook이 만든 워크트리를, push하지 않은 커밋이 있을 수 있는데도 묻지 않고 지우던 문제를 고쳤다.
 - **`fable`·`best` 별칭 폴백** — 최신 Fable 모델을 조직에서 쓸 수 없을 때 에러를 내지 않는다. 이전 Fable 모델로 한 번 다시 시도한다.
 - **디스크 가득 참 오류 문구** — 디스크가 가득 차 로그인을 갱신하지 못할 때 엉뚱하게 "/login 하라"고 안내하던 문제를 고쳤다. 이제 디스크가 원인이니 파일을 지우라고 알려 준다.
@@ -62,12 +62,12 @@
 - **[VSCode] 진단 `[object Object]` 표시** — 규칙 코드(예: MD013) 대신 `[object Object]`가 보이던 문제를 고쳤다.
 - **[VSCode] 받아쓰기 모듈 불필요 로드** — 받아쓰기 기능이 없는 환경에서 받아쓰기 오디오 모듈을 불러오던 문제를 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"무인 실행과 판단 추적의 신뢰성"** — 무인 재시도의 대기 상한, auto mode 판단의 OTel 기록, 조용히 성공으로 넘어가던 실패(Grep·Glob, 워크플로 agent)를 바로잡은 버전이다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -122,19 +122,3 @@
 - [VSCode] 긴 thinking 중 채팅 패널이 느려지던 문제 수정: 업데이트마다 thinking 텍스트 전체를 다시 파싱하지 않는다
 - [VSCode] 일부 language server에서 진단이 규칙 코드(예: MD013) 대신 "[object Object]"로 표시되던 문제 수정
 - [VSCode] 받아쓰기를 제공하지 않는 환경(claude.ai 외 로그인, 원격 창)에서 마이크 권한을 확인하려고 네이티브 받아쓰기 오디오 모듈을 불러오던 문제 수정
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 체인지로그 cron 작업에 사용량 한도 대기 상한 걸기
-- **파일**: `~/.claude/skills/claude-changelog-sync/` (매일 08:00 cron이 `claude -p --model opus`를 실행하는 스크립트)
-- **근거**: 이 cron은 사람이 지켜보지 않는다. 사용량 한도에 걸리면 한도가 풀릴 때까지 몇 시간씩 멈출 수 있다. 실행 환경에 `CLAUDE_CODE_RETRY_WATCHDOG=1`과 `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS`(예: `1800000` = 30분)를 넣으면, 한도가 30분 넘게 남았을 때 기다리지 않고 바로 끝난다. 그날 실패하면 다음 날 실행에서 다시 동기화한다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. auto mode 판단을 OTel 로그로 확인하기
-- **파일**: `~/.claude/settings.json` (`env` 블록)
-- **근거**: `autoMode.environment`를 직접 설정해 두었지만, 분류기(요청을 허용할지 막을지 정하는 판단기)가 어떤 근거로 막았는지는 지금 볼 방법이 없다. `CLAUDE_CODE_ENABLE_TELEMETRY=1`, `OTEL_LOGS_EXPORTER`, `OTEL_LOG_TOOL_DETAILS=1`을 설정하면 `tool_decision` 이벤트에 새로 생긴 `classifier_verdict`·`permission_mode`·`classifier_category`가 남는다. 이 값으로 `deploy-guard.sh` hook의 차단과 분류기의 차단을 구분하고, `autoMode.environment` 문구를 손볼 근거로 쓴다.
-- **난이도**: ★★★ (약 25분)

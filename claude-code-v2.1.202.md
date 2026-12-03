@@ -4,13 +4,13 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (2건)
+## 신기능 (2건)
 - **Dynamic workflow size 설정 추가** — `/config`에 Claude가 dynamic workflow를 대체로 얼마나 크게(에이전트 수 small/medium/large) 만들지 조절하는 설정이 생김. 강제 상한이 아니라 권고 가이드라인.
 - **workflow OpenTelemetry 속성 추가** — workflow가 띄운 에이전트의 텔레메트리에 `workflow.run_id`, `workflow.name` 속성이 붙음. OTel 데이터만으로 한 workflow 실행의 활동을 재구성할 수 있음.
 
-## 🛠️ 개선/수정 (16건)
+## 개선/수정 (16건)
 - **Ctrl+R 히스토리 검색 크래시 수정** — 인라인 Ctrl+R 검색이 히스토리 파일을 아직 훑는 중에 수락/취소하면 죽던 문제.
 - **`/rename` 백그라운드 세션 되돌림 수정** — 작업(job) 재시작 시 이름이 원복돼 새 이름으로 세션을 지정하지 못하던 문제.
 - **mTLS 핸드셰이크 실패 수정** — 클라이언트 인증서를 무중단 교체하며 설정을 재적용할 때 나던 일시적 핸드셰이크 실패.
@@ -28,12 +28,12 @@
 - **MCP 오류 메시지 개선** — 서버 설정에 `url`은 있고 `type`이 없을 때, 오해를 부르던 "command: expected string" 대신 `"type": "http"`를 제안하는 명확한 오류로 변경.
 - **`/review <pr>` 단일 패스 복귀** — `/review <pr>`를 빠른 단일 패스 리뷰로 되돌림. 원하는 강도의 멀티 에이전트 리뷰는 `/code-review <level> <pr#>` 사용.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"workflow 제어·관측을 손보고, 원격 제어·세션 재개 안정화 버그를 무더기로 잡은 정비 버전"** — 신기능은 workflow 크기 설정과 OTel 속성 둘뿐, 나머지는 대부분 버그 수정.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -55,24 +55,3 @@
 - `/workflows` 에이전트 목록 레이아웃 개선: 더 넓은 제목, 전용 시간 열, 짧아진 모델명, 행별 도구 호출 수 제거.
 - MCP 오류 메시지 개선: 서버 설정에 `url`은 있으나 `type`이 없을 때, 오해를 부르는 "command: expected string" 대신 `"type": "http"`를 제안하는 더 명확한 오류.
 - `/review <pr>`를 빠른 단일 패스 리뷰로 되돌림; 원하는 강도 수준의 멀티 에이전트 리뷰는 `/code-review <level> <pr#>`를 사용.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. Dynamic workflow size를 small로 고정
-- **파일**: `~/.claude/settings.json` (또는 `/config` 화면에서 "Dynamic workflow size")
-- **근거**: 신기능 "Dynamic workflow size" 설정과 연결. CLAUDE.md §7.2는 "dynamic workflow(budget 스케일링)는 대규모 감사 전용, 일반 개발엔 쓰지 않는다"고 명시함. 기본 크기를 small로 고정하면 이 정책이 설정 레벨에서도 강제되어, 일반 작업에서 에이전트가 과도하게 커지는 것을 막는다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. HTTP 방식 MCP 서버 설정에 `type` 명시
-- **파일**: `~/.claude.json` (`mcpServers` 항목)
-- **근거**: "MCP 오류 메시지 개선" 항목과 연결. `url`만 있고 `type`이 없으면 이제 `"type": "http"`를 제안하는 오류가 뜬다. 메모리에 기록된 Figma `use_figma` 등 HTTP 기반 MCP가 있다면 지금 `type: "http"`를 미리 채워 두면 다음 연결 실패를 예방한다. stdio(`command`) 방식 서버는 해당 없음.
-- **난이도**: ★★☆ (약 10분)
-
-### 3. 죽은 git worktree 정리로 세션 재개 가속
-- **파일**: 각 저장소 `.git/worktrees/` (예: Poplus 모노레포, EOS-H5)
-- **근거**: "이름으로 세션 재개 지연·메모리 폭증 수정" 항목과 연결. 이 버그는 worktree가 많을수록 심했다. 사용자는 30개 프로젝트 모노레포와 worktree 격리를 자주 쓰므로, `git worktree prune`으로 사라진 worktree 참조를 청소하면 재개 속도가 추가로 개선된다. 명령 실행 전 `git worktree list`로 대상 확인.
-- **난이도**: ★★☆ (약 10분)

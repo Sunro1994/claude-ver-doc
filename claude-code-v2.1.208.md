@@ -4,15 +4,15 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (4건)
+## 신기능 (4건)
 - **스크린 리더 모드** — 스크린 리더 사용자를 위한 옵트인 평문 렌더링. `claude --ax-screen-reader` 실행, `CLAUDE_AX_SCREEN_READER=1` 설정, 또는 settings에 `"axScreenReader": true` 추가로 켠다.
 - **`vimInsertModeRemaps` 설정** — vim 모드에서 `jj` 같은 두 글자 insert-mode 시퀀스를 Escape로 매핑한다.
 - **`CLAUDE_CODE_PROCESS_WRAPPER`** — agent view와 백그라운드 서비스가 Claude Code의 모든 self-spawn을 지정된 래퍼 실행파일을 거치도록 강제해 사내 런처를 준수한다.
 - **다중 선택 메뉴 마우스 클릭 지원** — 전체화면 모드에서 다중 선택 메뉴와 "Other" 입력 행을 마우스로 클릭할 수 있다.
 
-## 🛠️ 개선/수정 (41건)
+## 개선/수정 (41건)
 - **백그라운드 세션 안정성** — 업데이트로 바이너리가 교체된 뒤 attach가 영구 실패("Couldn't start the background daemon")하던 문제, 전달 실패 시 입력한 답장이 유실되던 문제, 구버전 데몬이 신버전 워커를 구버전 바이너리로 재시작하던 문제를 수정.
 - **컨텍스트 창 거짓 100%** — 자동 업데이트 후 컨텍스트 창(과 auto-compact 표시)이 잠시 200k로 리셋되며 장기 세션 재개 시 "100% 사용" 오표기되던 문제 수정.
 - **`claude -p` / stream-json** — 대용량 응답 파이핑 시 출력이 잘리고 result 메시지가 누락되던 문제, Windows SDK 호스트의 빈 CRLF·공백줄이 세션을 죽이던 문제, 비문자열 `set_model` 페이로드로 세션이 무한 대기하던 문제 수정.
@@ -27,12 +27,12 @@
 - **Agent 도구** — 서브에이전트 `tools` 목록이 전부 비면 도구 없이 실행되던 것을 인식 못 한 항목명을 짚는 명확한 에러로 변경.
 - **`apiKeyHelper`** — 스크립트 실패가 일반 401 뒤에 ~10회 무음 재시도로 숨던 것을 3회 안에 스크립트 자체 에러로 표시.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"백그라운드 세션·메모리·성능 대청소"** — 장기·백그라운드 세션의 attach 실패, 메모리 누수, 턴당 지연을 광범위하게 잡은 안정화 릴리스.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -81,24 +81,3 @@
 - 빈 URL로 설정된 MCP 서버가 config 에러 대신 `/mcp`에서 "not configured"로 표시.
 - 사용량 엔드포인트가 rate-limit될 때 `/usage`가 에러 화면 대신 "as of" 표기와 함께 마지막으로 알려진 사용량 막대를 표시.
 - sso_region이 Bedrock 리전과 다른 AWS SSO 프로필에서 Bedrock 인증이 "Session token not found or invalid"로 실패하던 문제 수정(2.1.207 회귀).
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 커스텀 서브에이전트 `tools` frontmatter 오탈자 점검
-- **파일**: `~/.claude/agents/*.md` (및 프로젝트 `.claude/agents/`)
-- **근거**: 이번 버전은 서브에이전트 `tools` 목록이 전부 인식 불가일 때 "도구 없이 실행"되던 것을 인식 못 한 항목명을 짚는 에러로 바꿨다. `qa-agent`·`review-agent` 같은 커스텀 에이전트를 쓰므로, `tools` 항목에 오탈자가 있었다면 지금까지 조용히 무력화됐을 수 있다. 지금 목록을 훑어 도구명을 실제 이름과 대조한다.
-- **난이도**: ★★☆ (약 15분)
-
-### 2. `CLAUDE_CODE_MAX_OUTPUT_TOKENS` 과학적 표기 점검
-- **파일**: `~/.claude/settings.json`, 스킬·cron 스크립트
-- **근거**: `1e6` 같은 과학적 표기 값이 가수(`1`)만 먹던 버그가 이번에 수정됐다. `claude-changelog-sync`가 `claude -p`를 cron으로 돌리므로, 이 env를 어딘가 지수 표기로 넣었다면 지금까지 사실상 1토큰으로 잘렸을 수 있다. `grep -rn CLAUDE_CODE_MAX_OUTPUT_TOKENS`로 확인하고 정수로 바꾼다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. `vimInsertModeRemaps`로 `jj` → Esc 매핑 (vim 모드 사용 시)
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전에 추가된 `vimInsertModeRemaps`로 insert 모드에서 `jj` 같은 두 글자 시퀀스를 Escape에 매핑할 수 있다. vim 모드를 쓴다면 insert→normal 전환을 홈로우에서 끝낼 수 있어 손 이동이 준다.
-- **난이도**: ★☆☆ (약 5분)

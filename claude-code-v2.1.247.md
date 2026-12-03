@@ -4,16 +4,16 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (5건)
+## 신기능 (5건)
 - **`SendFeedback` 도구** — 세션 중 문제가 생기면 Claude가 피드백 리포트 초안을 작성한다. 사용자가 `/feedback`에서 검토 후 전송한다. `feedbackDrafts` 설정으로 끌 수 있다.
 - **`spinnerTipsOverride` 확장** — `{id, text, cooldownSessions, priority}` 항목과 `tipsFile`, `label`이 추가됐다. 조직이 내장 팁과 함께 자체 팁을 돌려 쓸 수 있다.
 - **Bash 권한 프롬프트에 auto 모드 안내** — 권한 프롬프트에 auto 모드를 알려주는 팁이 붙었다. "Yes, and switch to auto mode" 옵션으로 한 번에 전환한다.
 - **`/claude-api cost-optimize`** — 기존 프로젝트의 Claude API 지출을 프로파일링하고 비용 레버(캐싱, 토큰 위생, 배치, effort, 모델 선택)를 한 번에 하나씩 측정하며 조정한다.
 - **`/claude-api` 스킬에 Admin API 커버리지 추가** — 조직 멤버, 초대, 워크스페이스, API 키, rate limit 리포트, workload identity federation, CMEK를 다룬다.
 
-## 🛠️ 개선/수정 (28건)
+## 개선/수정 (28건)
 - **히스토리 검색·메뉴 방향키 오작동 수정** — 방향키+Enter를 빠르게 누르면 한 줄 위 항목이 선택되던 문제. 히스토리 검색, `/config`, `/mcp`, `/skills`, 백그라운드 작업, `/model`에 적용.
 - **서브에이전트 모델 404 사망 수정** — 첫 호출에서 모델 404가 나면 죽던 문제. 이제 세션의 fallback 모델 체인을 쓰고, 부모에게 반환되는 에러에 에러 타입·상태·request id·모델이 포함된다.
 - **대용량 에러 출력로 인한 세션 잠김 수정** — hook이나 백그라운드 에이전트가 메가바이트 단위 에러를 뿜으면 대화가 넘쳐 "Prompt is too long"으로 세션이 막히던 문제.
@@ -43,12 +43,12 @@
 - **게이트웨이 로그인 요청에 Claude Code 식별자 추가** — `surface=claude_code` device-authorization 파라미터와 `claude-code/<version>` User-Agent를 보낸다.
 - **조직 로그인 강제 정책 강화** — 관리자의 managed settings를 읽을 수 없으면, 호스트 제공 설정이나 사용자별 Windows 레지스트리 설정이 있어도 시작 시 종료한다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"조용한 실패를 말하게 만든 버전"** — 서브에이전트 404, MCP 연결 실패, 출력 유실, 컨테이너 재시작, `/rename` 실패까지 — 그동안 침묵하거나 거짓 성공을 보고하던 경로들이 전부 사유를 말하게 바뀌었다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -85,29 +85,3 @@
 - managed settings가 게이트웨이 로그인을 강제하거나 커스텀 OAuth 배포가 설정된 경우, analytics가 로그인 이후가 아니라 시작 시점부터 꺼지도록 변경.
 - Claude apps 게이트웨이 로그인 요청이 Claude Code임을 식별하도록 변경 (`surface=claude_code` device-authorization 파라미터와 `claude-code/<version>` User-Agent).
 - 조직 로그인 강제 정책을 변경: 관리자의 managed settings를 읽을 수 없으면 호스트 제공 설정이나 사용자별 Windows 레지스트리 설정이 있더라도 시작 시 종료한다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 서브에이전트 fallback 모델 체인 확인
-- **파일**: `~/.claude/settings.json`
-- **근거**: CLAUDE.md §5는 모든 subagent를 Opus로 지정한다. 이번 버전에서 첫 호출 404 시 세션 fallback 체인을 타도록 바뀌었으므로, 현재 `model`이 `claude-fable-5[1m]`인 상태에서 Opus 서브에이전트가 404를 만나면 어디로 떨어지는지 명시적으로 정해둘 값이 있다. `/model`로 fallback 설정을 확인하고 settings.json에 의도한 모델을 고정한다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. Bash hook의 출력량 상한 걸기
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: hook이 대용량 에러를 뿜으면 세션이 "Prompt is too long"으로 막히던 문제가 이번에 수정됐지만, 근본 방어는 hook 쪽에 있다. `deploy-guard.sh`는 매 Bash 호출마다 실행되므로 출력을 `head -c` 등으로 잘라 상한을 두면 자기 세션을 스스로 막을 위험이 사라진다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 3. `feedbackDrafts` 설정 명시
-- **파일**: `~/.claude/settings.json`
-- **근거**: `SendFeedback`이 새로 켜졌다. 세션 중 문제가 생기면 Claude가 피드백 초안을 만든다. 초안 작성 자체가 토큰을 쓰고 흐름을 끊으므로, 쓸지 말지를 기본값에 맡기지 말고 `feedbackDrafts`를 명시적으로 `true`/`false`로 박아둔다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 4. `settings.json` 심볼릭 링크 여부 점검
-- **파일**: `~/.claude/settings.json`
-- **근거**: Bash 샌드박스 정리 작업이 dotfile 관리 심볼릭 링크를 삭제하던 버그가 수정됐다. 현재 `settings.json`이 실제 파일인지 심볼릭 링크인지 `ls -l`로 확인하고, 링크라면 이번 버전으로 올린 뒤 Bash 명령을 한 번 돌려 링크가 살아있는지 검증한다. 이 파일에는 hooks·statusLine·플러그인 설정이 전부 들어 있어 유실 비용이 크다.
-- **난이도**: ★☆☆ (약 5분)

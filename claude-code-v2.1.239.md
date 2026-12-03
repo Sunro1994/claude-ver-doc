@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (11건)
+## 신기능 (11건)
 - **`/claude-api upgrade`** — Python 프로젝트를 `anthropic` 0.x에서 1.x로 마이그레이션하는 명령이 추가됐다. 스킬의 Python 레퍼런스도 1.x 기준으로 갱신 — 타임아웃은 `httpx.Timeout`이 아니라 `anthropic.Timeout`을 쓴다.
 - **전체화면 렌더러 제안 확대** — Bedrock·Vertex·Foundry 등 그동안 제외됐던 환경에도 1회성 전체화면 제안이 뜬다. 해당 환경의 신규 설치는 전체화면으로 시작한다.
 - **비용 추정에 US-only 추론 프리미엄 반영** — `/cost`, 상태줄, `--max-budget-usd`가 데이터 레지던시 워크스페이스의 1.1배 가산을 포함해 계산한다.
@@ -19,7 +19,7 @@
 - **Claude in Chrome 탭 그룹 정리** — `/clear`가 세션의 Chrome 탭 그룹을 닫는다. 빈 그룹은 `/resume` 시점과 Claude Code 종료 시 닫힌다.
 - **원격 세션 모바일 이미지 경로** — 모바일에서 업로드한 이미지가 저장 파일 경로를 함께 전달한다. Claude가 만드는 파일로 그 이미지를 복사할 수 있다.
 
-## 🛠️ 개선/수정 (48건)
+## 개선/수정 (48건)
 - **사용량 한도 메시지 보강** — 월 지출 한도를 이미 다 쓴 경우, 세션·주간 한도가 언제 초기화되는지도 알려준다.
 - **Bedrock 스트리밍 프록시 이중 청구 수정** — 응답 `Content-Type` 헤더를 지우는 프록시 뒤에서 매 턴을 비스트리밍으로 재실행해 청구 API 호출이 조용히 2배가 되던 문제를 고쳤다.
 - **Bedrock + SSO + `awsAuthRefresh` 시작 멈춤 수정** — HTTPS 프록시 뒤에서 시작 시 멈추던 문제. 자격증명 사전 체크가 `HTTPS_PROXY`를 따른다.
@@ -69,12 +69,12 @@
 - **Remote Control 안내 개선** — 계정에 Remote Control이 활성화되지 않은 경우 메시지와 `claude doctor` 문구가 명확해졌다.
 - **[VSCode] 사용량 배너 정렬** — 사용량 한도 배너의 "View usage"가 배너 중간에 떠 있지 않고 경고 텍스트와 같은 줄에 놓인다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"전체화면·재개·세션 간 통신의 대청소"** — 신기능은 적고, 전체화면 렌더링·`/resume` 세션 식별·세션 간 메시징에 쌓인 결함을 48건 규모로 걷어낸 안정화 릴리스다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -137,29 +137,3 @@
 - Remote Control: 계정에 Remote Control이 활성화되지 않았을 때의 메시지와 `claude doctor` 문구가 명확해졌다
 - Windows: 세션 간 메시징을 지원한다. macOS·Linux와 마찬가지로 여러 머신의 Claude Code 세션이 `SendMessage`로 서로 메시지를 보내고 `ListAgents`로 서로를 찾을 수 있다
 - [VSCode] 사용량 한도 배너의 "View usage"가 배너 중간에 떠 있지 않고 경고 텍스트와 같은 줄에 놓인다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 스킬·에이전트 파일 BOM 검사
-- **파일**: `~/.claude/skills/`, `~/.claude/agents/`, `~/.claude/commands/`
-- **근거**: 이번 버전에서 UTF-8 BOM으로 시작하는 `.md`가 조용히 무시되던 버그가 고쳐졌다. 즉 이전 버전에서는 BOM이 붙은 스킬이 로드되지 않고도 아무 경고가 없었다는 뜻이다. `claude-changelog-sync`·`report-writer`·`update-repos` 등 커스텀 스킬을 여러 개 쓰고 있으니 `grep -rlI $'\xef\xbb\xbf' ~/.claude/skills ~/.claude/agents ~/.claude/commands` 로 한 번 훑고, 걸리면 `sed -i '' '1s/^\xEF\xBB\xBF//'` 로 제거한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 훅 스크립트를 절대 경로 기준으로 고정
-- **파일**: `~/.claude/hooks/deploy-guard.sh`, `~/.claude/settings.json`
-- **근거**: 훅이 삭제된 작업 디렉터리에서 `posix_spawn ENOENT`로 죽던 문제가 고쳐졌고, 이제 프로젝트 루트나 홈에서 실행된다. 워크트리를 만들고 지우는 작업 흐름(feat 브랜치 로컬 전용 정책)에서는 훅의 실행 디렉터리가 사라지는 상황이 실제로 발생한다. `deploy-guard.sh` 안에서 상대 경로나 `$PWD` 가정을 쓰는 부분이 있는지 확인하고 `$HOME` 기준 절대 경로로 바꾼다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. `keybindingFlavor: "readline"` 적용
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전에서 readline 플레이버가 단어 단위 키(Alt+F, Ctrl/Option+→, Alt+D, Ctrl+Y)까지 Bash와 동일하게 동작하도록 맞춰졌다. 현재 `settings.json`에 이 키가 없어 기본 동작을 쓰고 있다. zsh를 쓰는 환경이라 터미널 편집 습관과 프롬프트 편집이 일치하면 긴 프롬프트 수정이 빨라진다. `"keybindingFlavor": "readline"` 한 줄 추가로 끝난다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 4. `claudeMdExcludes` 심볼릭 링크 패턴 점검
-- **파일**: `~/.claude/settings.json`, `~/.claude/rules`
-- **근거**: 패턴이 심볼릭 링크나 rules 디렉터리를 지목할 때 제외가 먹지 않던 버그가 고쳐졌다. 지금은 `settings.json`에 `claudeMdExcludes`가 없으니, `CLAUDE.md`가 4KB 한도에 근접하게 커진 상황(§6 Deploy 정책·§7 페르소나 라우팅이 대부분 차지)에서 프로젝트별로 안 쓰는 rules 파일을 제외해 컨텍스트를 줄일 여지가 있다. 먼저 `.claude/rules` 존재 여부와 심볼릭 링크인지 확인하고, 있으면 제외 패턴을 대상 파일 경로로 지정한다.
-- **난이도**: ★★☆ (약 15분)

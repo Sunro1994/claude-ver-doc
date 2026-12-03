@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (9건)
+## 신기능 (9건)
 - **Claude Mods** — 플러그인이 Claude Code의 더 깊은 동작까지 바꿀 수 있다.
 - **You should know (내장 mod)** — 옆에서 따로 도는 에이전트가 사용자나 Claude가 놓친 부분을 짚어준다.
   - 켜는 법: `/plugin enable cc-plugin-you-should-know@builtin`
@@ -19,7 +19,7 @@
 - **[VSCode] "Run in background"** — 실행 중인 명령이나 sub-agent를 백그라운드로 옮기고 다른 작업을 이어간다.
 - **[VSCode] agent map 출력 표시** — 백그라운드 셸과 Monitor의 출력이 agent map 카드에 나온다.
 
-## 🛠️ 개선/수정 (16건)
+## 개선/수정 (16건)
 - **위험한 `rm` 안전장치 복구** — `/`나 홈 디렉토리를 지우는 `rm`에 `~`·와일드카드 경로로의 출력 리다이렉트가 붙으면 "항상 묻기"가 빠지던 문제를 고쳤다.
 - **민감 파일 쓰기 차단 강화** — repo에 커밋된 symlink를 거쳐 민감 파일이나 작업 폴더 밖에 쓰면, 실제로 써지는 위치를 보여주고 사람의 승인을 기다린다. Bash 전체 허용 규칙이나 허용 hook이 있어도 credential 파일 쓰기는 실행하지 않고 묻는다.
 - **CLAUDE.md 중복 첨부 수정** — 세션 재개나 compaction 뒤에 폴더 CLAUDE.md가 두 번 붙던 문제를 고쳤다.
@@ -37,12 +37,12 @@
 - **`claude agents` 동작 변경** — 답장은 대기열 메시지로 도착한다. 실행 중에 보낸 slash command는 `/stop`만 바로 실행되고 나머지는 턴이 끝난 뒤 실행된다. 백그라운드 세션의 권한 프롬프트가 안 보이던 문제를 고쳤다.
 - **[VSCode]·[Cloud]·[Claude Tag]·[Code Review] 수정** — 탭 중복 실행, 링크 미동작, 토큰 거부, Slack 알림 남발, 리뷰 코멘트가 문장 중간에서 끊기던 문제 등을 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"플러그인이 더 깊이 들어오고, 실수는 더 단단히 막는다"** — Claude Mods와 You should know로 확장성을 넓혔고, `rm`·symlink·credential 쓰기 차단을 강화했다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -113,7 +113,7 @@
 - SDK 세션 개선: priority "now"로 보낸 메시지가 실행 중인 web fetch나 web search를 더는 취소하지 않고, 백그라운드에서 계속 로딩한다
 - `/memory` 개선: 좌우 화살표 키로 Auto-memory 같은 on/off 설정을 바꾼다
 - 메시지 중간에 입력한 `/skill` 이름 개선: `disable-model-invocation` skill까지 포함해, 그것이 skill이라는 사실을 Claude에게 알린다
-- light 테마에서 프롬프트 입력 테두리와 이전 메시지 앞 ❯의 대비 개선
+- light 테마에서 프롬프트 입력 테두리와 이전 메시지 앞 의 대비 개선
 - cloud 세션과 Remote Control에서 Claude가 보내는 파일 전달 개선: 시간 초과, 네트워크 오류, 502·503·504로 실패한 업로드를 한 번 재시도한다
 - 일시적인 이유로 파일을 보내지 못할 때 Claude의 안내 개선: 몇 분 뒤 파일을 다시 요청할 수 있다고 알려준다
 - 다른 세션에서 보류된 메시지의 프롬프트 개선: 다른 권한 프롬프트처럼 메시지를 점선 사이에 보여준다
@@ -152,19 +152,3 @@
 - [Code Review] finding 코멘트와 "Why this was flagged" 문구가 문장 중간에서 끊기던 문제 수정. 이제 완결된 문장으로 끝난다
 - [Code Review] 이전 커밋에서 리뷰가 두 번 실패한 PR을 새 push 뒤에 건너뛰던 문제 수정. 이제 최신 커밋을 리뷰한다
 - [Code Review] 대화가 잠긴 PR의 리뷰 실패 카드 개선: 잠금 때문에 리뷰가 막혔고 아무것도 올리거나 청구하지 않았다고 알려준다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. You should know mod 켜기
-- **파일**: `~/.claude/settings.json` (`enabledPlugins`에 `"cc-plugin-you-should-know@builtin": true` 추가)
-- **근거**: 이번 버전의 내장 mod다. 옆에서 도는 에이전트가 사용자나 Claude가 놓친 것을 짚어준다. CLAUDE.md의 "실수가 잦지 않게 신경쓴다"·"예외는 선 보고" 원칙과 잘 맞는다. 단, telemetry가 켜진 first-party 세션에서만 동작하므로 켠 뒤 실제로 알림이 뜨는지 확인한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 무거운 MCP 서버를 필요할 때만 불러오기
-- **파일**: `~/.claude.json` (`mcpServers`의 `lazyweb`·`figma`·`google-sheets`·`mobbin` 항목에 `"alwaysLoad": false` 추가)
-- **근거**: 이번 버전부터 `alwaysLoad: false`이면 그 서버의 도구 전체를 tool search 뒤로 미룬다. 지금 환경에는 도구가 수십 개인 MCP 서버가 여럿 붙어 있다. 자주 쓰지 않는 서버를 미뤄두면 매 세션의 context 낭비가 준다. 적용 뒤 `/context`로 도구가 차지하는 양이 줄었는지 확인한다.
-- **난이도**: ★★☆ (약 15분)

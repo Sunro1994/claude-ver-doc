@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (17건)
+## 신기능 (17건)
 - **hook `onFailure: "block"`** — command·HTTP hook이 시작하지 못하거나, 시간 초과로 끝나거나, 예상하지 못한 종료 코드를 내면 작업을 통과시키지 않고 막는다. 지금까지는 실패한 guard hook이 작업을 그대로 통과시켰다.
 - **Program Status Protocol(OSC 7501)** — 이 프로토콜을 지원하는 터미널은 Claude Code가 작업 중인지, 사용자를 기다리는지, 끝났는지를 표시한다.
 - **`/copy` 인용문 복사** — 초안 메시지를 `>` 기호 없이 복사한다.
@@ -25,7 +25,7 @@
 - **[VSCode] 파일 전송 행** — Claude가 보낸 파일을 채팅에 한 줄로 보여준다. 파일 이름을 클릭하면 편집기에서 열린다.
 - **[Claude Tag] 채널 관리자 추가 확인** — 채널 관리자를 추가하면 해당 멤버가 Custom roles로 옮겨진다. 다른 권한을 잃을 수 있어서 추가 전에 확인을 받는다.
 
-## 🛠️ 개선/수정 (20건)
+## 개선/수정 (20건)
 - **`[1m]` 모델 실패 수정** — gateway·Bedrock·Vertex·Foundry가 context-1m beta를 거부하면 모든 요청이 실패했다. 이제 beta를 빼고 다시 보낸다.
 - **`claude -p` 응답 누락 수정** — 백그라운드 작업이 새 턴을 시작해도 각 턴의 응답을 턴이 끝날 때 출력한다.
 - **원격 MCP 재연결 수정** — headless·SDK 세션에서 15초가 넘는 장애 뒤에도 다시 연결한다. 연결이 반복해서 끊기면 최대 30초까지 간격을 늘린다.
@@ -47,12 +47,12 @@
 - **MCP tool 설명 길이 상향** — tool search로 로드하는 설명을 2,048자 대신 16,384자에서 자른다.
 - **subagent skill 미리 로드 상한** — `skills` 필드의 skill은 최대 32개까지, 각각 한 번만 미리 로드한다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"실패하면 막는다"** — hook 실패 시 차단(`onFailure`), guard 우회 구멍 차단, 무인 실행(`-p`·백그라운드·MCP)의 안정성을 함께 다진 버전이다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -199,24 +199,3 @@
 - [Code Review] 이전 지적이 아직 열려 있는데도 Code Review 재검토가 문제가 없다고 말하던 문제 수정: 이제 열린 지적 수를 알린다
 - [Code Review] pull request가 큰 CLAUDE.md를 수정해도 Code Review가 그 파일의 규칙을 계속 건너뛰던 문제 수정
 - `xhigh`·`max` effort에서 web search와 `agent` hook 평가가 훨씬 오래 걸리던 문제 수정
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. deploy-guard.sh 종료 코드 정리
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 챌린지 2에서 `onFailure: "block"`을 켜면 "예상하지 못한 종료 코드"가 모두 차단으로 바뀐다. 먼저 스크립트가 통과 시 `exit 0`, 차단 시 `exit 2`만 내는지 확인해야 한다. 예를 들어 `set -e` 때문에 중간에 실패하면 1이 나갈 수 있다. 확인하지 않으면 모든 Bash 호출이 막힌다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. push 차단 hook에 `onFailure: "block"` 적용
-- **파일**: `~/.claude/settings.json`
-- **근거**: 지금은 `deploy-guard.sh`가 실행되지 않거나 멈추면 `git push origin feat/*`가 그대로 통과한다. `PreToolUse` Bash hook 항목에 `"onFailure": "block"`을 추가하면, guard가 실패했을 때도 push가 막혀서 원격 feat 브랜치 사고(2026-07-08 같은 사고)를 막는 마지막 안전장치가 된다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. 체인지로그 cron에 재시도 대기 상한 설정
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 안의 `claude -p` 호출 스크립트
-- **근거**: 매일 08:00 무인 실행 중 429·529 에러가 나면 끝없이 기다리거나 바로 실패할 수 있다. `CLAUDE_CODE_RETRY_WATCHDOG=1`과 `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS`(예: `600000`, 10분)를 export하면 대기 상한이 생긴다. 이번 버전에서 `-p` 실행 중 skill의 `allowed-tools`가 빠지던 문제도 고쳐졌으니, 실행 로그로 Bash 거부가 사라졌는지 함께 확인한다. 스크립트의 정확한 파일명은 직접 확인해야 한다.
-- **난이도**: ★★☆ (약 15분)

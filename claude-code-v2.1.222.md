@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🛠️ 개선/수정 (21건)
+## 개선/수정 (21건)
 - **worktree 격리 강화** — worktree로 격리된 세션과 그 subagent가 메인 체크아웃에 파괴적 git 명령을 실행할 수 있던 문제 수정. 이제 파일 편집과 Bash 격리가 모든 세션 유형에 적용된다.
 - **백그라운드 작업의 훅 우회 차단** — 백그라운드 agent 작업(요약·압축·이름변경)에서 `PreToolUse` auto-allow 훅이 도구 제한을 우회하던 문제 수정.
 - **`/usage-credits` 재요청 차단 해제** — Team·Enterprise에서 이전 요청이 기각된 멤버에게 "이미 요청을 보냈다"고 표시돼 새 요청을 못 보내던 문제 수정.
@@ -29,12 +29,12 @@
 - **Remote Control 자동 시작 제한** — repo-로컬 설정(`.claude/settings.json`·`.claude/settings.local.json`)으로는 더 이상 켤 수 없다(끄는 건 가능). 사용자 스코프에서 `/config`로 켠다.
 - **ultraplan 기능 제거**
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"격리와 훅의 빈틈을 메운 안정화 릴리스"** — worktree·백그라운드 agent·프록시 경로의 안전 구멍을 닫고 사용량·연결 표시 오류를 바로잡았다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -59,24 +59,3 @@
 - Claude Code on the web 세션의 `/diff` 뷰, Remote Control 워크스페이스 diff, 파일 편집 diff가 워크스페이스에 설정된 diff 드라이버와 textconv를 무시하고 raw git blob 콘텐츠를 사용하도록 개선.
 - Remote Control 자동 시작을 변경해 repo-로컬 설정(`.claude/settings.json` 또는 `.claude/settings.local.json`)으로는 더 이상 켤 수 없게 함(끄는 것은 여전히 가능); 사용자 스코프에서 `/config`로 켠다.
 - ultraplan 기능 제거.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 커스텀 subagent에 `effort:` 명시
-- **파일**: `~/.claude/agents/*.md`
-- **근거**: 이번 버전이 subagent 스피너가 세션 effort가 아닌 자신의 `effort:` 설정을 표시하도록 고쳤다(#13). 지금은 전역 `effortLevel: high`만 있고 agent별 명시가 없어, subagent가 어떤 effort로 도는지 트랜스크립트에서 불명확하다. 각 agent frontmatter에 `effort:`를 박아두면 의도한 effort가 확실히 적용되고 표시된다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. `deploy-guard.sh` 백그라운드 작업 대응 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 백그라운드 agent 작업에서 `PreToolUse` 훅이 도구 제한을 우회하던 버그가 수정됐다(#2). 이제 deploy-guard 훅이 요약·압축·이름변경 같은 백그라운드 작업에서도 실행되므로, 훅이 push가 아닌 무해한 Bash 호출까지 오탐·차단하지 않는지 입력 파싱(브랜치·명령 매칭)을 한 번 확인해두면 안전하다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. Remote Control 활성화 스코프 정리
-- **파일**: `~/.claude/settings.json`
-- **근거**: repo-로컬 설정으로는 Remote Control을 더 이상 켤 수 없고 사용자 스코프에서 `/config`로만 켜도록 바뀌었다(#20). Remote Control을 쓸 계획이면 사용자 스코프 설정에 의도를 명시하고, 안 쓸 거면 repo 설정에 남은 자동 시작 흔적을 정리해 혼동을 없앤다.
-- **난이도**: ★☆☆ (약 10분)

@@ -4,16 +4,16 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (5건)
+## 신기능 (5건)
 - **`PreModelSwitch` / `PostModelSwitch` 훅 이벤트** — 모델 전환을 차단·확인·기록할 수 있다. `SessionStart` resume 훅은 세션이 얼마나 오래됐는지와 캐시를 다시 만드는 데 드는 예상 비용을 함께 받는다.
 - **포그라운드 서브에이전트 실시간 스트리밍** — 서브에이전트의 도구 호출과 결과가 Remote Control 클라이언트로 실시간 전송된다. 기본값인 백그라운드 서브에이전트는 여전히 상태만 표시.
 - **`/usage` Spend limit 바** — 지출 한도가 걸린 Claude apps 게이트웨이 사용자를 위해 지출 한도 막대와 `rate_limits.spend_limit` 상태줄 필드가 추가됐다.
 - **`/cost` 프롬프트 캐시 정보** — 세션별 캐시 적중률·미스·재캐시 토큰·warm/cold 를 보여준다. 상태줄 스크립트용 `prompt_cache` 객체도 함께 제공.
 - **`claude --help` 백그라운드 세션 명령 노출** — `attach`, `logs`, `stop`, `respawn`, `rm` 이 도움말에 추가됐다. 실행 중인 백그라운드 세션의 `--resume` 안내는 정확한 `claude attach <id>` 명령을 알려준다.
 
-## 🛠️ 개선/수정 (74건)
+## 개선/수정 (74건)
 - **심볼릭 링크 보안 구멍 차단** — Read·Write·Edit 가 권한 검사 후 바꿔치기된 심볼릭 링크를 따라가 승인 범위 밖을 읽거나 쓰던 문제를 고쳤다. Grep·Glob 도 심볼릭 링크 경로로 도달한 파일에 `Read(...)` deny 규칙을 적용한다.
 - **경로 탈출 차단** — 마켓플레이스 항목의 플러그인 명령이 플러그인 디렉터리 밖을 가리킬 수 없다. Workflow 도구도 권한 검사 전에 세션 밖 `scriptPath` 를 읽지 않는다.
 - **설정 권한 상승 차단** — 프로젝트 설정으로 상세 베타 트레이싱·원시 API 본문 로깅을 켤 수 없고, 관리 설정이 고정한 OTLP 수집기를 우회할 수 없다.
@@ -30,12 +30,12 @@
 - **CPU 사용량 개선** — 대화형 세션의 중복 UI 렌더링을 줄였다.
 - **Enterprise 기본 모델** — 좌석제 Enterprise 구독의 기본 모델이 Opus 5 로 변경됐다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"경로·설정 권한 상승 차단"** — 심볼릭 링크·플러그인 경로·프로젝트 설정을 통한 승인 범위 우회를 전방위로 막고, 훅과 비용 가시성을 함께 넓힌 보안 중심 릴리스.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -110,29 +110,3 @@
 - 잘 쓰이지 않는 6개 언어(1c, gml, isbl, mathematica, maxima, sqf)의 구문 강조 제거. 바이너리가 2.5MB 작아졌다
 - [VSCode] 로그인 화면의 "Bedrock, Foundry, or Vertex" 버튼이 서드파티 프로바이더 설정 섹션이 아닌 문서 최상단을 열던 문제 수정
 - [VSCode] Remote Control 배너를 푸터 pill 로 변경 (Remote Control 이 켜져 있거나 실패한 동안 표시). claude.ai/code 에서 세션을 연다. `/remote-control` 로 켜고 끈다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 상태줄에 프롬프트 캐시 지표 추가
-- **파일**: `/Users/leeseonro/.claude/plugins/cache/alexgreensh-token-optimizer/token-optimizer/5.8.8/skills/token-optimizer/scripts/statusline.js`
-- **근거**: 이번 버전이 상태줄 스크립트에 `prompt_cache` 객체(적중률·미스·재캐시 토큰·warm/cold)를 새로 전달한다. 토큰 최적화 상태줄을 이미 쓰고 있으므로 캐시 적중률 한 칸만 추가하면 `opus[1m]` 장시간 세션에서 캐시가 깨지는 순간을 바로 볼 수 있다.
-- **난이도**: ★★☆ (약 15분)
-
-### 2. 모델 전환 알림 훅 추가
-- **파일**: `/Users/leeseonro/.claude/settings.json`
-- **근거**: `PostModelSwitch` 훅 이벤트가 새로 생겼다. 이미 `Stop` 훅에 `osascript` 알림을 쓰고 있으니 같은 방식으로 모델이 바뀔 때 알림을 띄우면, 의도치 않은 모델 전환(비용 차이가 큰 Opus↔Haiku)을 놓치지 않는다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 3. 서브에이전트 Opus 고정을 `CLAUDE_CODE_SUBAGENT_MODEL` 로 이관
-- **파일**: `/Users/leeseonro/.claude/settings.json`
-- **근거**: `CLAUDE_CODE_SUBAGENT_MODEL` 이 "전부 덮어쓰기"에서 "기본값 지정"으로 바뀌어, 에이전트 정의의 `model:` 과 spawn 시 명시 모델이 우선한다. CLAUDE.md §5 의 "모든 subagent 는 Opus" 규칙을 프롬프트 규칙 대신 `env` 로 강제할 수 있게 됐다 — 프롬프트를 잊어도 기본이 Opus 가 된다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 4. 프로젝트 설정의 금지된 `env` 키 점검
-- **파일**: 각 프로젝트의 `.claude/settings.json`
-- **근거**: 프로젝트 수준 `env` 가 `CLAUDE_CONFIG_DIR`·`CLAUDE_CODE_TMPDIR`·`TMPDIR`/`TMP`/`TEMP` 를 더 이상 설정하지 못한다. 해당 키를 프로젝트 설정에 넣어둔 곳이 있으면 이번 업데이트 후 조용히 무시되므로, `grep -rl 'CLAUDE_CONFIG_DIR\|CLAUDE_CODE_TMPDIR\|TMPDIR' */.claude/settings.json` 으로 찾아 사용자·셸 설정으로 옮긴다.
-- **난이도**: ★★☆ (약 15분)

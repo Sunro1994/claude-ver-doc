@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (8건)
+## 신기능 (8건)
 - **`claude plugin install --marketplace <source>`** — 플러그인을 설치할 때 마켓플레이스가 없으면 먼저 추가한 뒤 그 마켓플레이스에서 설치한다. `claude plugin marketplace add`와 같은 정책 검사를 거친다.
 - **Agent tool `effort` 파라미터** — 서브에이전트를 원하는 effort 수준(생각을 얼마나 깊게 할지 정하는 단계)으로 실행한다. 모델과 effort를 따로 정할 수 있다.
 - **`CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS` 환경변수** — 서버 과부하(529) 응답 뒤 재시도할 때 처음 기다리는 시간을 더 길게 잡는다.
@@ -16,7 +16,7 @@
 - **[Claude Tag] Allowed domains 카드 Edit 버튼** — Enterprise 관리자가 채널 도메인을 정하는 access bundle을 바로 연다.
 - **[Code Review] 분석 차트 확장** — 리뷰한 PR 차트에 기간 합계, 이전 기간 대비 변화, 레포별 분류가 추가됐다.
 
-## 🛠️ 개선/수정 (16건)
+## 개선/수정 (16건)
 - **보안·샌드박스 수정** — 샌드박스 안의 명령, 파일 링크 바꿔치기, 정책 캐시 위조, UNC(Windows 네트워크 공유 경로) 읽기로 권한을 우회하던 경로를 막았다.
   - `/ultrareview` 업로드 사본(`~/.claude/seed-admin`) 읽기를 차단했다.
   - PreToolUse hook 승인이나 auto mode로 UNC 경로 파일을 읽을 때 권한 확인 창이 건너뛰어지던 문제를 고쳤다.
@@ -37,12 +37,12 @@
 - **Cloud·Remote Control·desktop** — 클라우드 세션의 턴 종료 표시, 권한 재질문, 알림 유실, thinking 설정 유실, 루틴 상태, 이미지 첨부를 고쳤다. Artifact 목록을 한 번에 200개까지 본다.
 - **[Claude Tag]·[Code Review]** — Slack 스레드 응답 지연·모델 미반영·잘못된 지출 한도 안내·세션 멈춤을 고쳤다. 리뷰 대상 PR이 CLAUDE.md를 수정하면 base 브랜치의 CLAUDE.md를 기준으로 리뷰한다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"권한 우회 봉쇄와 자동화 실행의 신뢰성"**: 샌드박스·hook·mod의 빈틈을 막고, `-p`·예약 작업·`/loop` 같은 무인 실행이 끝까지 돌도록 다졌다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -138,24 +138,3 @@
 - [Code Review] Code Review 분석의 PRs reviewed 차트에 기간 합계, 이전 기간 대비 변화, 레포별 분류 추가
 - [Code Review] PR이 새 base 브랜치로 옮겨지고 이전 브랜치가 삭제되면 대기 중인 리뷰가 실패하던 문제 수정. 이제 커밋을 다시 리뷰 대기열에 넣는다
 - [Code Review] PR이 CLAUDE.md를 수정하면 리뷰가 그 파일의 규칙을 무시하던 문제 수정. 이제 base 브랜치의 CLAUDE.md를 사용한다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 서브에이전트 effort 규칙을 §5에 추가
-- **파일**: `~/.claude/CLAUDE.md`
-- **근거**: §5는 서브에이전트 모델을 Opus로 정하지만 effort(생각의 깊이)는 정하지 않는다. 이번 버전부터 Agent tool의 `effort` 파라미터로 서브에이전트마다 effort를 따로 정할 수 있다. 메인 세션은 `effortLevel: xhigh`를 쓴다. 단순 탐색(Explore)은 `medium`, 치명 등급 구현·리뷰는 `xhigh`처럼 §7.1 검증 등급에 맞춘 규칙 한 줄을 넣는다. 그러면 신뢰성을 지키면서 시간 초과를 줄인다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. 매일 08:00 changelog 동기화의 529 재시도 간격 늘리기
-- **파일**: `~/.claude/settings.json` (`env` 키)
-- **근거**: `claude-changelog-sync`는 cron으로 매일 `claude -p --model opus`를 무인 실행한다. 서버 과부하(529)가 나면 짧은 간격으로 재시도하다 실패할 수 있다. `env`에 `"CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS": "5000"`을 추가하면 처음 기다리는 시간이 길어져 성공 확률이 높아진다. cron 스크립트에만 적용하려면 그 스크립트 안에서 `export`한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. stdio MCP 서버(blender·google-sheets) 연결 점검
-- **파일**: `~/.claude.json` (`mcpServers` 항목) / 필요 시 `~/.claude/settings.json` `env`
-- **근거**: 이번 버전부터 로컬 stdio MCP 서버는 기본으로 `2026-07-28` 프로토콜을 협상한다. 세션 시작 시 `blender`·`google-sheets`는 아직 연결 중이었다. `/mcp`로 두 서버가 정상 연결되는지 확인한다. 실패하거나 계속 느리면 `MCP_PROTOCOL_NEGOTIATION=legacy`를 넣어 원인이 새 프로토콜인지 가려낸다.
-- **난이도**: ★★☆ (약 15분)

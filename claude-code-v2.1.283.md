@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (11건)
+## 신기능 (11건)
 - **게이트웨이 prompt ID 헤더** — 게이트웨이 힌트 헤더에 `x-claude-code-prompt-id`가 추가됐다. LLM 게이트웨이가 사용자 프롬프트 하나를 처리하는 요청들을 한 묶음으로 볼 수 있다. `CLAUDE_CODE_GATEWAY_HINT_HEADERS=1`로 켠다.
 - **`availableModelsMatch` 관리 설정** — 값을 `"exact"`로 두면 `availableModels` 항목은 적힌 모델 버전 하나만 허용한다. 새 모델이 나와도 목록에 추가하기 전까지는 막힌다.
 - **`deniedModels` 관리 설정** — 특정 모델을 차단한다. `availableModels`가 허용한 모델이라도 여기 있으면 막힌다.
@@ -19,7 +19,7 @@
 - **[Claude Tag] Slack 검색 채널 제한** — "Channels Claude can search" 관리자 설정이 생겼다. Claude가 Slack에서 검색하는 범위를 자신이 추가된 공개 채널로 제한한다. 조직, 워크스페이스, 채널 단위로 설정한다.
 - **[Claude Tag] Back to Slack 버튼** — Claude 계정을 연결한 뒤 뜨는 페이지에서 원래 있던 스레드로 바로 돌아간다.
 
-## 🛠️ 개선/수정 (16건)
+## 개선/수정 (16건)
 - **SDK 세션 안정성** — 턴이 일찍 끝날 때 지연된 tool call이나 완료된 결과가 사라지던 문제를 고쳤다. 워커 재시작 뒤 승인 프롬프트가 멈춰 있던 문제와 non-streaming fallback의 `result.usage` 오류도 고쳤다.
 - **MCP 안정성** — 도구가 백그라운드로 넘어간 뒤에도 진행 알림이 보인다. 세션이 끝날 때 시작 중이던 stdio 서버도 함께 종료된다. 원격 서버가 잠깐 404를 내도 이후 세션 내내 못 쓰게 되지 않는다. URL이 잘못된 서버에서는 인증 메뉴가 뜨지 않는다. `claude mcp add`/`add-json`/`remove`는 설정 파일 쓰기에 실패하면 성공이라고 보고하지 않는다.
 - **MCP UX** — `/mcp` 도구 목록에 한 번에 더 많은 도구가 보이고, 페이지 키와 마우스로 스크롤된다. 조직이 차단한 도구에는 경고 아이콘이 붙는다. MCP 도구가 반환한 이미지는 파일로도 저장돼 Bash, Read 등 다른 도구에서 열 수 있다. 로그인 완료 페이지 디자인이 바뀌었다.
@@ -37,12 +37,12 @@
 - **Windows 보안** — PowerShell 도구에서 `cmd /c rd`/`del` 등으로 드라이브 루트나 홈 폴더를 지울 수 있던 문제를 고쳤다.
 - **VSCode·Cloud·Claude Tag·Code Review** — 권한 모드 표시와 세션 복원 문제, 클라우드 세션에서 이미 끝낸 단계를 다시 실행하던 문제, Slack 중복 답변, 리뷰 과금 오류 등을 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"통제와 정리"** — 관리자가 모델을 더 세밀하게 막을 수 있게 됐고, `prompt-audit`로 오래된 프롬프트를 점검할 수 있다. 플러그인과 MCP의 여러 조용한 실패도 고쳤다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -140,24 +140,3 @@
 - [Claude Tag] "Channel only"로 설정된 채널에서 guest가 아닌 멤버가 들어왔는데 Slack의 멤버십 확인이 늦으면 대화가 모두 끝나던 문제 수정.
 - [Code Review] GitHub가 pull request를 돌려주지 못하면 "@claude review" 요청이 조용히 사라지던 문제 수정. 한 번 재시도하고, 그래도 실패하면 댓글로 이유를 설명한다.
 - [Code Review] 검증한 내용 없이 시간 제한에 걸려 멈춘 리뷰의 과금 문제 수정. incomplete로 표시되고, 요금이 청구되지 않으며, 한 번 재시도한다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 전역 CLAUDE.md를 prompt-audit로 점검
-- **파일**: `~/.claude/CLAUDE.md`
-- **근거**: `/doctor prompt-audit`는 예전 모델용 프롬프트 패턴을 찾아내고, 오래된 경로와 커맨드, 서로 충돌하는 지시를 보고서 맨 앞에 보여준다. 현재 CLAUDE.md는 ⛔ 같은 강조 표현이 많고, 제거된 스킬(`qa-agent`, `/deploy-precheck` 등) 이력도 여러 줄 남아 있다. 보고서에서 지적된 줄만 골라 정리하면 매 세션 컨텍스트가 줄고 지시끼리 부딪히는 일도 줄어든다.
-- **난이도**: ★★☆ (약 20분)
-
-### 2. MCP instructions 토큰을 확인하고 안 쓰는 서버 끄기
-- **파일**: `~/.claude.json` (`mcpServers` 섹션)
-- **근거**: 이제 `/context`에서 MCP 서버 instructions가 별도 행으로 보인다. lazyweb처럼 긴 instructions를 넣는 서버와 blender, figma, mobbin, google-sheets 등이 늘 연결되어 있다. `/context`로 실제 비용을 확인하고, 현재 작업(EOS/Flyff)에 필요 없는 서버는 제거하거나 프로젝트 scope로 옮긴다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 3. changelog-sync의 고정 출력 규칙을 system prompt 파일로 분리
-- **파일**: `~/.claude/skills/claude-changelog-sync/` (내부의 `claude -p` 호출 스크립트)
-- **근거**: 이번 버전부터 `--append-system-prompt`와 `--append-system-prompt-file`을 함께 쓸 수 있고, `claude -p`는 대화형 UI를 로드하지 않아 더 빨리 시작한다. 매 버전 똑같이 반복되는 출력 포맷과 작성 규칙을 파일 하나로 빼고, 사용자 프로필에는 버전별 ChangeLog만 넣으면 스크립트가 단순해지고 규칙 관리도 한곳에서 한다.
-- **난이도**: ★★☆ (약 15분)

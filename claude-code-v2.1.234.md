@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (8건)
+## 신기능 (8건)
 - **`CLAUDE_CODE_PROJECT_DIR_NAME` 환경변수** — 세션마다 별도 config 디렉토리를 쓰는 호스트가 프로젝트별 transcript 디렉토리 이름을 짧게 지정할 수 있다.
 - **`selection:clear` 키바인딩 액션** — 앱 내 텍스트 선택을 해제하는 키를 지정할 수 있다. agents 뷰에서도 동작한다.
 - **GitLab MR 뱃지** — GitLab remote가 있고 `glab` CLI가 인증된 레포는 footer·statusline에 `MR !N`을 draft/pending/green 상태로 표시한다.
@@ -16,7 +16,7 @@
 - **`/goal` 자동 정리·체크인** — 복구 불가 오류(인증 취소·크레딧 소진·컨텍스트 초과)로 턴이 죽으면 goal이 알림과 함께 스스로 해제된다. 백그라운드 작업이 goal을 30분 이상 붙잡으면 Claude가 상태를 확인한다(`CLAUDE_CODE_GOAL_CHECKIN_MINUTES=0`으로 해제).
 - **원격 제어 확장** — Desktop·VS Code 호스팅 원격 세션이 권한 모드(및 claude.ai/code에는 모델)를 연결 기기에 계속 반영하고, 휴대폰·claude.ai/code에서 고른 effort가 터미널·Desktop·VS Code 세션에도 적용된다.
 
-## 🛠️ 개선/수정 (35건)
+## 개선/수정 (35건)
 - **계정 이메일 사용 제한** — Claude는 계정 이메일을 본인 식별 용도로만 쓰고, 요청하지 않는 한 무관한 서비스에 보내지 않는다.
 - **보안: Windows NT 네임스페이스 경로 차단** — 원격 파일 읽기·세션 복원·CLAUDE.md include·workflow 스크립트·파일 업로드가 `\??\` 경로를 거부한다. NTLM 자격증명 유출 경로를 막는다.
 - **auto 모드 반복 거부 수정** — 아주 긴 세션에서 컴팩션 이후 샌드박스 명령의 네트워크 접근을 반복 재검사·거부하던 문제를 고쳤다.
@@ -53,12 +53,12 @@
 - **`claude setup-token` 인자 검증** — 예상 밖 인자를 조용히 무시하지 않고 거부한다.
 - **기타 UI·동작 정리** — fullscreen Esc가 마우스 선택을 지우지 않고, auto 모드의 "Allowed by auto mode classifier" 줄과 `/config`의 "Default teammate model" 설정이 제거됐으며, 실행 중 도구 헤더의 경과 시간이 흐려졌고, 턴 사이 백그라운드 알림이 `<system-reminder>` 태그로 전달되며, Mantle은 메인 모델이 이미 정해졌으면 admin-pin 탐색을 건너뛰고, Windows는 `~/.claude.json`이 읽기 전용일 때 시작이 멈추지 않는다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"턴을 멈추지 않는 UI, 새지 않는 시크릿"** — 작업 중에도 설정·권한을 바꿀 수 있게 열어주면서, 경로·자격증명·이메일이 새는 경로는 전부 막았다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -113,29 +113,3 @@
 - 턴 사이에 전달되는 백그라운드 작업 알림이 이제 `<system-reminder>` 태그 안에 담겨 모델에 전달된다 — 턴 도중 전달과 동일해졌다
 - Mantle: 메인 루프 모델이 이미 선택돼 있으면 시작 시 admin-pin 가용성 탐색을 건너뛴다
 - Windows: `~/.claude.json`이 읽기 전용일 때 반복 rename 재시도로 시작이 멈추지 않는다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. GitLab MR 뱃지 켜기 — `glab` 인증 확인
-- **파일**: 인증 확인만 — `GITLAB_HOST=gitlab.bpmg.dev glab auth status`
-- **근거**: 이번 버전에서 GitLab remote + 인증된 `glab`이면 statusline에 `MR !N`이 뜬다. EOS-H5 전 레포가 `gitlab.bpmg.dev`이고 이미 `glab api`로 sj.park 인증을 쓰고 있으니, 인증만 유효하면 MR 상태를 터미널에서 바로 본다. feat 브랜치 원격 push 금지 정책상 남의 MR 상태 파악에 특히 유용하다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. `selection:clear` 키바인딩 추가
-- **파일**: `~/.claude/keybindings.json`
-- **근거**: 이번 버전에서 fullscreen Esc가 더 이상 마우스 선택을 지우지 않는다. 선택 해제 수단이 사라졌으니 `selection:clear`를 별도 키에 바인딩해 둔다. 로그·경로를 자주 복사하는 라이브 조회 작업에서 체감된다.
-- **난이도**: ★☆☆ (약 5~10분)
-
-### 3. `/goal` 30분 체크인 정책 정하기
-- **파일**: `~/.claude/settings.json`의 `env` (필요 시 `CLAUDE_CODE_GOAL_CHECKIN_MINUTES`)
-- **근거**: `/goal`이 백그라운드 작업을 30분 이상 기다리면 Claude가 자동으로 상태를 확인한다. 다만 CLAUDE.md에 "SSH 폴링 금지" 원칙이 있어 라이브 노드 대상 백그라운드 작업에서는 이 체크인이 불필요한 접속을 유발할 수 있다. 기본 유지할지 `0`으로 끌지 한 번 정해 명시해 둔다.
-- **난이도**: ★☆☆ (약 5~10분)
-
-### 4. 사용량 한도 자동 이어하기 확인
-- **파일**: `/config` — "Continue automatically at usage limit"
-- **근거**: 한도 리셋 시 세션이 자동 재개된다. `model: "opus[1m]"` + `effortLevel: "high"` 설정이라 한도에 닿기 쉽고, 라이브 조작이 걸린 세션이 무인 상태로 자동 재개되는 건 위험하다. 기본값을 확인하고 원하는 쪽으로 고정한다.
-- **난이도**: ★☆☆ (약 5분)

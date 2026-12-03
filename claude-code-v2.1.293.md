@@ -4,16 +4,16 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (3건)
+## 신기능 (3건)
 - **Claude Haiku 5.5 추가** — `claude-haiku-5-5`가 Anthropic API의 기본 Haiku 모델이 된다.
   - 컨텍스트는 1M이다.
   - 가격은 입력 $0.10, 출력 $0.50 (Mtok당)이다. 프롬프트가 100K를 넘으면 $0.50 / $2.50이다.
 - **`subagentStatusLine` payload에 `agentType` 추가** — 상태줄 스크립트가 사용자 정의 서브에이전트 종류를 구분해 표시할 수 있다.
 - **mod용 `$.tool.register`에 `isDeferred` 추가** — `false`로 두면 tool search 뒤에 숨기지 않는다. 도구 schema를 처음부터 프롬프트에 노출한다.
 
-## 🛠️ 개선/수정 (20건)
+## 개선/수정 (20건)
 - **compaction 직후 작업 혼동 수정** — Claude가 압축 직전 자기 작업을 압축 뒤에 한 일로 여기던 문제를 고쳤다. 끝난 작업을 철회하거나 다시 하지 않는다.
 - **HTTP MCP 메모리 누수 수정** — 연결이 닫힐 때까지 보낸 요청을 전부 쥐고 있던 문제를 고쳤다.
 - **`←` 백그라운드 전환 관련 버그 4건 수정**
@@ -69,12 +69,12 @@
   - self-hosted runner의 polling 간격을 4~6초로 흩뜨린다.
 - **[Claude Tag]·[Code Review]** — Slack 연동 수정 4건, 관리자 설정 개선 1건, 변경 2건이 있다. Code Review 저장소 추가 dialog도 개선했다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"싸고 큰 Haiku, 덜 새는 세션"** — Haiku 5.5를 기본 Haiku로 바꾸고, compaction·백그라운드 전환·도구 안내에서 작업과 메시지가 꼬이던 문제를 대거 고쳤다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -134,24 +134,3 @@
 - [Claude Tag] 관리자만 글을 쓸 수 있는 공지 채널에는 Claude in Slack이 소개 글 없이 참여하도록 바꿨다.
 - [Claude Tag] Claude Tag 관리자 설정의 채널 규칙 한도를 workspace별, 조직 전체 Slack 페이지별로 20개에서 50개로 바꿨다.
 - [Code Review] Code Review의 Add a repository dialog를 개선했다. 추가하지 못한 저장소마다 이유(예: GitHub 쓰기 권한 없음)를 표시한다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 모델별 기본 effort가 Low로 저장됐는지 점검
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전 전까지는 `/model`에서 effort를 ←/→로 바꾸다 단계가 한 바퀴 돌아 Low가 기본값으로 저장될 수 있었다. 전역 설정은 `"effortLevel": "xhigh"`이지만 모델별 기본값이 Low로 덮였는지 `/model` 화면과 settings 파일에서 확인한다. 잘못돼 있으면 xhigh로 되돌린다. 신뢰성 우선 원칙(§5)과 직접 연결된다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 서브에이전트 상태줄에 에이전트 종류 표시
-- **파일**: `~/.claude/settings.json` (`subagentStatusLine` 항목 추가), `~/.claude/hooks/subagent-statusline.sh` (신규)
-- **근거**: 새로 추가된 `agentType` 필드로 지금 돈 서브에이전트가 Explore·Plan·general-purpose 중 무엇인지 상태줄에 띄울 수 있다. 서브에이전트를 병렬로 많이 띄우는 작업(§7.2)에서 어느 에이전트가 진행 중인지 바로 보인다. 현재 `statusLine`은 비활성화된 token-optimizer 플러그인 캐시 경로를 가리킨다. 서브에이전트 상태줄은 별도 스크립트로 둔다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. Haiku 기본 모델 변경을 명시적으로 통제
-- **파일**: `~/.claude/settings.json` (`env.ANTHROPIC_DEFAULT_HAIKU_MODEL`)
-- **근거**: 이번 버전부터 기본 Haiku가 `claude-haiku-5-5`로 바뀌었다. 백그라운드 작업이나 Haiku를 쓰는 에이전트의 동작과 비용이 사용자도 모르게 달라질 수 있다. "예외 상황은 선 보고·통제" 원칙에 맞게 쓸 Haiku 모델을 `env`에 고정한다. 바뀌어도 의도한 변경이 되게 한다.
-- **난이도**: ★☆☆ (약 5분)

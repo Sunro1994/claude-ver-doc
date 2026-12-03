@@ -4,16 +4,16 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (3건)
+## 신기능 (3건)
 - **Claude Fable 5.2 추가** — `claude-fable-5-2`가 새로 나왔고, 이제 Fable을 고르면 이 모델이 기본으로 쓰인다.
   - 1M 컨텍스트를 지원한다. 가격은 입력 $8, 출력 $40, 캐시 읽기 $0.20(각 Mtok당)이다.
 - **`claude remote-control --settings <file>`** — 지정한 설정 파일이 remote-control이 띄우는 모든 세션에 적용된다.
   - 파일을 바꾸면 `claude remote-control`을 재시작하기 전까지 새 세션이 시작되지 않는다.
 - **[VSCode] 인증 중복 경고** — auth token과 API key가 함께 설정돼 있으면 입력창 위에 경고가 뜬다. 터미널의 시작 경고와 같은 동작이다.
 
-## 🛠️ 개선/수정 (16건)
+## 개선/수정 (16건)
 - **MCP OAuth 시크릿 유출 차단** — 서버가 요청을 다른 곳으로 보내면(redirect) refresh token 같은 비밀값이 다른 호스트로 넘어가던 문제를 고쳤다.
 - **Bash 권한 검사 구멍 수정** — 아래 경우에 권한 확인이 빠지던 문제를 고쳤다.
   - 읽기 전용 명령이 샌드박스 밖에서 확인 없이 실행되던 경우
@@ -44,12 +44,12 @@
 - **`/model`·`/config` UI 정리** — "More models"가 맨 아래 번호 없는 줄로 옮겨졌다. 새 세션이 auto 모드로 시작할 때 `/config`에 기본 모드가 Manual로 잘못 표시되던 문제도 고쳤다.
 - **플러그인 업데이트 중복 다운로드 제거** — 같은 레포의 worktree나 폴더마다 플러그인을 다시 받던 문제를 고쳤다. `~/.claude/plugins` 안의 `.claude/skills`는 더 이상 중첩 로드되지 않는다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"Fable 5.2 기본화 + 권한·훅의 빈틈 메우기"** — 새 기본 Fable 모델을 들이고, Bash·`cp`/`mv`·OAuth·훅 조합에서 권한 확인이 새던 길을 막은 보안·안정성 릴리스다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -171,29 +171,3 @@
 - 선언되지 않은 소스로부터의 관리형 `extraKnownMarketplaces` 인계 변경: 저장 데이터는 `cleanupPeriodDays` 동안 따로 보관되고, 옵션과 시크릿은 `claude plugin restore-set-aside` 전까지 보관된다
 - [VSCode] auth token과 API key가 함께 설정돼 있으면 터미널 시작 경고처럼 입력창 위에 경고를 표시하도록 추가
 - [VSCode] 플러그인 권한 요청이 숨은 문자가 섞인 이름을 표시하던 문제 수정. 이제 "a plugin"으로 표시된다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. Fable 모델별 effort 설정을 5.2로 옮기기
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전에서 Fable 5.2가 기본 Fable 모델이 되고, 저장해 둔 Fable 5.1 선택은 `fable`로 옮겨진다. 지금 설정은 `modelSettings`에 `claude-fable-5-1`만 `effortLevel: "high"`로 지정한다. 따라서 Fable 5.2로 바뀐 세션에는 이 설정이 적용되지 않을 수 있다. 같은 값을 `claude-fable-5-2` 키에도 넣어 effort 설정이 이어지게 한다. 5.2 가격은 Mtok당 $8/$40이니 비용도 함께 점검한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. `deploy-guard.sh`가 우회 경로까지 막는지 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 `/bin/cp`처럼 전체 경로로 쓴 명령이 권한 검사를 빠져나가던 구멍을 막았다. 같은 원리로 내 훅이 아래 형태의 push도 잡는지 확인한다.
-  - `/usr/bin/git push origin feat/x`
-  - `git -C <dir> push origin feat/x`
-  - `git push origin HEAD:feat/x`
-  
-  빠지는 형태가 있으면 매칭 패턴을 보강한다. "feat/* 원격 push 금지" 규칙을 지키는 유일한 장치라서 빈틈을 남기면 안 된다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. 체인지로그 동기화의 `claude -p` 종료 코드 검사
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 안의 실행 스크립트(정확한 파일명 확인 필요)
-- **근거**: 이번 버전부터 `claude -p`는 기록 손실·메모리 부족 같은 실패 때 exit 0 대신 exit 1을 낸다. 매일 08:00 cron으로 도는 동기화가 실패해도 빈 MD 파일이 그대로 저장되지 않도록 한다. 0이 아닌 종료 코드이거나 출력이 비었으면 파일을 쓰지 않고 로그만 남기게 바꾼다.
-- **난이도**: ★★☆ (약 15분)

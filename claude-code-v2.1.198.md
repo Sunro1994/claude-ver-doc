@@ -4,16 +4,16 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (5건)
+## 신기능 (5건)
 - **Claude in Chrome 정식 출시(GA)** — 크롬 브라우저에서 Claude를 정식으로 사용할 수 있다.
 - **배경 에이전트 알림** — `claude agents`에서 입력이 필요하거나 작업이 끝난 세션이 `Notification` hook을 발생시킨다(`agent_needs_input` / `agent_completed`). hook만 걸어두면 완료·대기 순간을 알림으로 받을 수 있다.
 - **`/dataviz` 스킬 추가** — 차트·대시보드 디자인 가이드를 제공하며, 실행 가능한 색상 팔레트 검증기가 딸려 있다.
 - **Gateway에 AWS의 Claude Platform(`anthropicAws`) 추가** — 상위(upstream) provider로 편입됐고, model-not-found 응답 시 failover 체인이 다음 후보로 넘어간다.
 - **배경 에이전트 자동 마무리** — `claude agents`로 띄운 배경 에이전트가 worktree에서 코드 작업을 끝내면 멈춰서 묻지 않고 commit·push 후 draft PR을 연다.
 
-## 🛠️ 개선/수정 (27건)
+## 개선/수정 (27건)
 - **Explore 에이전트 모델 상향** — haiku 대신 메인 세션 모델을 상속한다(opus 상한).
 - **서브에이전트·컨텍스트 압축이 확장 사고(extended thinking) 설정 상속** — 위임 작업 출력 품질이 올라간다.
 - **네트워크 순단 재시도** — `ECONNRESET` 같은 일시 오류가 턴을 중단시키지 않고 backoff로 재시도한다.
@@ -32,12 +32,12 @@
 - **렌더링·터미널 개선** — fullscreen 표 우측 테두리 넘침, Warp Cmd+click URL 열기, 더블클릭 URL 전체 선택, highlight.js 11 문법 강조, Mac SSH 접속 시 opt/cmd 힌트 표기.
 - **UX 개선** — 포커스 모드에 서브에이전트 표시·완료 알림 접기, API 재시도 이유 노출·상태 페이지 링크, `claude agents` 뷰에서 `/login` 진입, 서브에이전트가 실행 에이전트 메시지를 작업 지시로 처리, `/agents` 마법사 제거.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"배경 에이전트가 스스로 알리고 스스로 마무리한다"** — 완료·대기 알림 hook, 자동 commit/push/draft PR, 연결·모델 상속 안정화가 이번 버전의 중심축이다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -73,24 +73,3 @@
 - `/login`이 이제 "사용 불가"라고 말하지 않고 `claude agents` 뷰에서 로그인 대화상자를 연다.
 - 서브에이전트가 이제 자신을 띄운 에이전트의 메시지를 일반 작업 지시로 취급한다. 단, 에이전트의 메시지는 여전히 사용자의 승인으로 취급되지 않는다.
 - `/agents` 마법사를 제거했다. 서브에이전트 생성·관리는 Claude에게 요청하거나 `.claude/agents/`를 직접 편집한다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 배경 에이전트 완료·대기 알림 hook 추가
-- **파일**: `~/.claude/settings.json` (`hooks.Notification`)
-- **근거**: 이번 버전이 `agent_needs_input` / `agent_completed`를 `Notification` hook으로 쏘기 시작했다. 이미 `Stop` hook에서 `osascript display notification`을 쓰고 있으니, 같은 방식으로 `Notification` 항목을 추가하면 배경 에이전트가 입력을 기다리거나 끝날 때 데스크톱 알림을 받는다. 서브에이전트·워크플로를 자주 돌리는 환경(agent-infra)에서 대기·완료 순간을 놓치지 않게 된다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. 배경 에이전트 자동 commit/push와 `deploy-guard.sh` 충돌 점검
-- **파일**: `~/agent-infra/hooks/deploy-guard.sh`
-- **근거**: 이번 버전부터 배경 에이전트가 worktree 작업을 끝내면 **자동으로 commit·push·draft PR**을 만든다. CLAUDE.md §6은 "명시적 요청 없이는 commit/push 금지 + precheck 토큰 없으면 차단"을 규정한다. 자동 커밋이 `deploy-guard.sh`에 걸려 배경 에이전트가 실패하는지, 아니면 hook을 우회해 정책이 뚫리는지 실제로 확인해야 한다. worktree 커밋 경로에 대한 예외/차단 규칙을 명시하면 정책과 신기능이 충돌 없이 맞물린다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. CLAUDE.md §6에 배경 에이전트 worktree 커밋 정책 한 줄 명시
-- **파일**: `~/.claude/CLAUDE.md` (§6 Deploy 정책)
-- **근거**: 신기능(배경 에이전트 자동 커밋/PR)과 기존 "직접 commit/push 안 한다" 원칙이 정면으로 만난다. worktree에서 도는 배경 에이전트의 자동 커밋을 허용할지, precheck를 강제할지 한 줄로 못 박아두면 이후 세션에서 판단이 흔들리지 않는다. 2번(hook 동작 확인)과 짝이 되는 문서화 조치다.
-- **난이도**: ★☆☆ (약 5분)

@@ -1,36 +1,33 @@
-# Claude Code 버전 대시보드
+# AI 도구 업데이트 대시보드
 
-`~/claude-ver-doc/claude-code-v*.md` 를 일자별로 훑고, 각 버전에 대해 `~/.claude` 환경에 적용해볼 만한 "챌린지"를 `claude -p --model opus` 로 생성해 원본 .md 맨 아래에 붙인다.
+`~/claude-ver-doc/` 의 업데이트 글(.md, 요약본 + 한글 번역본)을 제품 · 분류별로 보여준다.
+
+| 제품 | 분류 | 파일 |
+|---|---|---|
+| Claude | Claude Code | `claude-code-v<버전>.md` |
+| Claude | Claude 앱 | `claude-app-<날짜>.md` |
+| Codex | CLI | `codex-v<버전>.md` |
+| Codex | 데스크톱 | `codex-desktop-<날짜>.md` |
+| Codex | 모바일 | `codex-mobile-<날짜>.md` |
+| Antigravity | CLI | `agy-cli-v<버전>.md`, `agy-model-<이름>.md` |
+| Antigravity | 앱 | `agy-app-v<버전>.md` |
+
+글은 `~/.claude/skills/claude-changelog-sync/daily-sync.sh` 가 매일 08:00 만들고 push 한다.
+
+## 구성
+
+| 파일 | 역할 |
+|---|---|
+| `catalog.mjs` | 파일 이름 → 제품 · 분류 규칙, 글 목록 만들기 (빌드 · 서버 공용) |
+| `build.mjs` | GitHub Pages 용 `_site/` 빌드 (`.github/workflows/pages.yml` 이 실행) |
+| `server.mjs` | 로컬 미리보기 `http://127.0.0.1:5174` (빌드 없이 같은 화면) |
+| `static/index.html`, `static/app.js`, `style.css` | 화면. 글별 `.md` 다운로드, 날짜별 zip 다운로드(JSZip) |
 
 ## 실행
 
 ```sh
-node /Users/leeseonro/claude-ver-doc/dashboard/server.mjs
+node dashboard/build.mjs              # _site/ 생성
+node dashboard/server.mjs [--no-open] # 로컬 미리보기
 ```
 
-- 자동으로 `http://127.0.0.1:5174` 열림 (loopback only — poplus-dashboard가 5173을 쓰므로 충돌 회피)
-- 열지 않으려면 `--no-open` 옵션
-
-## 동작
-
-| 구성 | 내용 |
-|---|---|
-| 사이드바 | 일자별로 그룹화된 버전 목록. `🎯` 배지는 챌린지 섹션이 이미 들어가 있음을 의미 |
-| 본문 | 선택한 버전의 마크다운 렌더. 상단에 **챌린지 생성** 버튼 |
-| 챌린지 버튼 | 해당 .md에 `## 🎯 챌린지` 가 없을 때만 활성화. 클릭하면 서버가 `claude -p --model opus` 호출 후 결과를 원본 .md 끝에 append |
-
-## API
-
-| Method | Path | 설명 |
-|---|---|---|
-| GET | `/api/versions` | 버전 메타데이터 목록 (file, version, date, keyword, hasChallenge) |
-| GET | `/api/version?file=...` | 단일 버전 마크다운 원문 |
-| POST | `/api/generate-challenge` | body: `{file}`. 챌린지 생성 후 원본에 append |
-
-## 컨텍스트로 전달되는 정보
-
-`claude -p` 프롬프트에 다음을 함께 전달:
-
-- `~/.claude/settings.json` (최대 4KB)
-- `~/.claude/projects/-Users-leeseonro/memory/MEMORY.md` (최대 2KB)
-- 해당 버전 .md 전문
+새 분류를 더하면 `catalog.mjs` 의 `RULES` 와 `static/app.js` 의 `PRODUCTS` 를 같이 고친다.

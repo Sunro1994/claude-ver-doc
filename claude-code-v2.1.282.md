@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (8건)
+## 신기능 (8건)
 - **`maxProseWidth` 설정** — 넓은 터미널에서 Claude 답변 글의 최대 너비를 정한다. 표와 코드 블록은 원래 전체 너비를 그대로 쓴다.
 - **텔레메트리 변수 무시 알림** — 프로젝트 설정 파일에 들어 있는 텔레메트리(사용 데이터 수집) 변수가 무시됐거나 텔레메트리를 껐을 때 알려 준다. 시작할 때 안내가 뜨고, `/status`·`claude doctor`에도 항목이 생긴다.
 - **`allowClaudeInChromeWithManagedMcp` 관리형 설정** — 관리자가 `managed-mcp.json`만 쓰도록 막아 둔 환경에서도 `claude --chrome`을 함께 실행할 수 있다. Chrome이 막혔을 때 뜨는 에러가 이 설정 이름을 알려 준다.
@@ -16,7 +16,7 @@
 - **[Cloud sessions] GitHub 외 Git 서버 링크** — 저장소 메뉴에 "Open repository"와 "Open compare page" 링크가 생긴다.
 - **[Cloud sessions] 다른 소유자 저장소 추가 연결** — 이미 저장소가 붙은 실행 중 세션에 fork의 upstream처럼 소유자가 다른 저장소를 더 붙일 수 있다. Slack에서 시작한 세션도 된다.
 
-## 🛠️ 개선/수정 (18건)
+## 개선/수정 (18건)
 - **웹 검색 결과 400 에러** — API가 풀지 못하는 웹 검색 결과가 대화 기록에 있으면 모든 요청이 실패하던 문제를 고쳤다.
 - **extended thinking(확장 사고) 유실** — 아래 경우에 Claude의 이전 사고 기록이 사라지던 문제를 고쳤다.
   - `--continue`·`--resume`로 이어 갈 때
@@ -39,12 +39,12 @@
 - **auto mode 서버 분류기 기본값** — Anthropic API에 직접 연결하고 텔레메트리가 꺼져 있으면, auto mode가 서버 쪽 분류기를 기본으로 쓴다. `CLAUDE_CODE_AUTO_MODE_SERVER=0`으로 끌 수 있다.
 - **VSCode·Cloud·Claude Tag** — VSCode 긴 답변 스트림 지연, Routines 로딩 속도, Slack Enterprise Grid 응답 문제 등 여러 가지를 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"사고 기록 보존과 설정 신뢰 경계 강화"** — 이어 가는 세션에서 extended thinking이 사라지지 않게 하고, 프로젝트·관리형 설정이 권한과 텔레메트리를 몰래 바꾸지 못하게 막는다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -134,24 +134,3 @@
 - [Claude Tag] 세션의 cloud worker가 재시작된 뒤 Claude 답변 footer의 비용·토큰 합계가 몇 배로 부풀던 문제를 수정했다.
 - [Claude Tag] Slack 답변에서 계획·표·세부 정보를 담는 테두리 카드가 좁은 너비 대신 기본으로 넓게 렌더링되도록 변경했다.
 - [Claude Tag] 새로 연결한 Slack workspace가 연결 당시의 기본 모델에 머무르지 않고 현재 기본 모델을 따르도록 변경했다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 답변 글 너비 제한 적용
-- **파일**: `~/.claude/settings.json`
-- **근거**: 새로 추가된 `maxProseWidth` 설정과 연결된다. 한국어 보고서형 답변과 CLAUDE.md 원칙 블록이 넓은 터미널에서 한 줄로 길게 늘어나면 읽기 어렵다. `"maxProseWidth": 100`처럼 값을 넣으면 글은 읽기 좋은 폭으로 줄고, 표와 코드 블록은 전체 폭을 그대로 쓴다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. Bash 권한 규칙의 `:*` 패턴 점검
-- **파일**: `~/.claude/settings.json` (`permissions.allow`/`deny`), 각 프로젝트의 `.claude/settings.json`·`.claude/settings.local.json`
-- **근거**: 패턴 중간에 `:*`가 있는 Bash 규칙(예: `Bash(git push origin:* dev)`)은 지금까지 settings 파일에서 무시됐지만, 이번 버전부터 적용된다. 그래서 전에는 없던 허용·차단이 갑자기 생길 수 있다. `deploy-guard.sh`와 겹치거나 부딪히는 규칙이 없는지 확인한다. 재시작할 때 뜨는 매칭 경고를 보고 의도대로 동작하는지도 확인한다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. auto mode 분류기 경로를 명시적으로 고정
-- **파일**: `~/.claude/settings.json` (`env` 블록)
-- **근거**: `autoMode` 설정을 쓰는 환경이므로, auto mode 판정 방식이 바뀐 이번 변경의 영향을 받을 수 있다. Anthropic API에 직접 연결하고 텔레메트리가 꺼져 있으면 서버 쪽 분류기가 기본값이 된다. 텔레메트리를 끈 상태라면 판정 방식이 조용히 바뀌지 않도록 `env`에 `CLAUDE_CODE_AUTO_MODE_SERVER`를 적어 둔다. `0`은 기존 방식 유지, 생략은 새 기본값이다. 정한 뒤 `/status`에서 반영됐는지 확인한다. (텔레메트리 설정 상태는 제공된 컨텍스트로 확인할 수 없음 — 가정)
-- **난이도**: ★☆☆ (약 10분)

@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (10건)
+## 신기능 (10건)
 - **Subagent forking 기본 활성화** — `subagent_type: "fork"` 서브에이전트가 전체 대화와 프롬프트 캐시를 그대로 물려받는다. 대화형 세션에서 teammate 가 아닌 에이전트 spawn 은 이제 기본으로 백그라운드 실행된다.
 - **`@` 로 다른 Claude 세션 호출** — 프롬프트에 `@` 를 치면 다른 Claude 세션을 이름으로 멘션한다. Claude 가 `SendMessage` 로 해당 세션에 직접 전달한다.
 - **`SendMessage` 이름 직접 전달** — 살아있는 세션 하나와 이름이 정확히 일치하면 ref 확인을 묻지 않고 바로 보낸다.
@@ -18,7 +18,7 @@
 - **Gateway `desktop:` 오버레이 전체 설정 수용** — 손으로 나열한 11개 키 대신 출시된 모든 Desktop 설정을 받는다. 부팅 시 Desktop 자체 스키마로 검증하고, 모르는 키나 잘못된 값이면 부팅 실패.
 - **`/advisor` 에 Fable 5 재등장** — Fable 접근 권한이 있는 조직에서 어드바이저로 제공된다. 사용 크레딧 동의는 `/model fable` 로 진행한다.
 
-## 🛠️ 개선/수정 (33건)
+## 개선/수정 (33건)
 - **Gateway 잘못된 정책 값 부팅 차단** — `managed.policies[].match.groups`·`admin.admin_groups` 의 빈 항목, 잘못된 `email_domain`(빈 값, `@`·공백·쉼표 포함)이 조용히 아무도 매칭 안 하거나 admin 권한을 주는 대신 부팅에서 실패한다.
 - **엔터프라이즈 정책 `blockedMarketplaces`** — bare 저장소 URL 에 대한 url 타입 항목이 CLI 가 git clone 으로 분류할 때도 계속 차단한다.
 - **PowerShell 권한 우회 수정** — 변수 기록 파라미터가 `$PSDefaultParameterValues` 를 조용히 덮어써 이후 명령의 파일 접근을 돌리던 문제를 막았다.
@@ -59,12 +59,12 @@
 - **`sandbox.ripgrep` 적용 범위 축소** — user·managed·`--settings` 설정에서만 적용된다. 프로젝트 설정은 더 이상 샌드박스의 ripgrep 바이너리를 덮어쓸 수 없다.
 - **커스텀 서브에이전트 안내 제거** — 시작 시 뜨던 커스텀 서브에이전트 생성 권유 팁과 `/powerup` 투어의 같은 안내를 없앴다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"세션끼리 말이 통한다"** — fork 서브에이전트 기본 활성화와 `@` 멘션으로 세션 간 협업이 표준 동작이 됐고, GitLab 지원과 권한 우회 차단이 그 밑을 받친다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -117,29 +117,3 @@
 - Linux 파일시스템 샌드박스를 보호 경로 우회에 대해 하드닝했다
 - `sandbox.ripgrep` 은 user·managed·`--settings` 설정에서만 적용되도록 변경됐다. 프로젝트 설정은 더 이상 샌드박스의 ripgrep 바이너리를 덮어쓸 수 없다
 - 커스텀 서브에이전트 생성을 권하던 시작 팁과 `/powerup` 투어의 대응 안내를 제거했다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 세션 간 메시지 수신 정책 정하기
-- **파일**: `~/.claude/settings.json` (또는 `/config` 의 "Messages from your other sessions")
-- **근거**: 이번 버전에서 `@` 멘션과 `SendMessage` 이름 직접 전달이 열리면서 다른 세션이 내 세션으로 바로 메시지를 밀어 넣을 수 있다. 여러 프로젝트 세션을 동시에 띄우는 환경이므로 accept/hold/refuse 중 하나를 명시적으로 골라두지 않으면 작업 중 세션이 예상 못 한 지시를 받는다. `/config` 에서 한 번 정하고 "Dialog expiry" 도 같이 확인한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 마켓플레이스 설정 키를 새 별칭으로 정리
-- **파일**: `~/.claude/settings.json` 의 `extraKnownMarketplaces`
-- **근거**: 현재 4개 마켓플레이스(`karpathy-skills`, `alexgreensh-token-optimizer`, `understand-anything`, `claude-plugins-official`)를 `extraKnownMarketplaces` 로 등록해 두고 있다. 이번 버전부터 `additionalMarketplaces` 가 동일하게 동작하는 별칭이므로 이름만 바꿔 가독성을 올릴 수 있다. 동작 변화는 없으니 바꾼 뒤 `/plugin` 목록에 4개가 그대로 뜨는지만 확인한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. CLAUDE.md §5 모델 라우팅에 fork 기본값 반영
-- **파일**: `/Users/leeseonro/.claude/CLAUDE.md`
-- **근거**: §5 는 "모든 subagent 는 Opus" 를 규정하는데, 이번 버전부터 `fork` 서브에이전트는 부모 모델을 강제 상속하고 대화형 세션의 에이전트 spawn 이 기본 백그라운드다. 세션 모델이 `opus[1m]` 이라 결과는 맞지만, 규칙과 실제 동작이 어긋난 채 남으면 나중에 헷갈린다. "fork 는 부모 모델 상속 — 별도 지정 불필요, 백그라운드가 기본" 한 줄을 §5 에 추가한다.
-- **난이도**: ★☆☆ (약 5~10분)
-
-### 4. `deploy-guard.sh` 에 입력 리디렉션 케이스 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전에서 Bash 입력 리디렉션(`< file`)이 인자와 동일하게 권한 검사되도록 바뀌었다. 이 hook 은 `PreToolUse` 로 모든 Bash 명령을 가로채 `feat/*`·`fix/*` push 를 막는데, 커맨드 문자열 파싱 방식이라면 리디렉션이 섞인 형태에서 패턴 매칭이 어긋날 수 있다. `git push origin feat/x < /dev/null` 같은 입력을 hook 에 흘려 차단이 유지되는지 한 번 확인한다.
-- **난이도**: ★★☆ (약 15분)

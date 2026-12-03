@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (6건)
+## 신기능 (6건)
 - **노트북 재실행 팁** — VS Code 등 통합 터미널에서 Claude가 Jupyter 노트북을 읽거나 고친 뒤, 셀을 다시 실행하라는 스피너 팁을 한 번 띄운다.
 - **조직 정책 차단 시 다음 행동 안내** — 정책 차단 에러 아래에 `/rewind`로 메시지를 고치거나 `/clear`를 실행하라는 줄을 추가한다.
 - **샌드박스 git 보호 파일 알림** — 샌드박스 안의 `git checkout`·`git stash`·autostash pull이 `.claude` 같은 보호 파일을 갱신하지 못하면 Claude에게 이를 알린다.
@@ -14,7 +14,7 @@
 - **[VSCode] API 키 없는 Console 로그인** — API 키를 만들지 않는 Console 로그인을 추가한다.
 - **[VSCode] MCP 리다이렉트 URL 붙여넣기 칸** — SSH·WSL·컨테이너 창에서 MCP 서버에 로그인할 때 리다이렉트 URL을 붙여넣는 칸을 추가한다.
 
-## 🛠️ 개선/수정 (16건)
+## 개선/수정 (16건)
 - **보안: zstd 디코딩** — zstd로 압축된 응답을 푸는 방식의 보안 문제를 고친다.
 - **권한 규칙 우회 차단** — 일부 복합 Bash 명령이 묻지 않고 실행되던 틈을 막는다. allow 규칙이 이름과 다른 프로그램을 실행하던 경우, `cd` 뒤에 상대 경로 deny 규칙(`Read(./.env)`)이 풀리던 문제, 대소문자가 다른 `mcp__plugin_*_` 규칙이 빠지던 문제를 고친다.
 - **샌드박스 기본 동작 변경** — 샌드박스 안의 Bash도 일반 권한 흐름을 따른다. 기존처럼 묻지 않으려면 `sandbox.autoAllowBashIfSandboxed: true`를 설정한다.
@@ -32,12 +32,12 @@
 - **Windows·Linux 플랫폼 수정** — Windows의 드라이브 문자 대소문자 때문에 생기던 `/resume` 문제와 시작 지연, Linux의 `bwrap: Can't create file` 문제를 고친다.
 - **[VSCode]·웹·Claude Tag 수정** — 모델 선택 체크 표시, effort 상한, 로그인 제공자 필터를 고친다. 웹의 MCP 도구 설명 한도는 16,384자로 늘었다. Slack에 붙인 artifact 링크에 카드가 나온다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"권한 틈 메우기"** — Bash 복합 명령·샌드박스·artifact·예약 작업에서 묻지 않고 실행되던 틈을 막는 데 집중한 보안 강화 릴리스다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -180,24 +180,3 @@
 - [VSCode] 설치 링크의 marketplace 확인 버튼을 "Trust marketplace and continue"로 변경
 - [Claude Code on the web] 새 클라우드 세션이 tool search로 불러온 MCP 도구 설명을 4,096자에서 자르던 문제 수정. 이제 다른 Claude Code 세션과 같은 16,384자
 - [Claude Tag] 조직이 관리하지 않는 워크스페이스에서 게시자의 Claude 로그인이 만료됐을 때 Slack에 붙인 artifact 링크에 카드가 생기지 않던 문제 수정. 이제 기본 카드가 표시됨
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `.env`·SSH 키 읽기 차단 규칙 추가
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전부터 `Read(./.env)` 같은 상대 경로 deny 규칙이 `cd` 뒤나 추가 디렉토리에서도 적용된다. 현재 설정에는 `permissions.deny`가 보이지 않는다. 여러 레포를 오가는 EOS·Flyff 작업에서 `.env`와 `~/.ssh/` 키(`eos_dev.pem` 등)가 Claude 컨텍스트에 실수로 들어가는 것을 막는다. `permissions.deny`에 `Read(./.env)`, `Read(./.env.*)`, `Read(~/.ssh/**)`를 추가한다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. 작업 브랜치 push를 deny 규칙으로 이중 차단
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전에서 복합 Bash 명령의 권한 검사 틈과 deny 규칙 누락이 고쳐졌다. 지금은 `deploy-guard.sh` hook 하나로만 `feat/*`·`fix/*` push를 막는다. `permissions.deny`에 `Bash(git push origin feat/*)`, `Bash(git push origin fix/*)`를 추가하면 hook이 실패해도 차단이 유지된다. 추가한 뒤 `cd x && git push origin feat/test`처럼 복합 명령도 막히는지 확인한다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. 체인지로그 자동 동기화 스킬의 무인 실행 점검
-- **파일**: `~/.claude/skills/claude-changelog-sync/SKILL.md`, `~/.claude/settings.json`
-- **근거**: 이번 버전부터 예약 작업과 `/loop`는 `allowed-tools`나 hook을 선언한 스킬을 실행하기 전에 묻는다. 매일 08:00 자동 동기화가 Claude Code 예약 작업으로 돌고 SKILL.md에 `allowed-tools`가 있으면 사용자 응답을 기다리며 멈출 수 있다. 그런 경우 `permissions.allow`에 `Skill(claude-changelog-sync)`를 추가한다. 시스템 cron이 `claude -p`를 직접 부르는 방식이면 해당하지 않는다.
-- **난이도**: ★☆☆ (약 10분)

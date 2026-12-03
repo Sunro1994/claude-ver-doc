@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (8건)
+## 신기능 (8건)
 - **유휴 상태 자동 압축(idle compaction)** — 200K 토큰 이상인 대화를 약 54분 동안 건드리지 않으면, 1시간짜리 prompt cache가 만료되기 전에 대화를 압축한다. 다음 메시지를 보낼 때 전체를 다시 처리하지 않아도 된다.
   - 최소 토큰 기준은 `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS`로 바꾼다. 기능을 끄려면 settings.json에 `"idleCompaction": false`를 넣는다. v2.1.290 이상이 필요하다.
 - **`CLAUDE_CODE_DISABLE_FILE_MENTIONS` 환경변수** — `@`로 파일을 언급하면 파일 내용 대신 경로만 넘어간다. Claude는 그 경로를 파일 도구로 직접 읽는다.
@@ -17,7 +17,7 @@
 - **self-hosted runner의 `--shutdown-drain-sec`** — SIGTERM을 받으면 지정한 초만큼 진행 중인 작업이 끝나기를 기다린 뒤 종료한다.
 - **plan mode 안내와 safe mode 표시** — bypass permissions를 쓸 수 있어 plan mode가 묻지 않고 진행하는 경우 1회 안내한다. `--safe-mode`로 시작한 백그라운드 세션은 peek 패널에 표시한다.
 
-## 🛠️ 개선/수정 (12건)
+## 개선/수정 (12건)
 - **MCP 권한 규칙 범위 축소** — `mcp__a` 규칙이 더 이상 `a__b`·`a_` 서버에 적용되지 않는다. 서버 전체 이름으로 `mcp__<server>__*` 형태로 적어야 한다. agent의 `tools:` 목록도 같은 방식으로 바뀌었다.
 - **`UserPromptSubmit` 실행 순서 변경** — skill이나 커스텀 slash command가 펼쳐지기 전에 hook이 실행된다. hook이 프롬프트를 막으면 그 안에 든 shell 명령도 함께 멈춘다.
 - **plan mode 쓰기 차단 강화** — `PreToolUse` hook이 허용하더라도 plan mode에서는 쓰기 작업이 실행되지 않는다.
@@ -31,12 +31,12 @@
 - **`/reload-skills` 안내 개선** — compaction 후 skill 목록을 되살리는 방법임을 알려준다.
 - **resume 명령 안전화** — 종료할 때 출력되는 resume 명령이 세션 이름 대신 ID를 쓴다. 이름에 든 문자열이 붙여넣기로 실행되는 일을 막는다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"긴 세션은 싸게, 권한 경계는 좁게"** — 유휴 상태 압축으로 1M 세션의 캐시 재처리 비용을 줄이고, MCP 규칙·sandbox·hook 순서를 더 엄격하게 바꿨다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -230,29 +230,3 @@
 - [Claude Tag] Slack의 Claude가 잘못 쓴 메시지를 고치는 방식 변경: 옛 텍스트에 취소선을 긋는 대신 메시지를 그 자리에서 편집하고 짧은 "Edited" 표시를 단다
 - [Claude Tag] Slack의 Claude가 멤버 100명 초과 채널에 소개 메시지 없이 조용히 참여하도록 변경
 - [Code Review] Code Review의 월 지출 한도 코멘트와 check-run 카드가 관리자를 Claude Code 설정으로 보내던 문제 수정. 이제 한도를 설정하는 Usage 페이지로 링크한다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 1M 세션에 맞게 idle compaction 기준 정하기
-- **파일**: `~/.claude/settings.json`
-- **근거**: 기본 모델이 `opus[1m]`이고 `effortLevel`이 `xhigh`라 세션이 길어진다. idle compaction은 200K 토큰부터 자동으로 압축한다. 1M 세션의 맥락을 더 오래 유지하려면 `env`에 `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS`(예: `400000`)를 넣는다. 맥락을 그대로 두고 싶으면 `"idleCompaction": false`로 끈다. 어느 쪽이든 명시적으로 정해 둔다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. MCP 권한 규칙을 `mcp__<server>__*` 형태로 정리
-- **파일**: `~/.claude/settings.json` (`permissions.allow`/`deny`), 각 프로젝트의 `.claude/settings.json`
-- **근거**: 이번 버전부터 `mcp__a` 규칙은 이름이 정확히 같은 서버에만 적용된다. figma·google-sheets·mobbin·blender·lazyweb 등 연결된 MCP 서버의 allow 규칙이 접두어 매칭에 기대고 있었다면 권한 프롬프트가 다시 뜬다. 서버 전체 이름 기준으로 다시 적는다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. changelog-sync의 `claude -p` stderr를 로그로 남기기
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 안의 동기화 스크립트 (매일 08:00 cron 실행)
-- **근거**: settings 파일 검증에 실패하면 `claude -p`가 이제 stderr에 원인을 출력한다. cron 실행은 화면에 보이지 않으므로 `2>> <로그파일>`로 stderr를 파일에 쌓는다. 버전 문서가 비어 생성될 때 원인을 바로 찾을 수 있다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 4. custom agent의 `tools:` 목록 점검
-- **파일**: `~/.claude/agents/*.md`
-- **근거**: agent의 `tools:` 목록도 이제 이름을 지정한 MCP 서버의 도구만 받는다. Opus subagent 위임이 기본인 환경이라, MCP 도구를 쓰는 agent가 도구를 조용히 잃으면 위임한 작업이 실패한다. `mcp__` 항목을 서버 전체 이름 형태로 맞춘다.
-- **난이도**: ★★☆ (약 15분)

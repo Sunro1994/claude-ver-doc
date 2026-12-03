@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (10건)
+## 신기능 (10건)
 - **Enterprise Admin Console 조직 로그인** — Anthropic Enterprise Admin Console이 관리하는 조직에 로그인할 수 있다. `claude auth login` 뒤에 조직 설정을 적용하고, 조직이 정한 클라우드 제공자나 게이트웨이를 쓴다.
 - **내장 차트 mod `easel`** — 차트를 요청하거나 MCP 지표 결과가 나오면 차트를 그린다. Pro·Max 요금제에서 쓸 수 있고, 지원되는 경우 Team·Enterprise에서도 쓸 수 있다. 운영체제는 macOS·Linux만 지원한다.
   - 자동 차트는 `/config`에서 끈다.
@@ -19,7 +19,7 @@
 - **[VSCode] 새 설정 3종** — `claudeCode.escapeStopsClaude`를 끄면 Esc를 눌러도 Claude가 멈추지 않는다. `claudeCode.pinPrompt`를 끄면 내 메시지가 위에 고정되지 않고 스크롤된다. `claudeCode.contextUsageThreshold`는 컨텍스트 사용량 표시가 나타나는 기준을 정한다.
 - **[VSCode] 단축키·메뉴 확장** — "Open in Side Bar" 명령에 `prompt` 인자를 넘길 수 있다. 세션 그룹 메뉴에 위로 이동·아래로 이동이 생겼다.
 
-## 🛠️ 개선/수정 (30건)
+## 개선/수정 (30건)
 - **compact 직후 멈춤 수정** — 아주 긴 대화를 압축(compact)한 직후 최대 몇 분 동안 멈추던 문제를 고쳤다.
 - **WebFetch 수정** — 일부 페이지에서 세션이 몇 분씩 멈추던 문제와, 일부 페이지에서 빈 결과를 돌려주던 문제를 고쳤다. 게이트웨이가 작고 빠른 모델을 거부할 때 페이지 요약이 `/effort` 수준을 무시하던 문제도 고쳤다.
 - **다른 세션의 worktree 삭제 방지** — `ExitWorktree`와 worktree 종료 대화상자가 다른 Claude Code 세션이 작업 중인 worktree를 지우던 문제를 고쳤다.
@@ -84,12 +84,12 @@
   - fork한 대화가 옛 프롬프트나 `/loop`를 다시 실행하던 문제
   - advisor 호출 표시 오류
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"동시성과 안정성 대청소"** — 여러 프로세스·세션이 함께 돌 때 생기던 유실·멈춤을 대거 잡고, self-hosted runner와 Enterprise 운영 기능을 넓혔다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -235,24 +235,3 @@
 - [VSCode] 단어를 빠르게 더블클릭하면 계획 미리보기의 Add Comment 버튼이 사라지던 문제 수정
 - [VSCode] Edit Notebook Cell 줄의 긴 줄 잘림, 좁은 패널에서 권한 규칙이 짓눌림, 잘 안 보이는 질문 카드 표시, 신뢰 프롬프트를 거절한 뒤 메뉴가 채팅을 밀어내던 문제 수정
 - [VSCode] 보류된 계정으로 로그인할 때 보류 안내와 이의 제기 링크 대신 일반 실패를 보여 주던 문제 수정
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 체인지로그 동기화의 실패 감지 보강
-- **파일**: `~/.claude/skills/claude-changelog-sync/` (버전별 문서를 만드는 스크립트)
-- **근거**: 이번 버전부터 `claude -p`는 디스크가 꽉 차면 0 대신 exit 1로 끝난다. 매일 08:00에 cron으로 `claude -p --model opus`를 돌리므로, 종료 코드가 0이 아니면 해당 버전 파일을 저장하지 않고 실패로 기록하게 바꾼다. 빈 문서나 잘린 문서가 `~/claude-ver-doc/`에 쌓이는 것을 막는다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. 안 쓰는 claude.ai connector 숨기기
-- **파일**: `~/.claude/settings.json`
-- **근거**: 지금 Asana·HubSpot·monday.com 등 인증되지 않은 connector 20여 개가 세션마다 목록에 뜬다. 이번 버전부터 `deniedMcpServers`에 이름을 적으면 그 connector만 정확히 숨긴다. 쓰지 않는 connector 이름을 적어 두면 세션 시작 목록이 짧아진다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 3. skill의 `model` 지정 점검
-- **파일**: `~/.claude/skills/*/SKILL.md` (frontmatter의 `model` 줄)
-- **근거**: 이번 버전부터 skill에 `model`을 지정해도, 그 skill이 띄운 subagent·압축·`/recap`은 세션 모델(현재 `opus`)로 돈다. 단 `context: fork` skill은 예외다. "모든 subagent는 Opus" 규칙(§5)과 어긋나는 `model` 지정이나 `context: fork` 조합이 있는지 찾아 정리한다.
-- **난이도**: ★★☆ (약 15분)

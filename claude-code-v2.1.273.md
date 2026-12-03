@@ -4,16 +4,16 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (4건)
+## 신기능 (4건)
 - **LLM 게이트웨이용 요청 헤더 추가** — `x-claude-code-request-class`, `x-claude-code-agent-type`, `x-claude-code-prev-tool-durations`, `x-claude-code-compaction`, `x-claude-code-context-compacted` 헤더를 붙인다. `CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 로 켠다.
   - 게이트웨이가 요청 성격(에이전트 타입·압축 여부·직전 도구 소요시간)을 알고 라우팅·과금할 수 있다.
 - **MCP 서버 끊김 알림** — 세션 중 MCP 서버가 끊기고 자동 재연결도 포기하면 알림이 뜨고 `/mcp` 로 안내한다. 예전엔 조용히 죽었다.
 - **원격 제어 세션 포크** — `claude --remote-control` 또는 `/remote-control` 로 시작한 세션을 Claude 앱에서 포크할 수 있다. 포크본은 내 컴퓨터에서 백그라운드 세션으로 돈다.
 - **[Claude Code on the web] 루틴 편집 이탈 확인창** — 새 루틴 페이지나 편집 대화상자를 닫을 때 입력한 이름·프롬프트·수정 내용을 버리기 전에 "저장 안 된 변경을 버릴까요?" 를 묻는다.
 
-## 🛠️ 개선/수정 (60건)
+## 개선/수정 (60건)
 - **권한 검사 우회 구멍 차단** — 권한 검사기가 완전히 분석하지 못하는 Bash 명령이 `permissions.blockReadsOutsideWorkingDirectories` 아래서 확인 창을 건너뛰던 문제, bypass 모드에서 서브셸이 위험한 `rm` 을 숨기던 문제를 고쳤다.
 - **조직이 Skills 를 끈 뒤에도 남던 스킬** — claude.ai 에서 동기화된 스킬이 계속 쓸 수 있는 상태로 남았다. 이제 복구 가능한 휴지통으로 옮긴다.
 - **MDM 설정 무시 문제** — MDM·`managed-settings.json` 으로 지정한 `allowManagedMcpServersOnly`, `deniedMcpServers`, `disableClaudeAiConnectors` 가 서버 관리 설정이 같이 있으면 무시되던 문제를 고쳤다.
@@ -47,12 +47,12 @@
 - **[Claude Tag] AWS·OAuth 연결** — Budgets·Savings Plans·WAF Classic·Import/Export 같은 리전 없는 엔드포인트 거부와 Global Accelerator 서명 문제, 소문자 token type 을 반환하는 공급자와의 OAuth client-credentials·JWT-bearer 실패를 고쳤다. 서명 실패 시 원인과 해법을 알려준다.
 - **[Code Review]** base 병합 시 전체 재리뷰 유발, @-멘션·줄바꿈 코드 스팬·백틱 HTML 태그 때문에 REVIEW.md 전체가 무시되던 문제, `/ultrareview --post` 의 중복·누락 게시, 대문자 포함 레포에서 빈 푸시 재리뷰를 고쳤다. 제안 수정은 "무엇이 계속 동작해야 하는지" 를 말하고, 두 번째 위치를 가리키는 코멘트는 잘린 조각 대신 완전한 문장으로 쓴다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"조용한 실패를 말하게 만든 버전"** — 권한 우회·컨텍스트 2배 계측·서브에이전트 결과 유실 같은 침묵형 버그를 잡고, 거의 모든 오류 메시지가 원인과 조치를 이름으로 대도록 바꿨다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -120,29 +120,3 @@
 - [Code Review] 두 번째 영향 위치를 가리키는 리뷰 코멘트가 잘린 조각 대신 완전한 문장으로 그 위치의 문제를 진술하도록 개선.
 - [Code Review] `/ultrareview --post` 수정: GitHub 오류 후 재시도가 findings 코멘트를 누락하거나 중복하지 않고 정확히 한 번 게시한다. 코멘트에 리뷰한 커밋이 명시된다.
 - [Code Review] 소유자나 이름에 대문자가 포함된 GitHub 레포에서 비어 있거나 내용이 동일한 푸시가 재리뷰되던 문제 수정. 이제 건너뛴다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. MCP 서버 끊김 알림을 Stop hook 알림과 연결
-- **파일**: `~/.claude/settings.json`
-- **근거**: `figma`·`google-sheets`·`lazyweb`·`mobbin` 4개 MCP 서버를 쓰는데, 지금은 `Stop` hook 에만 macOS 알림이 붙어 있다. 이번 버전이 MCP 끊김 알림을 추가했으니 `Notification` hook 을 붙여 서버가 죽었을 때도 데스크톱 알림을 받도록 한다. MCP 도구가 조용히 안 뜨는 상황을 눈치채지 못한 채 작업하는 일을 막는다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. `permissions.blockReadsOutsideWorkingDirectories` 켜기
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전에서 이 설정의 구멍 두 개(분석 불가 Bash 명령이 확인 창을 건너뜀, 레포 설정이 고른 메모리 디렉토리가 프롬프트에 실림)가 막혔다. 홈 디렉토리에서 세션을 여는 일이 잦고 EOS·Poplus·flyff 등 여러 레포를 오가는 환경이라, 작업 디렉토리 밖 파일 읽기에 확인 창이 붙으면 엉뚱한 프로젝트 파일을 건드리는 사고(CLAUDE.md §10)를 한 겹 더 막는다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. `OTEL_LOG_TOOL_DETAILS=1` 로 스킬·서브에이전트별 토큰 비용 보기
-- **파일**: `~/.claude/settings.json` 의 `env` 블록
-- **근거**: 이번 버전부터 이 변수가 비용·토큰 지표에 실제 에이전트·스킬·플러그인·MCP 서버 이름을 담는다. 모든 subagent 를 Opus 로 돌리는(CLAUDE.md §5) 환경이라 어느 스킬·에이전트가 토큰을 먹는지 이름 단위로 보이면 `effortLevel: xhigh` + `opus[1m]` 조합의 실제 비용을 근거 있게 판단할 수 있다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 4. `deploy-guard.sh` 에 서브셸 `rm` 패턴 점검 추가
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전이 bypass 모드에서 서브셸이 위험한 `rm` 을 숨기던 문제를 고쳤다. 현재 `deploy-guard.sh` 는 `PreToolUse`/`Bash` 에 붙어 push 만 막는다. 같은 hook 에 `$(...)`·백틱 안의 `rm -rf` 패턴 차단을 한 줄 추가하면, 하니스 수정과 무관하게 내 쪽에서도 같은 구멍을 막는다.
-- **난이도**: ★★☆ (약 20분)

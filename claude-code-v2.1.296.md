@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (8건)
+## 신기능 (8건)
 - **Claude apps gateway `code` 정책 키** — `managed.policies[]`에 `code` 키를 추가한다. `cli`와 같은 설정을 Claude Desktop의 Code 탭에도 적용한다.
   - `desktop` 키와 함께 쓰면 Claude Desktop의 gateway 모드가 켜진다.
 - **서브에이전트 `autoCompactWindow`** — 서브에이전트 frontmatter와 `--agents` 정의에서 지정한다. 서브에이전트가 메인 대화보다 이른 시점에 자동 압축(auto-compact)하게 할 수 있다.
@@ -17,7 +17,7 @@
 - **[Cloud sessions] 상태 필터** — self-hosted 환경 Activity 탭의 Sessions·Runners 목록에 상태 필터를 추가한다. 여러 상태를 함께 고를 수 있다.
 - **[Claude Tag] 메모리 파일 관리** — Claude Tag Admin 권한이 있는 멤버는 Activity 페이지의 Memory 탭에서 워크스페이스·채널 메모리 파일을 만들고 고치고 지울 수 있다.
 
-## 🛠️ 개선/수정 (14건)
+## 개선/수정 (14건)
 - **관리형(managed) hook 차단 동작** — `PreToolUse`가 `"continue": false`로 거부할 때, 또는 `prompt` hook이 차단할 때 호출만 막고 턴은 끝내지 않던 문제를 고친다. `updatedMCPToolOutput`이 적용되지 않던 문제도 고친다.
 - **Bash 권한 우회 차단** — `BASH_ARGV0` 변수에 값을 넣고 쓰는 명령이 자동 승인되던 문제를 고친다. 이제 승인을 묻는다. Windows Git Bash에서 `rm -rf /c/Users/<name>`도 묻는다.
 - **비 UTF-8 파일 편집 보호** — Windows-1252·Shift-JIS·GBK 파일에서 Edit·NotebookEdit가 비ASCII 문자를 전부 바꿔 쓰던 문제를 고친다. 이런 편집은 이제 거부한다.
@@ -33,12 +33,12 @@
 - **ctrl+o 응답 속도** — 코드가 많은 대화에서 문법 강조 결과를 캐시해 transcript 전환을 빠르게 한다.
 - **플러그인·마켓플레이스 안정성** — `constructor`·`prototype` 같은 이름 처리 오류, claude.ai 동기화 스킬 설치가 끝나지 않던 문제, macOS 시작 멈춤을 고친다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"hook·권한 경계를 단단히 하고, 서브에이전트 운영을 세밀하게 조절한다"** — 관리형 hook의 차단 동작과 Bash 권한 우회를 바로잡는다. workflow·서브에이전트의 모델 통일과 압축 시점 조절, 529 재시도 간격 조절을 추가한다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -121,24 +121,3 @@
 - [Claude Tag] self-hosted 환경 세션이 작업 도중 새 runner로 옮겨가면 Slack의 Claude가 가끔 답변을 잃어버리던 문제를 수정했다.
 - [Code Review] 리뷰가 끝난 뒤에도 PR의 Code Review check가 가끔 "in progress"로 남던 문제를 수정했다. 이제 리뷰 결과를 보여준다.
 - [Code Review] Code Review 관리자 설정이 일반 실패 메시지 대신 정책 제한 등 설정을 저장할 수 없었던 이유를 알려주도록 개선했다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. Workflow 에이전트 모델을 Opus로 고정
-- **파일**: `~/.claude/settings.json`
-- **근거**: CLAUDE.md §5는 "모든 subagent는 Opus"를 규칙으로 정했다. 하지만 지금은 workflow 에이전트의 모델을 강제할 장치가 없다. `env`에 `"CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL": "claude-opus-5-5"`를 넣으면 이 규칙이 설정 차원에서 지켜진다. `skipWorkflowUsageWarning: true`로 workflow를 자주 쓰는 환경이라 효과가 크다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 529 과부하 재시도 간격 늘리기
-- **파일**: `~/.claude/settings.json`
-- **근거**: `opus[1m]` + `effortLevel: xhigh` 조합과 매일 08:00 cron으로 도는 `claude-changelog-sync`(`claude -p --model opus`)는 서버 과부하(529) 때 실패하기 쉽다. `env`에 `"CLAUDE_CODE_OVERLOADED_RETRY_MAX_DELAY_MS": "60000"`을 넣어 재시도 대기 상한을 늘리면 사람이 보지 않는 자동 실행이 덜 끊긴다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. deploy-guard.sh 실행 시간 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전부터 `--debug`가 command hook의 명령·결과·소요 시간을 기록한다. 이 hook은 모든 Bash 호출 앞에서 돈다. `claude --debug`로 몇 번 실행해 소요 시간을 확인한다. 느리면 스크립트 맨 앞에 `git push`가 없는 명령은 바로 `exit 0`하는 조기 종료 분기를 넣는다.
-- **난이도**: ★★☆ (약 15분)

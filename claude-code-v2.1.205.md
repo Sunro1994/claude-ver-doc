@@ -4,13 +4,13 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (2건)
+## 신기능 (2건)
 - **세션 트랜스크립트 변조 차단 규칙** — auto 모드에 세션 기록(transcript) 파일을 건드리지 못하게 막는 규칙이 추가됐다. 에이전트가 자기 대화 기록을 조작하는 것을 원천 봉쇄한다.
 - **`/doctor` 전체 셋업 점검** — `/doctor`가 문제를 진단하고 직접 고치는 전체 셋업 점검 도구로 바뀌었다. `/checkup`이 그 별칭(alias)이다.
 
-## 🛠️ 개선/수정 (21건)
+## 개선/수정 (21건)
 - **`--json-schema` 검증** — 스키마가 잘못됐을 때 조용히 비구조화 출력이 나오던 문제와, `format` 키워드를 쓴 스키마가 거부되던 문제를 고쳤다.
 - **`--max-turns` 한계 메시지 유실** — Claude가 작업 중일 때 보낸 메시지가 턴이 `--max-turns` 한계에서 끝나면 조용히 사라지던 문제를 고쳤다.
 - **Windows worktree 삭제 사고** — worktree 안에 NTFS junction 또는 디렉터리 심링크가 있으면 worktree 밖 파일까지 지우던 문제를 고쳤다.
@@ -33,12 +33,12 @@
 - **예약 MCP 서버 이름** — Claude Desktop 창 이름 변경에 앞서 "Claude Browser" 이름을 ("Claude Preview"와 함께) 예약했다. 사용자가 설정한 MCP 서버는 이제 두 이름 중 어느 것으로도 등록할 수 없다.
 - **Cowork VM 모드 로그인 오류** — CLI 2.1.203+ 에서 Cowork VM 모드 로컬 에이전트 세션이 "Not logged in · Please run /login"으로 시작 실패하던 문제를 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"백그라운드 에이전트 신뢰성과 트랜스크립트 무결성"** — 에이전트 목록 상태 정확도, PR 연결, 트랜스크립트·승인 조작 차단에 집중한 안정화 버전.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -65,24 +65,3 @@
 - `/doctor`가 이제 문제를 진단하고 고칠 수 있는 전체 셋업 점검 기능이 됐다. `/checkup`이 그 별칭이다.
 - Claude Desktop 창(pane) 이름 변경에 앞서 "Claude Browser" MCP 서버 이름을 ("Claude Preview"와 함께) 예약했다. 사용자가 설정한 MCP 서버는 이제 두 이름 중 어느 것으로도 등록할 수 없다.
 - CLI 2.1.203+ 에서 Cowork VM 모드 로컬 에이전트 세션이 "Not logged in · Please run /login"으로 시작에 실패하던 문제를 고쳤다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `/doctor` 전체 셋업 점검 실행
-- **파일**: `~/.claude/settings.json` (점검 대상)
-- **근거**: 이번 버전에서 `/doctor`(`/checkup`)가 진단만 하는 게 아니라 문제를 직접 고치는 전체 점검 도구가 됐다. 현재 `settings.json`에는 `UserPromptSubmit`·`PreToolUse`·`PostToolUse`·`SessionStart/End`·`SubagentStop` 등 `$HOME/agent-infra/hooks/*.sh`를 가리키는 커스텀 hook이 10개 가까이 걸려 있어, hook 경로 유효성·설정 정합성을 한 번에 검진하기 좋다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 예약 MCP 서버 이름 충돌 사전 점검
-- **파일**: `~/.claude/settings.json`, 프로젝트별 `.mcp.json`
-- **근거**: 이번 버전이 "Claude Browser"·"Claude Preview"를 예약 이름으로 막았다. 현재 `playwright` MCP를 쓰고 있으니 설정 파일에서 이 두 이름을 쓰는 서버가 없는지 grep으로 확인해, 향후 Desktop 창 이름 변경 시 등록 실패를 미리 배제한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. `claude -p` 자동화에 `--json-schema` 신뢰 도입
-- **파일**: `claude-changelog-sync` / `claude-ver-dashboard` 스킬 스크립트
-- **근거**: 이번 버전이 잘못된 스키마를 조용히 통과시키던 버그와 `format` 키워드 거부를 고쳤다. 이 스킬들은 `claude -p --model opus`로 생성물을 만드는데, 다운스트림에서 파싱하는 구조화 출력이 있다면 이제 스키마를 강제해도 실패가 조용히 묻히지 않으니 안전하게 도입할 수 있다.
-- **난이도**: ★★☆ (약 15분)

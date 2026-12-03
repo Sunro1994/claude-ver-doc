@@ -4,16 +4,16 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (5건)
+## 신기능 (5건)
 - **`/cd` 경로 자동완성** — `/cd` 가 이제 `/add-dir` 과 동일하게 디렉터리 경로 제안을 보여준다.
 - **`/doctor` CLAUDE.md 다이어트 검사** — 커밋된 `CLAUDE.md` 에서 Claude가 코드베이스로부터 유도할 수 있는 내용을 잘라내자고 제안하는 검사가 추가됐다. 문서 군살 정리에 직접 쓰인다.
 - **`/commit-push-pr` push 원격 자동 허용** — `origin` 뿐 아니라 레포에 설정된 push 원격(`remote.pushDefault`, 또는 원격이 하나뿐이면 그 원격)으로의 `git push` 도 자동 허용한다.
 - **Gateway `/login` 공용 엔드포인트 지원** — `/login` 이 Anthropic 운영 공용 gateway 엔드포인트를 지원한다.
 - **`EnterWorktree` 진입 확인** — `.claude/worktrees/` 밖의 git worktree로 들어갈 때 확인을 먼저 묻는다.
 
-## 🛠️ 개선/수정 (22건)
+## 개선/수정 (22건)
 - **백그라운드 업그레이드** — 업데이트 직후 백그라운드 에이전트가 즉시 새 버전으로 올라간다. 접속 시 느린 오래된-세션 업그레이드를 안 겪는다.
 - **만료 로그인 오류 메시지** — 만료된 로그인이 "There's an issue with the selected model" 로 오인시키지 않고 `/login` 을 안내하도록 고쳤다.
 - **`--resume`/`--continue` 키 입력** — 시작 시 키보드 입력에 반응하지 않던 문제 수정.
@@ -37,12 +37,12 @@
 - **agents 뷰 너비** — 상태 열이 64자에서 잘리지 않고 터미널 전체 너비를 쓴다.
 - **agents 뷰 Ctrl+X** — 완료 세션을 영구 제거하고, 세션 이중 렌더링 제거, 삭제된 백그라운드 잡은 삭제 상태 유지.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"안정화 릴리스 — MCP·로그인·agents 뷰 버그를 대거 잡고 `/doctor`로 CLAUDE.md 군살까지 제안한다."**
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -73,24 +73,3 @@
 - 모든 effort 레벨에서 claude-opus-4-8의 `/code-review` 발견 품질을 개선했다.
 - agents 뷰 개선: 상태 열이 이제 64자에서 잘리는 대신 터미널 전체 너비를 사용한다.
 - agents 뷰 변경: Ctrl+X가 이제 완료된 세션을 영구 제거하고, 세션이 더 이상 두 번 렌더링되지 않으며, 삭제된 백그라운드 잡은 삭제된 상태로 유지된다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `/doctor` 로 프로젝트 CLAUDE.md 군살 빼기
-- **파일**: `/Users/leeseonro/Document/BE/CLAUDE.md` (및 `module-*/CLAUDE.md`)
-- **근거**: 이번 버전에 커밋된 `CLAUDE.md` 에서 코드베이스로부터 유도 가능한 내용을 잘라내자고 제안하는 `/doctor` 검사가 추가됐다. 프로젝트 CLAUDE.md가 표·모듈 구조·서픽스 목록으로 상당히 크다. `/doctor` 실행 → 제안 검토 후 코드에서 자명한 부분을 걷어내면 매 세션 로딩되는 컨텍스트가 줄어, 80% 경고를 띄우는 `context_fill_degradation` hook에도 직접 도움이 된다.
-- **난이도**: ★★☆ (약 15분)
-
-### 2. playwright MCP 에 `request_timeout_ms` 명시
-- **파일**: `~/.claude.json` 의 `mcpServers.playwright` (또는 프로젝트 `.mcp.json`)
-- **근거**: 이번 버전에서 서버별 `request_timeout_ms` 가 새 세션에서 무시돼 60초에 타임아웃되던 버그가 수정됐다. `qa-agent` 가 playwright로 브라우저를 조작하는 시나리오는 60초를 쉽게 넘긴다. 서버 설정에 `"request_timeout_ms": 180000` 같은 값을 명시해두면 긴 스냅샷·네비게이션 도중 끊기지 않는다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. `/commit-push-pr` 자동 push 대상 확인
-- **파일**: `.git/config` (`remote.pushDefault` 확인)
-- **근거**: 이번 버전부터 `/commit-push-pr` 이 `origin` 뿐 아니라 `remote.pushDefault`·단일 원격으로도 `git push` 를 자동 허용한다. "feature 브랜치는 로컬 전용, `dev`만 push" 정책과 어긋날 수 있으니 현재 레포의 push 원격이 무엇인지 `git config --get remote.pushDefault` 로 한 번 확인한다. deploy-guard hook이 최종 차단하긴 하지만, 자동 허용 대상이 어디인지 알아두면 의도치 않은 push를 사전에 막는다.
-- **난이도**: ★☆☆ (약 5분)

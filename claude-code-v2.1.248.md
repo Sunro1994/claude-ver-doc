@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (7건)
+## 신기능 (7건)
 - **`--restricted` 모드** — `--restricted` 플래그 또는 `CLAUDE_CODE_RESTRICTED=1` 로 위험한 도구를 통째로 차단한다.
   - 명령·코드 실행 도구와 `WebFetch` 를 제거한다 (`--tools` 로 명시한 것만 예외).
   - 파일 도구는 작업 디렉터리 안으로 제한하고, `bypassPermissions` 를 거부한다.
@@ -18,7 +18,7 @@
 - **`/usage-credits`** — AWS Marketplace 청구·셀프서브 Enterprise·Enterprise 체험판 조직 구성원이 관리자에게 사용량 한도 상향을 요청한다.
 - **세션 간 메시징 확대** — 같은 머신의 세션끼리 `SendMessage` / `ListAgents` 를 Bedrock·Vertex·Foundry 에서도, 텔레메트리를 끈 상태에서도 쓴다.
 
-## 🛠️ 개선/수정 (44건)
+## 개선/수정 (44건)
 - **한 시간에 한 번씩 나던 프롬프트 캐시 미스** — OAuth 토큰 갱신 후 도구 정의가 다시 렌더링되면서 긴 세션에서 캐시가 깨지고 extended thinking 컨텍스트가 날아가던 문제를 고쳤다.
 - **`--resume` 첫 턴 캐시 전체 미스** — 계정이 usage overage 에 들어갔을 때 `ScheduleWakeup` 도구 정의가 세션과 재개 세션 사이에서 달라지던 문제를 고쳤다.
 - **Desktop·Cowork 세션 30일 후 소실** — 트랜스크립트 정리가 앱 안에 있는 desktop 작성 세션을 남긴다 (조직 정책이 보관을 관리하는 경우 제외). 새 설정 `desktopSessionCleanupPeriodDays` 로 예외 기간에 상한을 건다.
@@ -62,12 +62,12 @@
 - **Linux user namespace 신뢰 범위 축소** — 세션 간 메시징에서 매핑되지 않은 소유자에 대한 root 동등 신뢰를 표준 시스템 디렉터리로 제한한다.
 - **서브에이전트 `SendMessage` 안내** — 서브에이전트가 다른 세션에 메시지를 보내면, 답장이 서브에이전트가 아니라 부모 세션 대화로 전달된다는 점을 결과에 명시한다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"캐시를 지키고, 비밀을 막고, 세션을 잃지 않는다"** — 시간당 한 번 터지던 프롬프트 캐시 미스와 `--restricted` 샌드박스, 민감 파일 업로드 차단, 세션 소실·중복 실행 정리가 축이다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -120,29 +120,3 @@
 - Anthropic 텔레메트리 전송 실패를 `[3P telemetry] OTEL diag error` 대신 debug 레벨 `[Anthropic telemetry]` 로 기록하도록 변경 — 사용자의 OTel 컬렉터 장애로 오인되지 않게 하려는 것
 - Linux user namespace 에서의 세션 간 메시징 변경: 매핑되지 않은 소유자에 대한 root 동등 신뢰를 표준 시스템 디렉터리로 제한한다
 - 서브에이전트에서 다른 세션으로의 `SendMessage` 변경: 이제 결과에 답장이 서브에이전트가 아니라 부모 세션의 대화로 전달된다는 점을 명시한다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 서브에이전트 `experimental.cacheTtl` 지정
-- **파일**: `~/.claude/agents/*.md`
-- **근거**: 이번 버전에 에이전트 frontmatter 의 `experimental.cacheTtl` (`"5m"` / `"1h"`) 이 추가됐다. CLAUDE.md §5·§7.2 대로 subagent 병렬 dispatch 를 자주 돌리는 환경이므로, 재사용이 잦은 에이전트에 `"1h"` 를 걸면 fan-out 마다 시스템 프롬프트를 다시 태우지 않는다. 에이전트 파일이 없으면 자주 쓰는 역할 하나를 만들어 붙인다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. 훅 stdout 을 JSON 오류 없이 정리
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전부터 훅이 `{…}` 모양인데 유효한 JSON 이 아닌 stdout 을 내면 조용히 평문 처리하지 않고 훅 에러로 보고한다. `deploy-guard.sh` 가 차단 사유를 출력할 때 중괄호가 섞이면 이제 에러로 뜬다. 출력이 순수 텍스트인지, 아니면 정식 JSON 인지 한 번 확인하고 맞춘다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 3. `--restricted` 로 읽기 전용 점검 세션 만들기
-- **파일**: `~/.zshrc` (alias 추가)
-- **근거**: `--restricted` 는 실행 계열 도구와 `WebFetch` 를 빼고 파일 접근을 작업 디렉터리로 묶는다. 로그·코드만 읽는 점검 작업에서 실수로 명령이 나가는 걸 원천 차단한다. `alias cread='claude --restricted'` 한 줄이면 끝난다. 단 이 모드는 user·project·local 설정을 전부 무시하므로 `deploy-guard.sh` 훅과 statusLine 도 함께 꺼진다는 점을 알고 쓴다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 4. `workflow-authoring` 스킬로 옮겨간 레퍼런스 확인
-- **파일**: `~/.claude/settings.json` (`skillListingBudgetFraction`)
-- **근거**: Workflow 도구 설명이 5.7k → 약 1k 토큰으로 줄고 스크립트 작성 레퍼런스가 번들 스킬 `workflow-authoring` 으로 빠졌다. 현재 `skillListingBudgetFraction` 이 `0.08` 로 조여 있어 스킬 목록에 새 번들 스킬이 노출되는지 확인이 필요하다. `/context` 로 스킬 목록에 `workflow-authoring` 이 뜨는지 보고, 안 뜨면 값을 소폭 올린다.
-- **난이도**: ★★☆ (약 15분)

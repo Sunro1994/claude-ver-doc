@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (8건)
+## 신기능 (8건)
 - **mod 훅 API 확장** — mod와 플러그인 훅이 받는 정보가 늘었다.
   - `turn.step` 결과에 `serverToolUses`가 추가된다. API 서버가 직접 실행한 도구 호출(advisor)이 담긴다.
   - `tool.check` 이벤트에 `agentId`가 추가된다. 서브에이전트의 권한 검사와 메인 세션의 권한 검사를 구분할 수 있다.
@@ -22,7 +22,7 @@
 - **[VSCode] 접근성·마켓플레이스** — Claude가 작업 중일 때 메시지를 보내면 스크린 리더가 "Message queued."를 읽는다. Manage plugins 대화상자에서 마켓플레이스의 설치·업데이트 명령을 검토하고 실행할 수 있다.
 - **[Claude Tag] Slack fast mode·경로 제한** — `!fast`로 스레드를 fast mode로 바꾸고, 필요하면 Opus로 옮긴다. `!fast off`로 되돌린다. 커스텀 연결의 allow 규칙에 Path prefixes를 지정해 호스트 전체가 아닌 특정 경로만 허용할 수 있다.
 
-## 🛠️ 개선/수정 (15건)
+## 개선/수정 (15건)
 - **WebFetch 잘림 수정** — 100,000자를 넘는 페이지 텍스트를 말없이 버리던 문제를 고쳤다. 이제 읽지 못한 양을 알려 주고, `offset`으로 이어서 읽을 수 있다.
 - **예약 작업 복구** — compaction 후 세션을 재개하면 `/loop`와 리마인더가 사라지던 문제를 고쳤다. ←나 `/background`로 넘긴 뒤 예약 작업이 실행되지 않던 문제, 재개할 때마다 반복 작업이 한 번 더 실행되던 문제도 고쳤다.
 - **Bash 권한 검사 강화** — 셸이 와일드카드로 펼칠 인자가 있는 `rg`·`git grep`은 이제 승인을 묻는다. zsh와 bash가 변수명을 다르게 읽는 명령, `declare`·`export` 접두 변수로 이름이 정해진 명령도 마찬가지다. `pyright`와 더 많은 `ps` 형태도 자동 승인에서 빠졌다.
@@ -39,12 +39,12 @@
 - **긴 세션 안정성** — 이미지가 수백 장인 세션의 "unprocessable" 오류를 고쳤다. 매우 긴 메시지, 토큰처럼 생긴 긴 텍스트, 비ASCII 출력에서 생기던 멈춤도 고쳤다.
 - **`CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS` 단위 해석 수정** — `5m`을 5ms로 읽어 원격 대화상자가 바로 취소되던 문제를 고쳤다. 단위 접미사가 붙은 값은 `dialogExpiry`로 대체한다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"권한 우회 차단과 장시간 세션 안정화"** — 링크·와일드카드·변수를 이용한 권한 우회 경로를 막고, 절전·compaction·재개 뒤에도 예약 작업과 에이전트가 끊기지 않게 했다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -186,7 +186,7 @@
 - Claude in Chrome 개선: `browser_batch` 호출의 타임아웃이 60초에서 90초로 늘었다
 - Claude apps gateway 브라우저 로그인 페이지 개선: 브랜드 폰트, 가운데 정렬 레이아웃, 다크 모드
 - 큰 세션 재개 중 반응성 개선: transcript를 로드하는 동안에도 타이머, 입력, 렌더링이 계속 동작한다
-- / 와 @ 제안 목록 개선: 선택한 행이 ❯ 포인터로 시작해 색 없이도 알아볼 수 있다
+- / 와 @ 제안 목록 개선: 선택한 행이 포인터로 시작해 색 없이도 알아볼 수 있다
 - `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`이 시작 시 연결 warm-up도 건너뛰도록 변경
 - 프로젝트 settings 파일로 Claude in Chrome을 켤 수 없도록 변경. `--chrome`, `/chrome`, 사용자 settings를 쓴다
 - Bash 도구가 `pyright` 실행 전에 권한을 묻도록 변경. 더는 읽기 전용 명령으로 취급하지 않는다
@@ -237,33 +237,3 @@
 - [Claude Tag] 채널 지시문 한도를 8,192바이트에서 8,192자로 변경해 영어가 아닌 텍스트도 같은 분량을 쓸 수 있게 하고, Configure 페이지의 Save 옆에 글자 수 표시 추가
 - [Code Review] 차단 수준 리뷰 코멘트가 심각도와 맞지 않는 "nit" 라벨로 시작하던 문제 수정
 - [Code Review] Code Review를 끈 조직의 fork·Manual 모드 PR에 "@claude review" 코멘트 안내가 게시되던 문제 수정
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `language` 설정을 한국어로 고정
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전부터 You should know가 `language` 설정을 따른다. CLAUDE.md §8은 사용자에게 보이는 텍스트를 한국어로 쓰라고 정하는데, 받은 settings 요약(4KB에서 잘림)에는 `language` 키가 없다. `"language": "korean"`을 추가하면 프롬프트 지시 없이 설정만으로 언어가 고정된다. 이미 설정되어 있으면 이 항목은 건너뛴다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. changelog-sync 스킬의 CHANGELOG 가져오기 방식 점검
-- **파일**: `~/.claude/skills/claude-changelog-sync/SKILL.md`
-- **근거**: GitHub raw `CHANGELOG.md`는 100,000자를 훌쩍 넘는다. 이전 버전의 WebFetch는 그 뒤를 말없이 버렸다. 스킬이 WebFetch로 원문을 가져온다면 오래된 버전이 누락됐을 수 있다. 가져오는 방식을 `curl -fsSL`로 고정하거나, 새 `offset` 파라미터로 끝까지 읽도록 명시한다. 매일 08:00 자동 실행의 누락을 막는다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. 치명 등급 리뷰의 `/code-review` effort 기준 명시
-- **파일**: `~/.claude/CLAUDE.md` (§7 Review, §7.1 치명 등급)
-- **근거**: 이번 버전부터 Opus 5.5에서 medium effort `/code-review`도 CLAUDE.md 규칙 위반과 cleanup을 지적한다. 지금 기본 effort가 `xhigh`이므로, effort를 적지 않으면 리뷰가 지나치게 넓어질 수 있다. 치명 등급은 `/code-review high`, 일반 규칙 점검은 `/code-review medium`처럼 effort를 명시하면 §7.1의 "검증 중복 방지" 원칙과 맞는다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 4. `deploy-guard.sh` 우회 패턴 회귀 테스트
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전에서 Claude Code는 `export B=feat/x`처럼 변수 접두로 이름을 숨긴 명령을 deny 규칙이 놓치던 문제와, 와일드카드 펼침 문제를 고쳤다. 같은 우회가 문자열 매칭 기반인 이 훅에서도 통할 수 있다. 다음 명령을 넣어 모두 차단되는지 확인하고, 통과하는 패턴은 막는다.
-  - `git push origin HEAD:feat/x`
-  - `git push -u origin fix/y`
-  - `B=feat/x; git push origin "$B"`
-  - `git -C repo push origin feat/z`
-- **난이도**: ★★★ (약 25분)

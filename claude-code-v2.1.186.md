@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (6건)
+## 신기능 (6건)
 - **`claude mcp login`/`logout`** — `/mcp` 인터랙티브 메뉴를 열지 않고 CLI에서 MCP 서버를 인증/로그아웃한다. `--no-browser` stdin 리다이렉트를 지원해 SSH 환경에서도 인증 완료 가능.
 - **`/workflows` 상태 필터** — agent 상세 뷰에서 `f` 키로 상태별 필터링 추가.
 - **`/plugin` Skills 섹션** — Installed 탭에 "Skills" 섹션 추가.
@@ -14,7 +14,7 @@
 - **`/login` AWS 자격증명 갱신** — `awsAuthRefresh` 설정 시 "Claude Platform on AWS - refresh credentials" 옵션 제공.
 - **`!` bash 명령 자동 응답** — `!` bash 명령 출력에 Claude가 자동으로 응답한다. `"respondToBashCommands": false`로 기존의 컨텍스트 전용 동작을 유지할 수 있다.
 
-## 🛠️ 개선/수정 (27건)
+## 개선/수정 (27건)
 - **슬립 복귀 후 스트리밍 실패** — 절전에서 깨어난 뒤 "Content block not found"/JSON 파싱 오류로 스트리밍 요청이 실패하던 문제 수정.
 - **서브에이전트 스크롤 위치 누출** — 종료 시 서브에이전트 트랜스크립트 스크롤 위치가 메인 트랜스크립트로 번지던 문제 수정.
 - **백그라운드 작업 미리보기 깜빡임** — 에이전트 plan 로드 전 원시 도구명이 잠깐 노출되던 문제 수정.
@@ -43,12 +43,12 @@
 - **백그라운드 서브에이전트 권한 프롬프트** — 자동 거부 대신 메인 세션에 권한 프롬프트를 노출한다. 어느 에이전트의 요청인지 표시되며 Esc는 해당 도구만 거부.
 - **`/review <pr>` 엔진 변경** — `/code-review medium`과 동일한 리뷰 엔진을 사용.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"백그라운드 에이전트 안정화와 MCP CLI 인증"** — 다수의 `claude agents`/백그라운드 세션 버그를 잡고, MCP 서버를 CLI에서 직접 인증·관리할 수 있게 됐다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -85,24 +85,3 @@
 - `CLAUDE_CODE_MAX_RETRIES`를 최대 15로 제한하도록 변경. 무인 세션에서는 대신 `CLAUDE_CODE_RETRY_WATCHDOG`를 사용.
 - 백그라운드 서브에이전트가 자동 거부하는 대신 메인 세션에 권한 프롬프트를 노출하도록 변경. 어느 에이전트가 요청하는지 다이얼로그에 표시되며 Esc는 해당 도구만 거부.
 - `/review <pr>`가 `/code-review medium`과 동일한 리뷰 엔진을 사용하도록 변경.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `respondToBashCommands` 동작 명시
-- **파일**: `/Users/leeseonro/.claude/settings.json`
-- **근거**: 이번 버전부터 `!` bash 명령 출력에 Claude가 자동 응답한다(기본 `true`). 당신은 bash를 자주 쓰고 `PreToolUse` Bash hook(`deploy-guard.sh`)까지 걸려 있어, 모든 출력에 자동 응답이 붙으면 토큰·노이즈가 늘 수 있다. 기존의 컨텍스트 전용 동작을 원하면 `"respondToBashCommands": false`를 명시한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 무인 cron 세션에 `CLAUDE_CODE_RETRY_WATCHDOG` 적용
-- **파일**: `claude-changelog-sync` cron 실행 래퍼 스크립트(환경변수 export 지점)
-- **근거**: 이번 버전이 `CLAUDE_CODE_MAX_RETRIES`를 15로 제한하고 무인 세션에는 `CLAUDE_CODE_RETRY_WATCHDOG`를 권장한다. 당신은 매일 08:00 cron으로 무인 `claude -p`를 돌리므로, 단순 재시도 상한 대신 watchdog를 켜면 hang·일시 오류에서 더 안정적으로 복구된다.
-- **난이도**: ★★☆ (약 10~15분)
-
-### 3. `MEMORY.md` 인덱스 컴팩션
-- **파일**: `/Users/leeseonro/.claude/MEMORY.md`
-- **근거**: 이번 버전이 인덱스가 크기 한계에 가까워지면 컴팩션하라고 리마인드하는 동작을 추가했다. 현재 MEMORY.md 항목이 길어지고 있어, 중복·만료 항목을 미리 정리하면 매 세션 로드되는 컨텍스트를 줄일 수 있다.
-- **난이도**: ★★☆ (약 15분)

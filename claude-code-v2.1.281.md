@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (13건)
+## 신기능 (13건)
 - **Claude apps gateway `desktop` 정책 키 확장** — 새 Claude Desktop 키를 지원한다. `blockReadsOutsideWorkingDirectories`, `disableBypassPermissionsMode` 등이 포함된다.
 - **Bedrock upstream `assume_role`** — gateway가 STS로 IAM 역할을 넘겨받아 Bedrock을 호출한다. 다른 AWS 계정의 역할도 쓸 수 있고, 개발자마다 세션을 따로 둘 수 있다.
 - **Bedrock upstream `guardrail: {id, version}`** — upstream을 거치는 모든 요청에 Amazon Bedrock guardrail(요청 필터)을 적용한다. 모든 Bedrock upstream에 설정하거나, 아무 데도 설정하지 않아야 한다.
@@ -22,7 +22,7 @@
 - **[Web] GitHub 연결 바로가기** — GitHub 설정 팁에 설정 바로가기가, 저장소 선택기에 "Troubleshoot GitHub connection" 링크가 생긴다.
 - **[Claude Tag] Stop 안내** — Slack에서 누가 응답을 멈췄는지, 이어가려면 @Claude를 부르라는 안내를 한 줄 남긴다.
 
-## 🛠️ 개선/수정 (20건)
+## 개선/수정 (20건)
 - **세션 재개 안정화** — 이전 turn을 바뀐 형태로 다시 보내 앞선 추론이 사라지던 문제를 고쳤다. 큰 세션이 마지막 몇 메시지만 복원되던 문제, 권한 확인 대기 중 재시작하면 prompt cache가 깨지던 문제도 고쳤다.
 - **도구 호출 중에 끝난 세션 재개** — Claude가 그 호출을 보고, 결과를 알 수 없다는 안내를 받는다. 수동 재개할 때 숨은 "Continue" 메시지도 더는 넣지 않는다.
 - **proxy·gateway 스트림 처리** — 중간에 잘린 응답을 완료로 표시하던 문제를 고쳤다. 이벤트가 중복되면 도구가 두 번 실행되던 문제, "Content block not found" 오류, stop reason이 사라지던 문제도 고쳤다.
@@ -44,12 +44,12 @@
 - **send now 동작 변경** — ctrl+enter는 turn을 취소하지 않고 실행 중인 도구를 백그라운드로 옮긴다.
 - **목록 UI 통일** — `/mcp`·`/workflows`·`/skills`·`/plugin` 목록의 정렬, 페이지 이동, 좁은 터미널 표시 방식을 통일했다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"재개·스트림·권한의 신뢰성 보강"** — 세션 재개와 proxy 스트림 처리의 빈틈을 대거 메우고, 무인 모드 `rm`과 권한 규칙의 구멍을 막았다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -180,7 +180,7 @@
 - `/plugin`의 plugin·marketplace 상세 메뉴와 `/remote-control`의 이미 연결됨 메뉴를 개선했다. Home/End와 행 클릭을 지원한다.
 - prompt 아래 백그라운드 workflow 행을 개선했다. 이름, 진행 막대, 넓은 터미널에서는 agent 수, 경과 시간, 전체 토큰, 대형 workflow 경고를 보여준다.
 - /plugin Installed 목록을 개선했다. 모든 섹션에서 행이 열(상태, 이름, 종류, 상세)에 맞춰 정렬된다.
-- `/skills`를 개선했다. 각 행이 skill 이름으로 시작하고, ✔나 ◯ 하나로 켜짐·꺼짐을 표시하며, 좁은 터미널에서도 한 줄을 유지한다.
+- `/skills`를 개선했다. 각 행이 skill 이름으로 시작하고, 나 ◯ 하나로 켜짐·꺼짐을 표시하며, 좁은 터미널에서도 한 줄을 유지한다.
 - 좁은 목록 행(`/skills`, `/workflows`, `/feedback`)을 개선했다. 이름은 첫 상세 옆에 20칸을 유지하고, 상세는 전부 보이거나 아예 안 보인다.
 - `/diff`를 개선했다. 긴 변경 파일 목록에서 스크롤바가 현재 위치를 보여주고, 긴 경로가 행을 넘기지 않는다.
 - `/hooks`를 개선했다. hook 상세 화면이 늘 settings.json을 가리키지 않고 hook 종류와 수정할 위치를 알려준다. hooks 비활성, safe mode, managed hooks 전용 안내는 각각 무슨 일인지 쉬운 한 문장으로 말한다.
@@ -196,7 +196,7 @@
 - 대기열 메시지가 spinner 아래가 아니라 위쪽 대화 안에 보이도록 바꿨다.
 - prompt 아래의 세션 artifact 링크를 `/artifacts`를 여는 footer pill 하나(`⧉ name` 또는 `⧉ N`)로 바꿨다. `/artifacts`는 이 세션의 artifact를 먼저 보여준다.
 - Artifact 도구를 바꿨다. Claude가 artifact 페이지에서 unpkg.com의 script를 로드할 수 있다.
-- fullscreen 모드(`/config` 포함)에서 목록 행에 hover하면, focus 행의 ❯ 옆에 두 번째 ❯를 그리지 않고 행 색을 입히도록 바꿨다.
+- fullscreen 모드(`/config` 포함)에서 목록 행에 hover하면, focus 행의 옆에 두 번째 를 그리지 않고 행 색을 입히도록 바꿨다.
 - /mcp를 바꿨다. 각 서버 행이 상태 아이콘과 이름으로 시작하고 상태를 한 번만 말한다. 좁은 터미널에서는 이름을 줄이기 전에 "managed" 같은 뒷부분 정보를 먼저 뺀다.
 - /workflows를 바꿨다. 각 실행 행이 상태 아이콘과 경과 시간으로 시작하고, 좁은 터미널에서는 실행 이름과 시간을 남기고 agent·토큰 수를 먼저 뺀다.
 - Remote Control 첨부 다운로드가 연결을 재사용하고, 세션에서 이미 받은 파일은 건너뛰도록 바꿨다.
@@ -230,24 +230,3 @@
 - [Claude Tag] 조직 관리자에게 Claude Tag 관리 설정의 Plugins 섹션이 로드되지 않고 연결된 plugin을 원시 ID로 보여주던 문제를 고쳤다. 이제 로드되고 각 plugin 이름을 보여준다.
 - [Claude Tag] Slack 스레드에서 요청할 때 Claude가 주는 routine 목록을 바꿨다. 기본으로 채널의 모든 routine이 아니라 그 스레드의 예약 작업을 보여준다.
 - [Code Review] 모든 push를 리뷰하도록 설정하지 않은 저장소에서, 실패한 리뷰를 재시도하는 동안 리뷰 대상 커밋이 force-push로 사라지면 pull request가 리뷰를 받지 못하던 문제를 고쳤다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 위험한 `rm` 확인 창 자동 거부 끄기
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전부터 auto 모드의 위험한 `rm` 확인 창은 2분 안에 답이 없으면 스스로 거부하고 다른 명령으로 우회를 유도한다. `autoMode`를 쓰는 환경에서 "예외 상황은 선 보고, 맘대로 조치 금지" 원칙을 지키려면 `env`에 `"CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT": "1"`을 넣는다. 그러면 사용자가 답할 때까지 기다린다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. `deploy-guard.sh`의 명령 치환 우회 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 `rm -rf "$(pwd)"`처럼 대상을 명령 치환(`$(...)`, 명령 실행 결과로 인자를 채우는 문법)으로 숨긴 경우를 막았다. 같은 수법으로 `git push origin "$(git branch --show-current)"`나 `git push origin HEAD`를 쓰면 `feat/*` 차단 문자열 검사를 빠져나갈 수 있다. 이런 명령으로 hook을 직접 시험하고, 뚫리면 치환이나 `HEAD`가 든 push는 확인을 받도록 규칙을 추가한다.
-- **난이도**: ★★☆ (약 20분)
-
-### 3. CLAUDE.md 전체 크기 점검과 분리
-- **파일**: `~/.claude/CLAUDE.md`
-- **근거**: 큰 CLAUDE.md 시작 알림이 이제 instruction 파일과 @-import를 합산해서 판단한다. 전역 `CLAUDE.md`는 이미 4KB를 넘고, 프로젝트별 CLAUDE.md까지 더하면 알림이 뜰 가능성이 높다. `wc -c`로 크기를 재고, 자주 쓰지 않는 §6 Deploy 세부 규칙 같은 긴 절을 별도 파일로 옮겨 매 세션 컨텍스트 부담을 줄인다.
-- **난이도**: ★★★ (약 30분)

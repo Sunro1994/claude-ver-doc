@@ -4,16 +4,16 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (5건)
+## 신기능 (5건)
 - **`managedMcpServers` 관리 설정** — 조직이 모든 사용자에게 HTTP/SSE MCP 서버를 배포할 수 있다. 항목 형식은 `.mcp.json`과 동일하다. 실행할 커맨드를 지정한 항목은 무시한다.
 - **`--permission-prompts none`** — 무인 헤드리스 환경용 플래그. 권한 확인창이 뜰 상황을 자동 거부한다. 현재 권한 모드(auto 모드 포함)의 판단은 그대로 유지된다.
 - **GitLab MR 명령 인식** — `glab mr create/merge/close/reopen/note/update`를 인식한다. 접힌 도구 요약에 `MR !N`으로 표시되고 하단 MR 배지가 갱신된다.
 - **`claude plugin validate --json`** — 검증 결과를 기계가 읽을 수 있는 JSON 리포트로 출력한다.
 - **[VSCode] 세션 목록 필터** — 사이드바에 Active 빠른 필터와 상태 필터 메뉴(Needs input, Working, Completed)가 추가됐다.
 
-## 🛠️ 개선/수정 (31건)
+## 개선/수정 (31건)
 - **동시 세션의 `~/.claude.json` 덮어쓰기** — 여러 세션이 서로의 변경을 조용히 되돌리던 문제를 수정. 워크스페이스 신뢰 설정이 초기화되지 않고 MCP·프로젝트 상태도 유실되지 않는다.
 - **thinking 거부 반복** — 한 번 thinking이 거부된 대화가 이후 모든 턴에서 계속 거부되던 문제를 수정.
 - **Bash `Read()` deny 규칙 누락** — 옵션 값으로 준 파일(`--ignore-revs-file=.env`, `-f.env`, `@file`), `git diff`/`git grep`의 파일 인자, `cd DIR && cat FILE` 복합 명령이 deny 규칙에 걸리지 않던 문제를 수정. 거부 대상 파일이 든 디렉터리에 `grep -r`/`cp -r`을 걸면 이제 확인창이 뜬다.
@@ -47,12 +47,12 @@
 - **`allowedMcpServers` 범위 변경** — 사용자가 직접 추가한 서버만 관리한다. allowlist가 걸러내던 `managed-mcp.json` 서버는 업그레이드 후 로드된다. 끄려면 `deniedMcpServers`를 쓴다.
 - **원격·예약 세션 무응답** — 세션이 일시정지된 동안 커넥터 도구 권한이 승인되면 이후 아무 동작도 안 하던 문제를 수정.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"조직 배포와 무인 실행의 안정화"** — 관리 설정·MCP 정책이 조용히 실패하지 않고, 동시 세션·헤드리스·원격 실행의 상태 유실이 대거 정리됐다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -93,29 +93,3 @@
 - `allowedMcpServers`가 사용자가 추가한 서버만 관리하도록 변경: allowlist가 걸러내던 `managed-mcp.json` 서버가 업그레이드 후 로드된다. 계속 끄려면 `deniedMcpServers`를 사용한다
 - [VSCode] 세션 목록 사이드바에 Active 빠른 필터와 상태 필터 메뉴(Needs input, Working, Completed) 추가
 - 세션이 일시정지된 동안 커넥터 도구 권한 확인이 승인되면 원격·예약 세션이 아무 동작도 하지 않던 문제 수정
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `.env` 등 시크릿 파일에 Bash `Read()` deny 규칙 추가
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전에서 `Read()` deny 규칙이 `--ignore-revs-file=.env`, `-f.env`, `git diff` 파일 인자, `cd DIR && cat FILE`까지 잡도록 강화됐다. deny 규칙 자체가 없으면 이 수정의 혜택이 0이다. `permissions.deny`에 `Read(./.env)`, `Read(./**/.env*)`, `Read(./**/*.pem)`을 넣으면 CLAUDE.md §6의 "deploy 전 secret leak 직접 확인" 부담이 줄어든다.
-- **난이도**: ★☆☆ (약 7분)
-
-### 2. `deploy-guard.sh` hook 이후 reasoning 유실 확인
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 차단하는 Stop hook 다음 턴에서 reasoning이 유실되고 prompt cache를 놓치던 버그가 수정됐다. 현재 `deploy-guard.sh`는 PreToolUse hook이지만 차단 동작을 하므로, 실제로 `git push origin feat/test`를 시도해 차단 메시지가 뜨고 이후 턴이 정상 동작하는지 한 번 확인한다. 차단 문구가 CLAUDE.md의 origin 표준(`dev`·`ext-dev`만 허용)과 일치하는지도 같이 점검.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. Stop hook의 macOS 알림에 세션 구분 추가
-- **파일**: `~/.claude/settings.json`
-- **근거**: 동시 세션이 서로의 `~/.claude.json`을 덮어쓰던 버그가 고쳐져 멀티 세션 운용이 안전해졌다. 그런데 현재 Stop hook 알림은 모든 세션이 동일한 "작업이 완료되었습니다" 문구라 어느 세션이 끝났는지 알 수 없다. `subtitle`에 `$(basename "$PWD")`를 넣어 작업 디렉터리를 표시하면 병렬 세션에서 구분된다.
-- **난이도**: ★☆☆ (약 8분)
-
-### 4. `claude plugin validate --json`으로 플러그인 상태 점검
-- **파일**: `~/.claude/settings.json` (`enabledPlugins` 정리)
-- **근거**: `--json` 리포트가 새로 생겨 플러그인 검증 결과를 한눈에 볼 수 있다. 현재 `enabledPlugins`에 비활성 항목이 6개 쌓여 있고 마켓플레이스도 4개 등록돼 있다. `claude plugin validate --json`으로 각 플러그인 상태를 확인한 뒤, 다시 쓸 일 없는 항목과 대응하는 `extraKnownMarketplaces` 항목을 제거한다.
-- **난이도**: ★★☆ (약 15분)

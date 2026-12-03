@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (9건)
+## 신기능 (9건)
 - **mod 활성화 응답 기록** — Claude Code가 세션 중 직접 만든 mod를 켤지 물을 때, 사용자가 고른 답을 기록으로 남긴다.
 - **Claude apps gateway `mantle` 업스트림 `assume_role`** — 다른 AWS 계정의 역할을 빌려 쓸 수 있다. 개발자별 AWS 비용 구분도 된다.
 - **mod `$.model.fork` 에 `effort` 옵션 추가** — 간단한 곁가지 작업은 세션 설정과 상관없이 `low` effort로 돌린다. 실제로 보낸 effort는 결과에 표시된다.
@@ -17,7 +17,7 @@
 - **Cloud 세션 Chrome 이름 제공** — `google-chrome`, `CHROME_PATH` 로 내장 Chromium을 찾을 수 있어 Playwright 외 도구도 브라우저를 쓴다.
 - **삭제된 환경 카드에 New session 버튼** — 입력창이 숨겨진 상태에서도 새 세션을 바로 연다.
 
-## 🛠️ 개선/수정 (16건)
+## 개선/수정 (16건)
 - **`--continue` 대화 유실 수정** — 잘못된 tool call 재시도가 다 떨어진 뒤 이전 대화가 사라지던 2.1.314 회귀를 고쳤다.
 - **macOS Bash 다수 실행 시 멈춤 수정** — Bash 명령이 많이 돌 때 세션이 멈추고 메모리가 계속 늘던 문제를 고쳤다.
 - **권한 프롬프트 오입력 수정** — 메시지를 보낸 직후 친 키나, 프롬프트가 늦게 뜨기 전에 친 키가 권한 질문의 답으로 처리되던 문제를 막았다.
@@ -35,12 +35,12 @@
 - **IDE 확장 자동 설치 중단** — IDE 터미널에서 시작해도 확장을 설치·업데이트하지 않는다. `/ide` 나 편집기 확장 메뉴를 쓴다.
 - **background subagent 셸 3분 규칙** — 모든 provider에서 셸 명령이 3분을 넘으면 background로 옮겨 prompt cache 만료를 막는다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"설정·로그인 파일을 지키고, 만료를 미리 알린다"** — `~/.claude.json`·로그인 파일 손상을 막고, 무인 실행(`claude -p`)에서 로그인 만료를 미리 보여주는 안정화 릴리스.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -128,24 +128,3 @@
 - [Remote Control] 한 저장소의 나란한 checkout들이 환경 메뉴의 Remote Control 행에서 똑같아 보이던 문제 수정. 각자 폴더 이름을 표시
 - [Claude Tag] Claude Tag 관리자 설정의 키보드 포커스와 화면 낭독기 안내 수정. connect 폼에서 Escape를 눌러도 Add 다이얼로그까지 닫히지 않음
 - [Code Review] Code Review 분석 페이지가 서버·네트워크 실패 후 한 번 재시도하고, 빈 카드 대신 Try again 배너를 보여주도록 개선
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 체인지로그 동기화 cron에 로그인 만료 사전 점검 추가
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 의 동기화 스크립트 (매일 08:00 cron이 실행하는 파일)
-- **근거**: 이 스킬은 `claude -p --model opus` 로 무인 실행된다. 로그인이 만료되면 아침 동기화가 조용히 실패한다. 이번 버전의 `claude auth status` → `loginExpiresAt` 을 실행 전에 읽어 10일 이내면 `osascript` 알림을 띄우면, 만료 전에 미리 다시 로그인할 수 있다.
-- **난이도**: ★★☆ (약 15분)
-
-### 2. cron 실행의 stderr를 로그 파일로 남기기
-- **파일**: crontab 또는 launchd plist의 `claude-changelog-sync` 실행 줄
-- **근거**: 새 기능은 만료 10일 전부터 `claude -p` stderr에 경고를 한 줄 찍는다. 깨진 `~/.claude.json` 일 때 이제 덮어쓰지 않고 실패하며 복구 방법도 stderr로 알려준다. stderr를 버리면 둘 다 놓친다. `2>> ~/claude-ver-doc/.sync-stderr.log` 처럼 보호 영역(`~/Documents/` 아님) 밖 파일로 남긴다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. 동기화 전 `~/.claude.json` 유효성 검사
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 의 동기화 스크립트
-- **근거**: 이번 버전부터 비대화형 실행은 JSON이 깨진 `~/.claude.json` 을 기본값으로 덮지 않고 시작을 멈춘다. 스크립트 앞부분에 `jq empty ~/.claude.json` 검사를 넣고 실패하면 알림 후 종료하면, 원인 모를 동기화 실패를 바로 구분할 수 있다.
-- **난이도**: ★☆☆ (약 10분)

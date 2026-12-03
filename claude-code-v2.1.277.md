@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (11건)
+## 신기능 (11건)
 - **AGENTS.md 지원** — `CLAUDE.md` 가 없는 프로젝트에서는 `AGENTS.md` 를 대신 읽는다. `/config` 의 "Project instructions" 에서 변경한다. Bedrock·Vertex·Foundry 는 아직 미지원.
 - **`CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1`** — 외부로 나가는 통로가 forward proxy 하나뿐인 Claude apps gateway 용. 나가는 요청마다 호스트명을 직접 풀지 않고 프록시에 넘긴다.
 - **gateway upstream 의 `headers:` 맵** — 제공자 앞단에 직접 운영하는 프록시로 고정 헤더를 보낼 수 있다.
@@ -19,7 +19,7 @@
 - **[웹] 환경 선택기 Personal/Organization 구분** — Team·Enterprise 플랜에서 개인/조직 환경을 나눠 보여주고, 관리자는 개인 환경을 조직에 공유할 수 있다.
 - **[Claude Tag] Pylon EU 호스트** — Claude Tag 액세스 번들의 Pylon 자격증명 프리셋을 Pylon EU 호스트로 지정 가능.
 
-## 🛠️ 개선/수정 (76건)
+## 개선/수정 (76건)
 - **`claude -p`·Agent SDK 무한 대기 수정** — 내부 오류 시 결과 없이 멈추던 문제. 이제 오류를 보고하고 종료 코드 1로 끝난다.
 - **빈 텍스트 블록으로 대화 전체가 실패하던 문제 수정** — 이전 어시스턴트 턴에 빈 텍스트 블록이 섞여 있으면 `--resume` 이후를 포함해 매 요청이 "text content blocks must be non-empty" 로 실패하던 문제.
 - **예기치 않은 로그아웃 수정** — 같은 기기에서 구버전 빌드(예: IDE 확장에 번들된 CLI)가 실행되면 로그아웃되던 문제.
@@ -97,12 +97,12 @@
 - **[Claude Tag] Google Cloud 자격증명 폼 수정** — 키 파일 거부 시 이유를 알려주고, 웹사이트·스코프는 잠기며, 회전 거부 시 붙여넣은 키가 유지된다.
 - **[Claude Tag] 네트워크 이벤트 로그 수정** — AWS 서명·클라이언트 인증서·커스텀 CA 를 쓰는 연결의 요청에 응답 상태가 안 뜨던 문제.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"깨진 설정 파일과 죽은 화면을 끝내는 안정화 릴리스"** — `~/.claude.json` 값 하나가 깨져도 살아남고, 크래시·무한 대기·캐시 미스를 한꺼번에 걷어냈다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -193,29 +193,3 @@
 - [Claude Tag] Claude Tag 액세스 번들의 Pylon 자격증명 프리셋을 관리자가 Pylon 의 EU 호스트로 지정할 수 있도록 변경
 - [Claude Tag] Claude Tag 액세스 번들의 Google Cloud 자격증명 폼 수정: 거부된 키 파일이 이유를 알려주고, 웹사이트와 스코프는 잠긴 채 유지되며, 거부된 회전은 붙여넣은 키를 남긴다
 - [Claude Tag] AWS 서명·클라이언트 인증서·커스텀 CA 를 쓰는 연결을 통한 요청에 대해 Claude Tag 관리자 설정의 네트워크 이벤트 로그가 응답 상태를 보여주지 않던 문제 수정
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. SessionStart hook 출력이 캐시를 깨던 문제 — 업데이트 후 확인
-- **파일**: `/Users/leeseonro/.claude/settings.json`
-- **근거**: 이 버전은 SessionStart hook 이 출력을 내면 `/clear` 이후 이어진 세션의 첫 메시지 일부가 빠져 프롬프트 캐시가 전부 미스나던 문제를 고쳤다. 현재 환경에는 superpowers 를 주입하는 SessionStart hook 이 있으므로(응답 맨 앞에 붙는 `using-superpowers` 블록) 정확히 이 경로에 해당한다. `claude update` 로 v2.1.277 이상인지 확인하고, `/clear` 후 재개 시 첫 메시지가 온전한지 한 번 눌러본다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. `taskOutputMaxChars`·`TASK_MAX_OUTPUT_LENGTH` 잔재 제거
-- **파일**: `/Users/leeseonro/.claude/settings.json`
-- **근거**: TaskOutput 도구가 제거되면서 `taskOutputMaxChars` 설정과 `TASK_MAX_OUTPUT_LENGTH` 환경변수는 아무 효과가 없다. 설정이나 셸 프로필에 남아 있으면 지운다 — 죽은 설정이 남아 있으면 나중에 동작한다고 착각한다. `grep -r "taskOutputMaxChars\|TASK_MAX_OUTPUT_LENGTH" ~/.claude ~/.zshrc` 로 확인 후 삭제.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. `sandbox.excludedCommands` 글롭 재점검
-- **파일**: `/Users/leeseonro/.claude/settings.json`
-- **근거**: 복합 Bash 명령의 한 부분만 매칭돼도 전체가 샌드박스에서 빠지던 동작이 "모든 부분이 매칭돼야" 로 바뀌었다. `excludedCommands` 를 쓰고 있다면 기존에 통과하던 `a && b` 형태 명령이 이제 샌드박스 안으로 들어가 막힐 수 있다. 배포 관련 명령(`deploy-guard.sh` 가 감시하는 git push 등)을 실제로 한 번 돌려 막히는 것이 없는지 확인한다.
-- **난이도**: ★★☆ (약 15분)
-
-### 4. `claude plugin update` 로 비활성 플러그인 정리
-- **파일**: `/Users/leeseonro/.claude/settings.json` 의 `enabledPlugins`
-- **근거**: 이번 버전은 `installed_plugins.json` 의 커밋 기록 누락과 삭제한 플러그인이 "failed to load" 줄로 남는 문제를 고쳤다. 현재 `enabledPlugins` 에 `false` 로 꺼둔 플러그인이 6개 있다 — `/plugin` Installed 를 열어 잔존 행을 Remove 로 정리하고, 쓰는 플러그인은 `claude plugin update` 로 최신 버전 안내를 받는다.
-- **난이도**: ★★☆ (약 15분)

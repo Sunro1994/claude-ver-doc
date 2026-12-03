@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (10건)
+## 신기능 (10건)
 - **`CLAUDE_CODE_DISABLE_WEB_FETCH` 환경변수** — 이 변수를 설정하면 WebFetch 도구가 꺼진다.
 - **`claude --desktop`** — 현재 디렉토리를 Claude 데스크톱 앱으로 연다.
   - `--continue` 또는 `--resume <id>`와 함께 쓰면 해당 세션을 데스크톱 앱에서 연다.
@@ -21,7 +21,7 @@
 - **[VSCode] 진단 도구** — Claude가 Problems 패널의 오류·경고를 필요할 때마다 읽는다. 이전에는 파일을 편집한 직후에만 읽었다.
 - **[Claude Tag] Claude와 DM** — Enterprise 플랜에서 Standard 또는 Usage-Based Chat 좌석과 Cowork를 함께 가진 멤버가 Claude와 DM을 할 수 있다. Claude Code가 포함된 좌석은 더 이상 필요 없다.
 
-## 🛠️ 개선/수정 (18건)
+## 개선/수정 (18건)
 - **백그라운드 Bash·PowerShell 시간 제한** — `run_in_background` 명령은 `timeout`이 지나면 멈춘다. 기본값은 30분, 최대 2시간이다. 멈추면 Claude가 알림을 받는다.
 - **`claude -p`의 기본 권한 모드 변경** — 서드파티 제공자를 쓰거나 텔레메트리를 끈 상태에서 권한 모드를 정하지 않으면 auto mode로 시작한다. `--permission-mode`를 주면 그 값이 우선한다.
 - **커스텀 `ANTHROPIC_BASE_URL`에서 1M 컨텍스트 사용** — 1M 창이 있는 모델(Opus 4.7+, Sonnet 5+, Fable)은 1M으로 동작한다. 게이트웨이가 200K에서 막히면 `/autocompact 200k`를 실행한다.
@@ -41,12 +41,12 @@
 - **MCP 목록·출력 수정** — `claude mcp list`가 WebSocket 서버를 빠뜨리던 문제와 이스케이프 시퀀스를 그대로 출력하던 문제를 고쳤다. 플러그인이 제공한 stdio 서버의 값은 숨긴다.
 - **VSCode 확장 안정화** — 긴 세션의 메시지 유실, 파일 도구가 10분 멈추던 문제, 플러그인 제거 오류 등 20여 건을 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"경계를 단단히"** — 백그라운드 작업 시간 제한, 권한 모드 상속, sandbox·Artifact 보호처럼 에이전트가 넘어가면 안 되는 선을 코드로 확실히 그은 버전이다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -186,19 +186,3 @@
 - [Claude Tag] Claude가 Slack 메시지를 나중에 수정하면 fallback 모델로 답했다는 안내와 이유가 사라지던 문제 수정
 - [Code Review] "Add a repository" 대화상자의 조직 메뉴에 GitHub 조직이 몇 개만 보이던 문제 수정. 스크롤하면 더 불러온다
 - [Code Review] 저장소의 REVIEW.md가 적용되지 않았을 때(아주 큰 PR이거나 REVIEW.md가 symbolic link인 경우 등) Code Review check run이 이를 알리도록 개선
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. changelog-sync 호출에 권한 모드 명시
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 안에서 `claude -p --model opus`를 호출하는 스크립트(cron 08:00 실행분)
-- **근거**: 이번 버전부터 `claude -p`는 권한 모드가 없으면 조건에 따라 auto mode로 시작한다. 매일 도는 무인 작업이 버전마다 다르게 동작하지 않도록 `--permission-mode`를 직접 적어 고정한다. 문서 생성만 하는 작업이므로 가장 좁은 모드를 고른다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. 오래 걸리는 백그라운드 명령에 timeout 명시
-- **파일**: `~/.claude/skills/eos-cdn-deploy/SKILL.md`
-- **근거**: 이제 백그라운드 Bash는 기본 30분, 최대 2시간이 지나면 강제로 멈춘다. CDN 업로드·원본 대조·퍼지 단계를 백그라운드로 돌리다 30분을 넘기면 중간에 끊긴다. 해당 단계에 "`run_in_background` 사용 시 `timeout`을 명시한다(최대 2시간)"는 규칙을 넣고, 멈춤 알림을 받으면 재시도하지 말고 보고하도록 적는다. §0 원칙 3번과도 맞다.
-- **난이도**: ★★☆ (약 15분)

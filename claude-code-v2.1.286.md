@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (7건)
+## 신기능 (7건)
 - **권한 요청 개수 표시** — 권한 요청이 여러 개 쌓이면 프롬프트에 "2 of 5" 같은 순번이 붙는다. 남은 요청 수를 바로 알 수 있다.
 - **"N more" 행 마우스 지원** — fullscreen 모드에서 목록의 "N more" 행을 클릭하면 목록 끝으로 이동한다. hover·pressed 상태도 표시된다.
 - **[VSCode] 북마크** — Claude 응답을 저장하고 Bookmarks 사이드 패널에 띄워 둔다.
@@ -15,7 +15,7 @@
 - **[VSCode] 메시지 첨부 맥락 행** — 메시지와 함께 보낸 터미널 출력, 브라우저 탭, 브라우저 지시, 선택 코드를 메시지 아래 행에서 열어 볼 수 있다.
 - **[Claude Tag] 채널 지출 한도 추가 버튼** — admin 설정에서 channel ID나 Slack 링크로 private 채널을 포함한 아무 채널에나 지출 한도를 건다.
 
-## 🛠️ 개선/수정 (14건)
+## 개선/수정 (14건)
 - **세션 복구 안정화** — 이전 세션이 크래시했거나 강제 종료됐을 때 `--resume`/`--continue`가 병렬 tool call 이후 턴을 전부 잃던 문제를 고쳤다.
 - **모델 거부·fallback 처리** — API가 기본 모델을 거부하면 같은 등급의 이전 모델로 한 번 재시도한다. fast 불가 fallback은 standard 속도로 실행한다. 1M→200K 컨텍스트 축소도 안내한다.
 - **API 재시도 한도 통합** — 재시도 한도가 모델 호출 1회 전체에 적용된다. 기본값 기준 실패한 호출은 최대 14회까지만 요청한다.
@@ -31,12 +31,12 @@
 - **Remote Control·클라우드 세션 수정** — 정책으로 꺼지면 연결이 끊긴다. 첨부 파일 실패를 Claude에 알리고, 종료 중 받은 메시지는 큐에 남긴다. 대용량 기록 세션이 깨어나지 않던 문제, routine 실패가 성공으로 표시되던 문제를 고쳤다.
 - **plugin 보안·오류 안내** — npm git·폴더 source를 거부하고, 의존성은 registry 패키지에서만 설치한다. 로드를 거부한 marketplace는 이유와 해결 방법을 알려 준다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"복구·재시도·마스킹의 신뢰성 강화"** — 세션 복구, 모델 fallback, 비밀값 가리기를 대거 손보고 UI 일관성을 맞춘 안정화 릴리스다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -115,7 +115,7 @@
 - [VSCode] 확장이 응답하지 않을 때 "Teleporting session…" 스피너가 끝없이 돌던 문제를 수정했다
 - [VSCode] Manage plugins 창을 개선했다: 끈 plugin이 다른 설정 때문에 여전히 켜져 있으면 알려 주고, plugin 폴더 충돌을 설명한다
 - [VSCode] Stop과 Escape가 현재 턴만 끝내도록 변경했다. 백그라운드 agent는 계속 실행되며 agent map에서 하나씩 멈출 수 있다
-- [VSCode] "✻ Claude Code" 상태 바 항목이 모든 창에 보이도록 변경했다. 파일이 열려 있지 않아도 Claude를 열 수 있다
+- [VSCode] " Claude Code" 상태 바 항목이 모든 창에 보이도록 변경했다. 파일이 열려 있지 않아도 Claude를 열 수 있다
 - [Cloud sessions] Claude가 메시지를 보낸 뒤 세션이 idle 상태가 되면 답한 질문 카드나 승인한 tool call이 응답을 받지 못하던 문제를 수정했다
 - [Cloud sessions] admin 설정에서 조직 environment의 setup script를 지워도 새 클라우드 세션이 예전 script를 계속 실행하던 문제를 수정했다
 - [Cloud sessions] self-hosted environments admin 페이지의 Runner 작업 메뉴가 열린 지 몇 초 뒤 저절로 닫히던 문제를 수정했다
@@ -128,19 +128,3 @@
 - [Claude Tag] Claude가 방금 한 질문에 답했을 때 Slack thread의 Claude가 가끔 새 machine에서 다시 시작해 push하지 않은 작업을 잃던 문제를 수정했다
 - [Claude Tag] 큰 조직에서 Claude Tag 지출 한도 페이지의 public 채널 이름이 raw Slack ID로 보이던 문제를 수정했다
 - [Claude Tag] Slack에서 시작한 세션의 claude.ai 제목을 개선했다: Slack user ID나 escape code 없이 입력한 말 그대로 보인다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. commit 전 smoke 검증용 `verify` skill 만들기
-- **파일**: `~/.claude/skills/verify/SKILL.md`
-- **근거**: 이번 버전부터 `verify`라는 skill이 있으면 Claude가 commit 직전에 자동으로 실행한다. docs·tests 전용 commit은 건너뛴다. CLAUDE.md §7.1의 "일반 등급 = 빌드/lint 통과 + 실행 확인" smoke 기준과 §6의 "commit 전 secret leak·하드코딩 시크릿 확인"을 이 skill에 적어 두면, 사람이 기억하지 않아도 commit할 때마다 같은 순서로 점검한다.
-- **난이도**: ★★☆ (약 15분)
-
-### 2. 체인지로그 자동 생성 호출에 `--bare` 적용 검토
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 아래에서 `claude -p --model opus`를 호출하는 script
-- **근거**: 이번 버전의 `--bare`는 명령줄에 지정한 MCP 서버만 연결하고, system reminder를 보내지 않고, 백그라운드 작업도 시작하지 않는다. 매일 08:00 cron으로 도는 변환 작업에는 figma·lazyweb 같은 MCP 연결이나 확인 게이트·복명복창 같은 대화형 규칙이 필요 없다. 오히려 출력 형식을 깨뜨릴 위험이 있다. `--bare`를 붙이면 생성 속도와 출력 안정성이 함께 좋아진다. 적용 전에 `--bare`에서 현재 인증 방식(OAuth 또는 `ANTHROPIC_API_KEY`)이 그대로 동작하는지 수동 실행 1회로 확인한다.
-- **난이도**: ★★☆ (약 15분)

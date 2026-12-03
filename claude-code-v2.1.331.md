@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (9건)
+## 신기능 (9건)
 - **클라우드 플랫폼에서 Code Mode 지원** — 이제 터미널 세션에서 Amazon Bedrock, Google Cloud Agent Platform, Microsoft Foundry, Claude Platform on AWS를 쓸 때도 Code Mode를 쓸 수 있다.
 - **`claude doctor`에 API 연결 점검 추가** — API에 접속되는지 보여 준다. HTTP 상태 코드나 오류를 함께 띄운다. 점검을 건너뛰었으면 그 이유를 알려 준다.
 - **응답 압축 끄기 환경변수 `CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION`** — 압축된 응답을 중간에 자르는 프록시 뒤에서는 압축하지 않은 응답을 받는다. 셀프호스트 러너와 Remote Control에는 아직 쓰지 않는 것이 좋다.
@@ -23,7 +23,7 @@
   - 큰 선택 영역을 보내기 전 알림. "Prompt is too long"이 나면 어느 부분이 큰지와 해결 방법을 안내한다.
   - 로그아웃할 때 claude.ai 로그인 해제가 확인되지 않으면 경고와 해제 페이지 링크를 띄운다.
 
-## 🛠️ 개선/수정 (12건)
+## 개선/수정 (12건)
 - **MCP 도구 호출이 멈추던 문제** — 로컬이나 WebSocket MCP 서버가 깨진 응답을 보내면 최대 30분 동안 멈추던 것을 고쳤다.
 - **compact 요약이 잘리던 문제** — `/compact`와 자동 compact가 특정 XML 태그를 인용한 요약 일부를 잃던 것을 고쳤다.
 - **Stop·SubagentStop 훅이 마지막 답을 못 읽던 문제** — Claude Desktop에서 Stop 훅이 transcript(대화 기록 파일)의 마지막 답을 놓치던 것을 고쳤다. SubagentStop 훅도 이제 마지막 답이 기록될 때까지 기다린다.
@@ -37,12 +37,12 @@
 - **시작 속도 개선** — 바로 이어서 연 세션은 모델 목록을 기다리지 않는다. git 저장소 밖이고 `.claude/settings.local.json`도 없으면 git을 기다리지 않는다.
 - **VSCode 대량 수정·개선** — 입력 유실, Escape 오동작, diff 깨짐, 비ASCII 글자 깨짐, 메모리 증가를 고쳤다. 긴 대화·원격 창·시작 속도를 개선했다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"멈춤·유실 제거"** — 멈추거나 내용이 사라지던 문제를 대량으로 고쳤다(MCP 무한 대기, compact 요약 손실, 훅의 마지막 답 누락, 플러그인 잔해). 진단 도구(`claude doctor`)와 토큰 계측도 보강했다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -181,24 +181,3 @@
 - [VSCode] 터미널 세션의 diff가 키보드 포커스를 옮기지 않고, 저장하지 않은 변경이 있는 파일 옆에 열리도록 변경. 답하려면 Accept를 클릭하거나 터미널을 쓴다
 - [VSCode] `allowManagedPermissionRulesOnly`가 설정돼 있고 카드가 허용 규칙을 제안하려 할 때 권한 카드에 Yes·No만 보이도록 변경. 이 카드에서 2번 키는 이제 No로 답한다
 - [VSCode] Find 상자가 키보드를 잃었을 때 Claude 탭이 Enter를 무시하고 알림을 띄우도록 변경
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. statusLine 플러그인 경로 점검
-- **파일**: `~/.claude/settings.json`
-- **근거**: `statusLine.command`가 플러그인 캐시의 버전 폴더(`token-optimizer/5.8.8/...statusline.js`)를 직접 가리킨다. 그런데 이 플러그인은 `enabledPlugins`에서 `false`다. 이번 버전은 업데이트가 중단되면 플러그인 폴더가 반쯤 남는 문제를 고쳤다. 업데이트 중에 이 폴더가 지워지거나 바뀌면 상태줄이 조용히 깨진다. `ls`로 파일이 있는지 확인한다. 쓸 거면 `~/.claude/` 아래 고정 경로로 복사해 가리키게 한다. 안 쓸 거면 `statusLine`을 지운다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. 체인지로그 자동 동기화에 API 연결 사전 점검 추가
-- **파일**: `~/.claude/skills/claude-changelog-sync/` (매일 08:00 cron이 실행하는 스크립트)
-- **근거**: 이번에 `claude doctor`가 API 연결 여부와 HTTP 상태·오류를 알려 주게 됐다. cron이 `claude -p --model opus`를 부르기 전에 `claude doctor` 결과를 로그에 남긴다. 그러면 버전 문서가 안 만들어진 날 원인이 네트워크인지 인증인지 바로 가를 수 있다. headless 실행이라 실패가 조용히 묻히기 쉽다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. 토큰·캐시 사용량 트레이스 켜기
-- **파일**: `~/.claude/settings.json` (`env` 블록)
-- **근거**: `claude_code.llm_request` 스팬에 `gen_ai.usage.*`가 추가됐다. `input_tokens`에는 캐시 토큰도 들어간다. 지금은 token-optimizer가 꺼져 있다. Opus·`xhigh` 기본에 서브에이전트까지 모두 Opus를 쓰는 환경이라 요청별 토큰 비용을 보는 데 쓸모가 있다. `env`에 `CLAUDE_CODE_ENABLE_TELEMETRY=1`과 OTel 트레이스 exporter(로컬 console이나 collector)를 넣는다. 그 뒤 세션 하나를 돌려 스팬에 토큰 값이 찍히는지 확인한다.
-- **난이도**: ★★★ (약 25분)

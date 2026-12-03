@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (4건)
+## 신기능 (4건)
 - **`/claude-api api-version` 추가** — Claude API를 쓰는 코드를 API 버전 `2026-10-21`로 옮겨 준다.
 - **`claude_code.safety_event` OpenTelemetry 이벤트 추가** — 도구 호출이 막히거나, 확인을 요청하거나, 되돌려 보내질 때마다 이벤트를 하나씩 남긴다.
   - 기록 대상은 권한 규칙, auto mode, 안전 검사, hook, sandbox가 개입한 경우다.
@@ -14,7 +14,7 @@
   - 멈추는 조건은 15초 동안 인식된 말이 없을 때와 2분 한도에 닿았을 때다. 그때까지 받아 적은 글자는 남는다.
 - **[Code Review] `@claude review stop` 추가** — `@claude review always` 구독을 새 리뷰 없이 끝낸다. `off`, `pause`로도 쓸 수 있다.
 
-## 🛠️ 개선/수정 (19건)
+## 개선/수정 (19건)
 - **`[1m]` 모델 별칭 오류 수정** — `CLAUDE_CODE_DISABLE_1M_CONTEXT`가 켜진 상태에서 `opus[1m]` 같은 별칭을 쓰면 model-not-found로 요청이 실패하던 문제를 고쳤다.
 - **`prompt-caching-scope` beta header 전송 중단** — 효과가 없는 환경(커스텀 `ANTHROPIC_BASE_URL` gateway, Foundry)에서는 이 헤더를 더 이상 보내지 않는다.
 - **MCP 안정성 수정**
@@ -57,12 +57,12 @@
   - 받아쓰기와 확장 자체 요청의 인증서 처리를 CLI와 맞췄다.
 - **[Cloud sessions] UI 수정** — 저장소 검색 중에는 "Searching…"을 보여 준다. "Waiting for a runner" 상태가 잘리지 않고, 대기 시간과 실패 횟수를 보여 준다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"막힌 도구 호출을 기록하고, MCP 연결을 단단하게"** — 무엇이 도구 호출을 막았는지 telemetry로 남기고, headless 환경과 MCP의 실패 원인을 줄인 안정화 릴리스다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -109,19 +109,3 @@
 - [Cloud sessions] 검색이 아직 진행 중인데 저장소 선택기가 "No repositories match"로 표시되던 문제 수정. 이제 결과가 올 때까지 "Searching…"을 보여 준다
 - [Cloud sessions] self-hosted 환경의 "Waiting for a runner" 상태가 잘리던 문제 수정. on-demand runner에서는 마지막 메시지부터 시간을 세고 실패한 시도를 보여 준다
 - [Code Review] Code Review에 `@claude review stop`(`off`, `pause`도 가능) 추가. 새 리뷰를 시작하지 않고 pull request의 `@claude review always` 구독을 끝낸다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. deploy-guard 차단 기록을 telemetry로 남기기
-- **파일**: `~/.claude/settings.json`
-- **근거**: 새 `claude_code.safety_event`는 hook이 도구 호출을 막을 때마다 이벤트를 남긴다. 지금 쓰는 `deploy-guard.sh` PreToolUse hook이 `feat/*`·`fix/*` push를 막은 기록이 여기에 해당한다. `env`에 `CLAUDE_CODE_ENABLE_TELEMETRY=1`과 logs exporter(예: `OTEL_LOGS_EXPORTER=console`)를 넣으면 차단 이력을 확인할 수 있다. auto mode가 막은 기록도 함께 남는다.
-- **난이도**: ★★☆ (약 15분)
-
-### 2. 체인지로그 자동 동기화 cron에서 MCP 로드 끄기
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 안의 `claude -p` 호출 스크립트 (경로 추정, 확인 필요)
-- **근거**: 이번 버전은 headless(`claude -p`) 실행의 MCP 실패를 고쳤다. 대상은 macOS keychain 잠금과 연결 중 절전이다. 매일 08:00 cron은 화면 잠금이나 절전 상태에서 돌 가능성이 높다. 이 작업에는 figma·Notion 같은 MCP가 필요 없으므로 `--strict-mcp-config`로 MCP를 아예 불러오지 않으면 같은 종류의 실패를 막을 수 있다.
-- **난이도**: ★☆☆ (약 10분)

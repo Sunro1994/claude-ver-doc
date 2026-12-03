@@ -4,14 +4,14 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (3건)
+## 신기능 (3건)
 - **`Tool(param:value)` 권한 규칙 문법** — 도구 입력 파라미터 단위로 권한을 매칭한다. `*` 와일드카드 지원. 예: `Agent(model:opus)` 로 Opus 서브에이전트만 차단 가능.
 - **중첩 `.claude/skills` 자동 로드** — 작업 중인 디렉터리의 중첩 스킬 디렉터리에서 스킬이 자동 로드된다. 이름 충돌 시 중첩 스킬은 `<dir>:<name>` 형식으로 표시되어 양쪽 모두 사용 가능.
 - **중첩 `.claude/` 우선순위 규칙** — agent / workflow / output-style 이름 충돌 시 작업 디렉터리에 가장 가까운 것이 이긴다. 프로젝트 범위 workflow 저장은 가장 가까운 기존 `.claude/workflows/` 에 저장.
 
-## 🛠️ 개선/수정 (19건)
+## 개선/수정 (19건)
 - **Auto mode 강화** — 서브에이전트 스폰을 실행 전 classifier 가 평가. 차단된 동작을 서브에이전트가 우회하던 허점을 막음.
 - **`/doctor` 개선** — 모든 섹션에 일관된 flat tree 레이아웃, 명확한 상태 아이콘, 커맨드명 하이라이트.
 - **Skill listing truncation 경고 개선** — 잘려나간 스킬 description 개수를 명시.
@@ -32,12 +32,12 @@
 - **커스텀 URI 스킴 statusline 링크 수정** — `claude agents` 에서 `vscode://` 등 커스텀 스킴 링크 클릭 시 열리지 않던 문제 해결.
 - **[VSCode] CJK IME Esc 처리 수정** — CJK IME 후보창을 Esc 로 닫을 때 실행 중이던 Claude 작업이 취소되던 문제 해결.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"파라미터 단위 권한 + 중첩 `.claude/` 정식 지원"** — 권한 규칙이 도구 인자까지 매칭 가능해졌고, 중첩 스킬·에이전트·워크플로우가 1급 시민으로 승격됐다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -63,29 +63,3 @@
 - Vim 모드 undo 수정: `u` 가 빠르게 연속된 NORMAL/VISUAL 모드 명령들을 단일 undo step 으로 합치지 않고 하나씩 되돌림.
 - `claude agents` 에서 커스텀 URI 스킴(예: `vscode://`)을 가진 statusline 링크가 클릭해도 열리지 않던 문제 수정.
 - [VSCode] CJK IME 후보창을 Esc 로 닫을 때 실행 중이던 Claude 작업이 취소되던 문제 수정.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `Agent(model:opus)` 권한 규칙으로 Karpathy 가이드라인 #5 강제
-- **파일**: `~/.claude/settings.json`
-- **근거**: CLAUDE.md 가이드라인 #5 는 "서브에이전트는 Sonnet 기본, Opus 는 아키텍처 결정·복잡 디버깅에만" 이다. 지금까지 이 규칙은 수동 준수였지만, 이번 버전의 `Tool(param:value)` 문법으로 강제 가능. `permissions.ask` 에 `Agent(model:opus)` 를 추가하면 Opus 서브에이전트 호출 시 확인 프롬프트가 떠서 의도치 않은 라우팅을 차단한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. agent-infra 레포에 중첩 `.claude/skills/` 디렉터리 검토
-- **파일**: `~/agent-infra/.claude/skills/` (신규)
-- **근거**: agent-infra 는 deploy-guard, persona-drift-warn 등 인프라 전용 hook 을 관리하는 레포다. 인프라 검증·점검 스킬을 글로벌 `~/.claude/skills/` 에 두는 대신 레포 안 중첩 디렉터리에 두면, agent-infra 작업 시에만 자동 로드되고 다른 프로젝트의 스킬 목록을 오염시키지 않는다. 이번 버전부터 정식 지원됨.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. `/doctor` 실행으로 hook·플러그인 설정 점검
-- **파일**: 없음 (진단만)
-- **근거**: 현재 settings.json 은 8개 hook 과 5개 플러그인을 사용 중인데, 이번 버전의 `/doctor` 는 flat tree 와 상태 아이콘이 개선됐다. token-optimizer, superpowers 등 외부 마켓플레이스 플러그인이 정상 등록됐는지, hook 스크립트 경로가 살아있는지 한 번에 확인 가능.
-- **난이도**: ★☆☆ (약 5분)
-
-### 4. workflow 트리거 표현 정리
-- **파일**: `~/.claude/CLAUDE.md` 의 페르소나 라우팅 섹션
-- **근거**: 이번 버전부터 workflow 는 `"run a workflow"` / `"workflow:"` 같은 명시적 표현에만 트리거된다. CLAUDE.md 페르소나 라우팅에 "워크플로우 다중 에이전트 실행이 필요하면 `'워크플로우 실행'` 또는 `'run a workflow'` 라고 명시" 같은 한 줄을 추가하면, 의도치 않은 워크플로우 발동을 피하면서 필요할 때만 정확히 호출 가능.
-- **난이도**: ★☆☆ (약 5분)

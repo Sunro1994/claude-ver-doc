@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (5건)
+## 신기능 (5건)
 - **`claude remote-control --continue`** — 가장 최근 Remote Control 세션을 이어서 여는 옵션이 문서화됐다. 세션 ID를 찾을 필요가 없다.
 - **self-hosted runner의 서버 제공 hook** — 자체 호스팅 러너 세션에서도 서버가 내려주는 Claude Code hook을 실행한다. 관리형 환경과 동작이 같아졌다.
 - **플러그인 마켓플레이스 `command` 소스** — 로컬 명령(예: IDE)이 플러그인 디렉터리 경로를 출력하면 그 경로를 소스로 쓴다. 매 세션 다시 해석하고 재시작 없이 반영한다.
@@ -14,7 +14,7 @@
 - **`ListAgents` 상태 라벨** — 연결이 끊긴 Remote Control 세션은 `offline`, 클라우드 세션은 `cloud` 로 표시한다.
 - **[VSCode] 사이드바 세션 그룹** — 우클릭으로 그룹 생성·이름 변경·삭제. Cmd/Ctrl 또는 Shift 클릭으로 여러 세션을 한 번에 옮긴다.
 
-## 🛠️ 개선/수정 (26건)
+## 개선/수정 (26건)
 - **SSE keepalive** — 게이트웨이 스트리밍 응답에 keepalive ping을 넣어 긴 thinking 구간에서 Vertex·Bedrock 업스트림이 idle timeout으로 끊기지 않는다.
 - **스트리밍 출력 깨짐** — 긴 응답 일부가 사라지거나 터미널에 두 번 출력되던 문제 수정.
 - **비문자열 인자 크래시** — 툴 호출의 `glob`·`file_path`·`command` 값이 문자열이 아닐 때 에러 화면으로 죽던 문제 수정. 해당 세션 `--resume` 시 재발하던 것도 포함.
@@ -42,12 +42,12 @@
 - **Windows 러너 `--base-dir` 필수** — self-hosted runner의 Windows 시작 시 체크아웃 디렉터리를 명시해야 한다. 기본값이 없다.
 - **[VSCode] 피드백 경로·`/btw` 패널** — "Report a problem" 과 `/bug` 가 폐기된 설문 링크 대신 내장 피드백 대화상자를 연다. `/btw` 사이드 질문 패널은 경계를 끌어 크기를 조절할 수 있다(사이드 도킹·스택 레이아웃 모두).
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"끊기지 않는 세션"** — 스트리밍 타임아웃, 크래시, 러너 정지를 걷어내고 원격·자체 호스팅 환경의 연속성을 세운 안정화 릴리스.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -83,29 +83,3 @@
 - [VSCode] "Report a problem" 과 `/bug` 가 폐기된 설문 링크 대신 내장 피드백 대화상자를 열도록 변경
 - [VSCode] `/btw` 사이드 질문 패널을 경계 드래그로 크기 조절 가능하게 함 (사이드 도킹·스택 레이아웃 모두)
 - [VSCode] 사이드바에 세션 그룹 추가 — 우클릭으로 생성·이름 변경·삭제, Cmd/Ctrl 또는 Shift 클릭으로 여러 세션을 한 번에 이동
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `/doctor` 로 샌드박스 IPv6 표기 점검
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전부터 네트워크 도메인 목록의 모호한 IPv6 표기는 fail-closed로 막히고 `/doctor` 가 이를 표시한다. `/doctor` 를 한 번 돌려 경고가 뜨는지 확인하고, 뜨면 해당 항목을 `[::1]:443` 형태 대괄호 표기로 고쳐 둔다. 조용히 차단되는 것보다 먼저 잡는 게 낫다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. workflow prefix 시차 실행 확인
-- **파일**: `~/.claude/settings.json` (`env` 블록)
-- **근거**: `CLAUDE.md` §7.2에서 Phase 내 독립 task를 병렬 dispatch하고 Workflow pipeline을 쓴다. 이번 버전의 prefix stagger는 fan-out 시 캐시 히트를 늘려 토큰을 아끼는 기본 동작이므로 그대로 두는 게 맞다. 다만 지연이 거슬리면 `env`에 `CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS` 를 짧은 값으로 넣어 조절할 수 있다. 현재 `settings.json` 에 `env` 블록 자체가 없으니, 병렬 dispatch를 한 번 돌려 체감을 본 뒤 결정한다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 3. `deploy-guard.sh` 에 위험 플래그 차단 추가
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 `/commit-push-pr` 에서 `--force`·`--amend`·`--no-verify` 자동 승인을 없앴다. 내 `deploy-guard.sh` 는 `feat/*`·`fix/*` 원격 push만 막는다. 같은 기준으로 `git push --force` 를 `dev`·`ext-dev` 대상에서도 차단하는 규칙을 한 줄 추가하면, `CLAUDE.md` §6의 "ext-dev는 ff 승격만" 규칙이 hook 레벨에서 강제된다.
-- **난이도**: ★★☆ (약 15분)
-
-### 4. `/install-github-app` 워크플로우 재생성 여부 확인
-- **파일**: 각 레포의 `.github/workflows/claude-code-review.yml`
-- **근거**: 기존에 `/install-github-app` 으로 만든 리뷰 워크플로우는 리뷰를 PR에 게시하지 않고도 성공(초록 체크)으로 끝나는 버그가 있었다. 리뷰가 안 올라오는데 실패도 안 뜨면 알아채기 어렵다. 해당 파일이 있는 레포에서 최근 PR에 리뷰 코멘트가 실제로 달렸는지 확인하고, 안 달렸으면 워크플로우를 재생성한다.
-- **난이도**: ★★☆ (약 15분)

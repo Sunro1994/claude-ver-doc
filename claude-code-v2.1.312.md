@@ -4,16 +4,16 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (4건)
+## 신기능 (4건)
 - **Claude apps gateway `oidc.user_id_claim`** — 사용자를 `sub`가 아닌 다른 id_token claim으로 식별한다.
   - 예: Microsoft Entra ID의 `oid`.
 - **클릭으로 즉시 전송** — 전체 화면에서 대기 중인 메시지 아래 "to send now" 안내를 클릭하면 바로 보낸다. 단축키와 동작이 같다.
 - **[Cloud sessions] 루틴 모델 선택기에 effort 레벨 추가** — 클라우드 루틴을 만들거나 고칠 때 effort 레벨을 지정한다.
 - **[Cloud sessions] setup script용 Bash 에디터** — 클라우드 환경 설정의 setup script 입력란에 색상, 줄 번호, Copy 버튼이 생겼다.
 
-## 🛠️ 개선/수정 (12건)
+## 개선/수정 (12건)
 - **큰 CLAUDE.md·rules 파일 덮어쓰기 방지** — Claude가 하위 디렉토리의 아주 큰 CLAUDE.md, rules 파일, @-include 파일을 앞부분만 읽고 덮어쓰던 문제를 고쳤다. 이제 Write는 파일 전체를 읽거나 제자리 편집(Edit)을 하라고 요구한다.
 - **스킬·명령어 로딩 안정화** — Bash로 git 저장소 깊은 곳에 `cd`하면 디렉토리별 스킬과 `paths:` 스킬을 찾지 못하던 문제를 고쳤다. 이름이 잘못된 명령어 하나 때문에 모든 명령어 로딩이 멈춰 `claude -p` 출력이 비던 문제도 고쳤다.
 - **세션·설정 안정성** — VS Code에서 로그인한 뒤 managed settings와 조직 정책을 받아오지 않던 문제를 고쳤다. 세션 재개 후 첫 답변이 사라지던 드문 문제, PDF 읽기 중 정리 작업과 겹치면 `pdftoppm` 오류가 나던 문제도 고쳤다.
@@ -27,12 +27,12 @@
 - **OpenTelemetry 변경** — 공식 마켓플레이스 플러그인의 원격 MCP 서버는 `mcp_server.name`에 실제 이름이 찍힌다. `claude_code.safety_event` 이벤트는 더 이상 보내지 않는다.
 - **클라우드·VS Code·Slack·Code Review 수정** — 클라우드 세션 이름과 브랜치 이름은 서버가 정한다. 그 밖에 메시지 중복 실행, 오류 표시 위치, 루틴 Edit 메뉴, Remote Control 상태, Claude Tag 채널 설정·스레드·네트워크 문제, Code Review가 오래된 커밋을 리뷰하던 문제를 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"조용히 망가지던 것들을 막는다"** — 큰 설정 파일을 몰래 덮어쓰거나, 스킬을 못 찾거나, 출력이 비거나, effort를 잘못 표시하던 문제를 바로잡았다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -75,24 +75,3 @@
 - [Claude Tag] 환경의 네트워크 접근이 None인 채널에서 Slack의 Claude가 답하지 않던 문제 수정
 - [Claude Tag] 같은 채널의 다른 스레드에 답하는 중일 때 Slack의 Claude가 가끔 파일을 엉뚱한 스레드에 올리던 문제 수정
 - [Code Review] GitHub가 push 이벤트를 늦게 보내면 Code Review가 오래된 커밋을 리뷰하거나 아예 리뷰하지 않던 문제 수정. 이제 pull request의 현재 커밋을 리뷰한다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 체인지로그 동기화 결과가 비면 실패로 처리하기
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 안에서 `claude -p`를 부르는 스크립트(SKILL.md 또는 생성 스크립트. 정확한 파일명은 확인 필요)
-- **근거**: 이번 버전에서 "잘못된 명령어 하나 때문에 `claude -p` 출력이 비던" 버그를 고쳤다. 매일 08:00 cron은 이런 빈 출력을 그대로 버전 MD 파일로 저장할 수 있다. 출력이 비었거나 `# Claude Code v`로 시작하지 않으면 파일을 쓰지 않고 오류를 남기도록 검사를 추가한다.
-- **난이도**: ★★☆ (약 15분)
-
-### 2. EOS 전용 스킬에 `paths:` 범위 지정하기
-- **파일**: `~/.claude/skills/eos-cdn-deploy/SKILL.md`, `~/.claude/skills/eos-store-round/SKILL.md`, `~/.claude/skills/update-repos/SKILL.md` (위치는 가정. 실제 경로 확인 필요)
-- **근거**: 이번 버전에서 Bash `cd` 뒤 `paths:` 스킬을 찾지 못하던 문제가 고쳐져, 경로 범위 지정을 믿고 쓸 수 있다. EOS 전용 스킬에 eos-h5 경로 `paths:`를 걸면 다른 프로젝트에서는 스킬 목록에서 빠진다. 그만큼 `skillListingBudgetFraction: 0.08` 예산이 남고, 엉뚱한 프로젝트에서 잘못 실행될 위험도 줄어든다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 3. 글로벌 CLAUDE.md의 SSH 키 표를 별도 파일로 분리하기
-- **파일**: `~/.claude/CLAUDE.md` → `~/.claude/rules/ssh-keys.md`(신규, @-include)
-- **근거**: 이번 버전은 아주 큰 CLAUDE.md나 rules 파일을 앞부분만 읽고 덮어쓰는 사고를 막았다. 현재 CLAUDE.md는 4KB를 넘을 만큼 크다. 자주 바뀌지 않는 SSH 키 표를 떼어 내면 본문이 짧아지고, 고칠 때 덮어쓸 위험도 줄어든다.
-- **난이도**: ★☆☆ (약 10분)

@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (9건)
+## 신기능 (9건)
 - **Remote 세션 fast mode** — Claude Code Remote(클라우드·자체 호스팅 러너)에서도 fast mode 가 동작한다. 호스트의 fast-mode 설정이나 세션에서 친 `/fast` 가 조직 허용 범위 안에서 적용된다.
 - **`/config` 패널 마우스 지원** — 전체화면 모드에서 휠로 설정 목록을 스크롤하고, 설정 값을 클릭해 바꾸고, 포인터가 놓인 행이 강조된다.
 - **`claude self-hosted-runner --drain-marker-file <path>`** — SIGTERM drain 시점에 그 파일이 있으면 러너가 서버에 "호스트 drain" 으로 종료를 보고한다. 텔레메트리 전용.
@@ -17,7 +17,7 @@
 - **스피너 팁 — 데스크톱 앱 안내** — Bedrock·Vertex AI·Foundry·LLM 게이트웨이 사용자에게 Claude 데스크톱 앱을 안내한다. claude.ai 데스크톱 앱 팁은 `/desktop` 을 제안하고, 그 명령이 앱 다운로드를 안내한다.
 - **[Claude Code on the web] 클라우드 환경 Custom network access** — 관리자 설정의 Cloud environments 편집기에 추가. claude.ai/code 의 환경 대화상자와 같은 허용 도메인 목록을 쓴다.
 
-## 🛠️ 개선/수정 (79건)
+## 개선/수정 (79건)
 - **조직 정책 캐시** — 계정·조직·API 키를 바꿔도 이전 조직 정책이 재사용되던 문제, 세션 중 자격 증명이 바뀌어도 매시 점검 전까지 정책이 갱신되지 않던 문제 수정.
 - **정책 로드 후 목록 갱신** — 조직 정책이 시작 후 늦게 로드되거나 세션 중 바뀔 때 도구·명령 목록이 갱신되지 않던 문제 수정.
 - **엔터프라이즈 `managed-mcp.json`** — 읽거나 파싱할 수 없는 파일이 그냥 무시되던 문제 수정. 이제 MCP 배타 제어를 유지(user·project·plugin 서버 미로드)하고 시작 시 경고한다.
@@ -46,12 +46,12 @@
 - **[Code Review] 4건** — 리뷰 대기 중 커밋 도착 시 미리뷰, 동일 발견 2~3회 중복 게시, 이미 해결된 보안 발견 재게시, `/ultrareview` 세션 재개 시 전체 재실행.
 - **Windows PowerShell** — 임시 출력 경로가 260자에 닿으면 출력 없이 "Exit code 1" 로 실패하던 문제 수정.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"권한·정책 경계를 조인다"** — Bash 권한 검사 구멍 4건과 조직 정책 캐시·MCP 배타 제어를 막고, auto mode 의 인라인 셸·서브에이전트 보고·명령 단위 도메인 허용을 전부 검토 경로로 끌어들인 버전.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -151,29 +151,3 @@
 - [Code Review] 이후 푸시가 발견이 고정된 줄을 옮겼을 때, 사람이 이미 해결한 보안 발견을 후속 리뷰가 다시 게시하던 문제 수정
 - [Code Review] Claude 앱에서 완료된 /ultrareview 클라우드 세션을 다시 열면 요청 없이 리뷰 전체가 처음부터 다시 시작되던 문제 수정
 - Windows: 세션의 임시 출력 경로가 260자에 도달하면 PowerShell 명령이 출력 없이 "Exit code 1" 로 실패하던 문제 수정
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. EOS-H5 서브에이전트에 `omitClaudeMd` 검토 적용
-- **파일**: `/Users/leeseonro/.claude/agents/` (또는 프로젝트 `.claude/agents/*.md` frontmatter)
-- **근거**: 이번 버전에 agent frontmatter `omitClaudeMd` 가 추가됐다. EOS-H5 는 루트 `CLAUDE.md` 가 길고 레포마다 자체 `CLAUDE.md` 가 또 있어 서브에이전트마다 수천 토큰이 중복 주입된다. 순수 검색·조회용 서브에이전트(Explore 류)에만 `omitClaudeMd: true` 를 켜면 컨텍스트를 아낄 수 있다. 단, 라이브 접근 규칙이 CLAUDE.md 에만 있으므로 **라이브에 닿는 에이전트에는 절대 켜지 않는다.**
-- **난이도**: ★★☆ (약 15분)
-
-### 2. `deploy-guard.sh` 훅을 Bash 권한 검사 수정과 대조
-- **파일**: `/Users/leeseonro/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 Bash 권한 검사에서 `cd`+`git` 체인·서브셸·와일드카드 확장·변수 선언 플래그 위장을 놓치던 구멍 4건을 막았다. 같은 우회 패턴(`cd /repo && git push origin feat/x`, 서브셸 `(git push …)`)이 `deploy-guard.sh` 의 `feat/*` 차단도 뚫는지 직접 확인하고 매처를 보강한다. feature 브랜치 원격 push 금지가 이 훅 하나에 걸려 있다.
-- **난이도**: ★★☆ (약 20분)
-
-### 3. 훅 스피너 피드백 확인 후 Stop 훅 정리
-- **파일**: `/Users/leeseonro/.claude/settings.json` (`hooks.Stop`)
-- **근거**: 이번 버전부터 SessionStart·PreToolUse 훅 실행 중 스피너가 경과 시간을 보여준다. 현재 Stop 훅은 `osascript` 알림뿐이라 실행 흔적이 안 보이는데, PreToolUse 의 `deploy-guard.sh` 가 얼마나 걸리는지 이제 화면에서 바로 확인 가능하다. 실제 지연을 재보고 느리면 훅을 가볍게 다듬는다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 4. 동적 워크플로 크기 가이드라인 재확인
-- **파일**: `/Users/leeseonro/.claude/settings.json`
-- **근거**: medium 가이드라인이 15 → 10 에이전트로 낮아졌다. 현재 `effortLevel: "xhigh"` + `skipWorkflowUsageWarning: true` 로 경고가 꺼져 있어, 대규모 fan-out 이 의도보다 커질 때 알아채기 어렵다. `/config` 의 Dynamic workflow size 값을 확인하고 EOS-H5 작업 규모(보통 병렬 3~5개)에 맞춰 small 로 낮춘다.
-- **난이도**: ★☆☆ (약 5분)

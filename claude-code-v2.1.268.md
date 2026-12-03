@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (7건)
+## 신기능 (7건)
 - **게이트웨이 요금 정보 전달** — `gateway.yaml`에 `pricing:`을 설정하면 로그인한 Claude Code 클라이언트가 managed settings를 통해 동일한 요금을 받는다. `/cost`와 telemetry 수치가 실제 지출 미터와 일치한다.
 - **게이트웨이 접근 제어 경고** — `access_control.allow_cidrs`가 비어 있으면 시작 시 경고한다. 공인 IP에서 첫 요청이 들어올 때도 1회 경고한다.
 - **`gatewayInternalNetworks` managed setting 추가** — 관리자가 조직 소유 공인 IPv4 대역에서 게이트웨이로 `/login`을 허용할 수 있다.
@@ -15,7 +15,7 @@
 - **플러그인 CLI의 `--json` 지원 확대** — `claude plugin install`·`uninstall`·`update`·`enable`·`disable`에 `--json`을 추가. `claude plugin list --json` 각 행에 `errorDetails`/`noteDetails`가 붙는다.
 - **아티팩트 브라우저 탭 아이콘** — 게시된 아티팩트에 Claude가 페이지에 맞는 아이콘을 골라 넣는다.
 
-## 🛠️ 개선/수정 (80건)
+## 개선/수정 (80건)
 
 ### 치명 버그 수정
 - **서드파티 엔드포인트 HTTP 400 전면 실패 수정** — `ANTHROPIC_BASE_URL`로 Anthropic 호환 엔드포인트를 쓰면 2.1.265부터 모든 턴이 400으로 실패했다. 원인은 Artifact 도구 입력 스키마의 정규식을 그 엔드포인트들이 거부한 것.
@@ -95,12 +95,12 @@
 - Claude in Chrome: 스키마는 있으나 호스트 파싱이 불가한 URL에서 "https" 호스트 허용을 묻던 문제 수정, 긴 페이지 읽기를 파일로 저장·재읽기 하지 않고 인라인 유지
 - 기타: MCP 도구 호출 후 "메시지가 비어 있습니다" 응답, workload identity federation `401 … jti reused`, MCP OAuth "No available ports for OAuth redirect", `claude plugin validate`의 점 두 개 디렉토리명 거부, 기본 monitors 파일·루트 SKILL.md 조용한 skip, WebFetch의 localhost 거부 사유 미설명, `/resume`의 `/fork` 세션 이름, Remote Control 세션 `ListAgents` 이름, `/bug`·`/feedback` 커서 미표시, 아티팩트 권한 프롬프트 문구·카드화 수정
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"샌드박스·권한 규칙의 구멍을 메우고, 멈춤·발열을 잡았다"** — 심볼릭 링크·`eval` 우회로 뚫리던 deny 규칙과 로그에 새던 시크릿을 막고, WebFetch 무한 대기·CPU 상시 점유·서드파티 엔드포인트 전면 400을 동시에 해결한 안정화 릴리스.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -200,29 +200,3 @@
 - [Code Review] finding을 검증하는 에이전트 중 하나가 도중에 실패하면 리뷰가 미완으로 끝나던 문제 수정. 이제 그 에이전트를 교체해 판정까지 도달한다
 - [Code Review] 실행 중인 리뷰 뒤에 대기하던 push 트리거 리뷰가, PR이 draft로 전환된 뒤에도 게시되던 문제 수정
 - [Code Review] PR이 루트 파일(예: `README.md`)을 수정했을 때, CLAUDE.md가 나열한 파일과 이름만 같다는 이유로 리뷰가 해당 디렉토리의 CLAUDE.md 규칙을 무시하던 문제 수정
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. WebFetch 무한 대기 마감 시간 조정
-- **파일**: `~/.claude/settings.json` (`env` 블록에 `CLAUDE_CODE_WEBFETCH_DEADLINE_MS` 추가)
-- **근거**: 이번 버전에서 WebFetch에 300초 기본 마감이 생겼다. `claude-changelog-sync` 스킬은 GitHub raw CHANGELOG를 가져오고, lazyweb·figma MCP도 네트워크를 탄다. 300초는 자동 cron 실행에서 너무 길다 — `60000`(60초)로 줄이면 매일 08:00 동기화가 멈춘 서버 때문에 5분씩 붙잡히지 않는다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. SessionEnd hook 타임아웃 명시
-- **파일**: `~/.claude/settings.json` (`hooks.Stop`의 osascript 알림, `env`에 `CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS`)
-- **근거**: `per-hook timeout`이 없는 SessionEnd hook이 1.5초에 취소되던 버그가 이번에 고쳐졌다. 현재 Stop hook의 `osascript` 알림에는 `timeout`이 없다 — macOS에서 알림 표시가 느릴 때 조용히 잘렸을 수 있다. 각 hook에 `"timeout": 5`를 명시하거나 환경변수로 전역 연장하면 작업 완료 알림이 안정적으로 뜬다.
-- **난이도**: ★☆☆ (약 5~10분)
-
-### 3. `deploy-guard.sh`의 심볼릭 링크·`eval` 우회 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 `env -C`·`eval`이 같은 줄에 있으면 deny 규칙이 무력화되던 문제를 고쳤다. `deploy-guard.sh`는 `git push origin feat/*` 차단이 목적인 PreToolUse hook인데, 커맨드 문자열을 단순 패턴으로만 검사한다면 `eval "git push ..."` 같은 형태로 그대로 뚫린다. hook 스크립트가 그런 래핑을 걸러내는지 직접 확인하고, 아니면 `eval`·`env -C`·`sh -c`로 시작하는 명령은 일단 차단하도록 한 줄 추가한다. CLAUDE.md §6 deploy 정책의 실효성이 여기 달려 있다.
-- **난이도**: ★★☆ (약 15분)
-
-### 4. MEMORY.md 잘림 여부 확인
-- **파일**: `~/.claude/projects/-/memory/MEMORY.md`
-- **근거**: 이번 버전부터 MEMORY.md 잘림 경고가 "몇 줄이 잘렸고 어디서부터인지"를 알려준다. 현재 MEMORY.md는 이미 컨텍스트에 실릴 때 중간(`[Reference: 모의주식 앱 경로](reference-m`)에서 끊긴 상태로 보인다 — 뒤쪽 메모리들이 매 세션 로드되지 않고 있다는 뜻이다. 새 세션에서 경고 메시지를 확인하고, 잘리는 지점 이후 항목을 정리하거나 오래된 프로젝트 메모리를 삭제해 인덱스를 한도 안으로 줄인다.
-- **난이도**: ★★☆ (약 15~20분)

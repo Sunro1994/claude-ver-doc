@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (7건)
+## 신기능 (7건)
 - **EndConversation 도구** — Claude 가 극도로 악의적인 사용자나 탈옥(jailbreak) 시도에 대해 세션을 종료할 수 있다. claude.ai 에서는 2025년부터 적용된 기능이다.
 - **장시간 도구 호출 진행 하트비트** — 이전에는 조용히 멈춰 있던 오래 걸리는 도구 호출이 이제 주기적으로 진행 신호를 보낸다.
 - **메모리 frontmatter `modified` 타임스탬프** — 메모리 파일에 ISO 형식 수정 시각이 자동 기록된다.
@@ -15,7 +15,7 @@
 - **`subagentStatusLine` 에 reasoning effort 추가** — 커스텀 서브에이전트 행이 모델과 effort 를 함께 렌더링할 수 있다.
 - **`docker` 데몬 리다이렉트 권한 프롬프트** — `--url`·`--connection`·`--identity` 및 Podman 원격 모드 플래그를 담은 `docker` 명령(Podman shim 포함)이 이제 권한을 요구한다.
 
-## 🛠️ 개선/수정 (40건)
+## 개선/수정 (40건)
 - **Bash 권한 검사 fail-closed 강화** — 파일 디스크립터 리다이렉트, 10,000자 초과 초장문 명령, `[[ ]]` 안 zsh subscript·modifier, 위험 옵션을 담은 `help`·`man` 명령을 이제 자동 승인 대신 프롬프트로 돌린다.
 - **권한 우회·규칙 매칭 수정** — Windows PowerShell 5.1 우회, 로컬 확인 대화상자보다 먼저 진행되던 원격 프롬프트, `Edit(src/**)` 같은 규칙이 트리 전체 중첩 `dir/` 를 자동 승인하던 문제를 고쳤다.
 - **Windows PowerShell 도구 안정화** — 표준 입력 대기 시 타임아웃까지 멈춤, Python non-UTF-8 입력·비ASCII 출력 크래시, `where.exe`·`fc.exe`·`diff.exe` 오탐, `>`·`>>` 의 UTF-16LE 파일 생성 문제를 수정했다.
@@ -27,12 +27,12 @@
 - **CLI·진단** — 셸 설정 경로가 디렉터리일 때 `claude update`·`claude doctor` 멈춤, merge base 없는 레포에서 `/ultrareview` 거부, 에이전트 뷰의 `/install-github-app`·`/mcp` 차단, 홈 디렉터리 `claude rc` 신뢰 오류 안내를 개선했다.
 - **기타** — `pkill -f` 가 CLI 자신을 죽이던 문제(Linux), 밀려난 데몬 소켓 삭제, Remote Control 오발동 알림, advisor 사고 중 잘못된 "check your network" 경고, MCP 일시 오류의 슬래시 커맨드 소실, `file -m`/`-f` 자동 허용 제거, stale 후 keep-alive 풀 비활성화, 포크 세션의 SessionStart 소스 `"fork"` 보고를 수정·변경했다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"권한 검사는 애매하면 차단하고, 백그라운드 세션은 확실히 정리한다"** — Bash·PowerShell·docker 권한 검사를 fail-closed 로 조이고, 백그라운드 세션·데몬의 수명주기 누수를 걷어낸 하드닝 릴리스.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -83,24 +83,3 @@
 - `-m`/`--magic-file` 또는 `-f`/`--files-from` 을 쓰는 `file` 명령을 읽기 전용으로 자동 허용하던 것에서 권한 필요로 변경
 - stale 연결 오류 발생 후 keep-alive 연결 풀링을 비활성화하도록 변경 — 재시도가 새 소켓을 연다
 - 포크(fork)로 시작된 세션에 대해 SessionStart hook 이 `"resume"` 대신 소스 `"fork"` 를 보고하도록 변경
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 차단용 hook 의 exit-2 계약 점검
-- **파일**: `~/agent-infra/hooks/deploy-guard.sh`, `~/.claude/settings.json` 의 UserPromptSubmit 컨텍스트 검사 hook
-- **근거**: 이번 버전은 "hook 의 stdout JSON 이 스키마 검증에 실패하면 exit code 2 가 차단하지 않던" 버그를 고쳤다. `deploy-guard.sh` 와 컨텍스트 사용률 hook 은 `exit 2` 로 커밋/프롬프트를 막는 핵심 방어선이다. 두 스크립트가 사람용 메시지를 반드시 stderr(`>&2`)로 보내고 stdout 엔 스키마에 맞지 않는 JSON 을 흘리지 않는지 확인하면, 이번 수정과 무관하게 차단이 항상 동작함을 보장할 수 있다.
-- **난이도**: ★★☆ (약 15분)
-
-### 2. subagentStatusLine 로 서브에이전트 모델·effort 표시
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전에서 `subagentStatusLine` 페이로드에 reasoning effort 가 추가돼 행마다 모델·effort 렌더링이 가능해졌다. 사용자는 "모든 subagent 는 Opus" 규칙과 `effortLevel: xhigh` 를 쓰므로, 서브에이전트 상태줄에 model+effort 를 띄우면 라우팅 실수(작은 모델로 새는 것)를 즉시 눈으로 잡을 수 있다.
-- **난이도**: ★★☆ (약 20분)
-
-### 3. 메모리 frontmatter `#` 절단 재점검
-- **파일**: `/Users/leeseonro/.claude/projects/-Users-leeseonro-Document-BE/memory/*.md` 및 `~/.claude` 메모리 파일
-- **근거**: 이번 버전은 "frontmatter 값이 인라인 `#` 에서 조용히 잘리던" 문제를 고쳤다. 사용자는 메모리 파일을 20개 이상 운용한다. `description:` 등 값에 `#` 이 포함돼 과거에 뒷부분이 사라진 항목이 없는지 grep 으로 한 번 훑고, 잘린 게 있으면 복구하면 된다.
-- **난이도**: ★☆☆ (약 10분)

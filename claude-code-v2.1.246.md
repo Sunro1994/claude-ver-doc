@@ -4,15 +4,15 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (4건)
+## 신기능 (4건)
 - **Bash allow 룰 와일드카드 경고** — `Bash(git * main)` 처럼 서브커맨드 앞에 `*` 가 오는 허용 규칙은 서브커맨드 앞에 끼워넣은 옵션까지 매칭한다. 시작 시 경고가 뜬다.
 - **`/permissions` 에 Auto mode 탭 추가** — auto mode 분류기(classifier) 룰을 보고 편집할 수 있다.
-- **턴 종료 시각 표시** — 턴 소요 시간 줄 끝에 완료 시각이 붙는다. 예: `✻ Sautéed for 23s · done 6:05 PM`.
+- **턴 종료 시각 표시** — 턴 소요 시간 줄 끝에 완료 시각이 붙는다. 예: ` Sautéed for 23s · done 6:05 PM`.
 - **`/cd` 개선** — 이동한 디렉터리의 project settings, hooks, `.mcp.json` 서버(기존 승인 프롬프트 거침), skills, agents 가 이동 직후 바로 적용된다. 전에는 `--resume` 해야 적용됐다.
 
-## 🛠️ 개선/수정 (57건)
+## 개선/수정 (57건)
 - **풀스크린 전사(transcript) 렌더** — 터미널 크기 변경 후 화면이 빈 채로 남고 다음 키 입력까지 맨 아래로 튀던 문제 수정.
 - **긴 한 줄 diff 지연** — base64 문자열처럼 아주 긴 한 줄이 diff에 들어가면 전사가 심하게 느려졌다. 이제 그런 줄은 마커와 함께 잘려서 표시된다.
 - **풀스크린 스크롤 불안정** — 이전 메시지 위치에서 스크롤이 튀고, 맨 아래로 이동이 중간에 걸리던 문제 수정.
@@ -71,18 +71,18 @@
 - **OpenTelemetry 플러그인 이벤트** — claude.ai 에서 동기화된 플러그인의 `plugin_id_hash` 가 실제 마켓플레이스를 반영하고, admin 설치 플러그인은 `enabled_via` 가 `admin-install` 이다.
 - **명령 샌드박스 설정 소스** — 파일시스템 구성이 `--setting-sources` 를 따르지 않던 문제 수정.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"경계에서 새던 것들을 막았다"** — 권한 룰의 와일드카드 함정, 서드파티 게이트웨이로 흘러가던 API 키, 사용자가 만든 worktree 삭제, 조용히 죽던 키바인딩까지 — 신뢰 경계와 데이터 경계를 손본 대규모 수정 릴리스.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
 - 서브커맨드 앞에 와일드카드가 오는 Bash allow 룰(예: `Bash(git * main)`)에 대한 시작 시 경고를 추가했다. 이런 룰은 서브커맨드 앞에 끼워넣은 옵션까지 매칭한다.
 - `/permissions` 에 Auto mode 탭을 추가해 auto mode 분류기 룰을 보고 편집할 수 있게 했다.
-- 턴 소요 시간 줄 끝에 턴 완료 시각을 추가했다. 예: `✻ Sautéed for 23s · done 6:05 PM`
+- 턴 소요 시간 줄 끝에 턴 완료 시각을 추가했다. 예: ` Sautéed for 23s · done 6:05 PM`
 - 터미널 크기를 바꾼 뒤 풀스크린 모드가 빈 전사를 보여주고 다음 키 입력까지 맨 아래로 튀는 문제를 수정했다.
 - diff 에 아주 긴 한 줄(예: base64 문자열)이 포함될 때 전사가 심하게 느려지는 문제를 수정했다. 이제 그런 줄은 마커와 함께 잘려서 렌더된다.
 - 이전 메시지에 위치했을 때 풀스크린 스크롤이 불안정한 문제(맨 아래로 이동이 전사 중간에 걸리는 것 포함)를 수정했다.
@@ -141,29 +141,3 @@
 - `claude install` 과 `claude update` 가 대기 중인 managed-settings 동의 프롬프트를 명령 중간에 띄우지 않고 다음 대화형 세션으로 미루도록 변경했다.
 - claude.ai 에서 동기화된 플러그인의 OpenTelemetry 플러그인 이벤트를 변경했다: `plugin_id_hash` 가 이제 플러그인의 실제 마켓플레이스를 반영하고, admin 설치 플러그인은 `enabled_via` 가 `admin-install` 이다.
 - 명령 샌드박스의 파일시스템 구성이 `--setting-sources` 를 따르지 않는 문제를 수정했다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. Bash allow 룰의 와일드카드 함정 점검
-- **파일**: `~/.claude/settings.json`, `~/.claude/settings.local.json`
-- **근거**: 이번 버전은 `Bash(git * main)` 처럼 서브커맨드 앞에 `*` 가 오는 허용 룰에 시작 시 경고를 띄운다. 이런 룰은 `git --exec-path=... main` 처럼 서브커맨드 앞에 끼워넣은 옵션까지 통과시킨다. Deploy 정책(CLAUDE.md §6)이 `git push` 를 hook 으로 막는 환경이라 권한 룰이 새면 그 게이트가 무력화된다. `permissions.allow` 에 `Bash(...)` 룰이 있으면 `*` 위치를 서브커맨드 뒤로 옮긴다(`Bash(git push:*)` 형태).
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. `deploy-guard.sh` 를 매달린 연산자 명령까지 방어하게 확인
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 매달린 `&&`/`||` 가 있는 잘못된 형식의 명령에 대해 Bash 권한 검사가 항상 승인을 요구하도록 바뀌었다. 하지만 hook 은 별도 계층이다. `git push origin feat/x &&` 같은 입력에서 스크립트의 브랜치 파싱이 통과되지 않는지 직접 넣어 확인하고, 파싱이 빈 문자열을 만들면 차단(exit 2)으로 fail-closed 처리한다.
-- **난이도**: ★★☆ (약 20분)
-
-### 3. `Notification` hook 추가로 샌드박스 권한 대기 알림 받기
-- **파일**: `~/.claude/settings.json`
-- **근거**: 현재 `hooks` 에는 `PreToolUse`(deploy-guard)와 `Stop`(작업 완료 알림)만 있다. 이번 버전에서 샌드박스의 "Network request outside of sandbox" 프롬프트 대기 중에도 `Notification` hook 이 발동하도록 고쳐졌다. `Stop` 과 같은 `osascript` 방식으로 `Notification` 엔트리를 추가하면 권한 프롬프트에서 세션이 조용히 멈춰 대기하는 상황을 즉시 알 수 있다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 4. `/permissions` Auto mode 탭에서 분류기 룰 확인
-- **파일**: `~/.claude/settings.json` (`permissions` 블록)
-- **근거**: `skipAutoPermissionPrompt: true` 로 자동 승인 프롬프트를 건너뛰는 설정이므로 auto mode 분류기가 무엇을 자동 허용하는지 눈으로 볼 기회가 없었다. 이번 버전에 추가된 `/permissions` 의 Auto mode 탭에서 현재 룰을 열어 확인하고, 위험한 자동 허용(파일 삭제·원격 push 계열)이 있으면 deny 룰로 명시한다.
-- **난이도**: ★★☆ (약 15분)

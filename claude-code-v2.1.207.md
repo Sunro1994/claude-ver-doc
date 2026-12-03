@@ -4,12 +4,12 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (1건)
+## 신기능 (1건)
 - **Auto mode 옵트인 불필요화** — Bedrock, Vertex AI, Foundry에서 `CLAUDE_CODE_ENABLE_AUTO_MODE` 환경변수 없이 auto mode를 바로 쓸 수 있다. 끄려면 settings의 `disableAutoMode`를 쓴다.
 
-## 🛠️ 개선/수정 (23건)
+## 개선/수정 (23건)
 - **스트리밍 프리즈 해소** — 매우 긴 리스트·표·문단·코드 블록 응답을 스트리밍할 때 터미널이 멈추고 키 입력이 밀리던 문제를 고쳤다.
 - **비대화형 보안 동의 버그** — `claude -p`·SDK 실행에서 보안 동의 대화상자를 띄우지 않고도 원격 관리 설정이 영구 동의로 기록되던 문제를 고쳤다.
 - **잘못된 프롬프트 인젝션 경고** — 무해한 시스템 대화 업데이트가 유발하던 오탐 경고를 제거했다.
@@ -28,12 +28,12 @@
 - **Plugin 보안 강화** — 쉘 형식 명령의 `${user_config.*}`를 거부(쉘 인젝션 차단)하고, `pluginConfigs`를 프로젝트 수준 설정에서 읽지 않도록 했다.
 - **`/usage-credits` 입력 검증** — 잘못된 금액을 조용히 숫자로 깎던 것을 에러로 거부하고, $1,000 초과는 타이핑 확인을 요구한다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"프로바이더 기본값·설정 소스 정리, 그리고 스트리밍·백그라운드 안정화"** — Bedrock/Vertex/Foundry의 auto mode·모델 기본값을 손보고, 플러그인 설정을 안전한 소스로 좁힌 정비 릴리스.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -61,24 +61,3 @@
 - Plugin hooks/monitors/MCP headersHelper: 쉘 형식(shell-form) 명령의 `${user_config.*}`가 이제 거부된다(쉘 인젝션 수정). Hooks는 exec 형식(`args` 배열) 또는 `$CLAUDE_PLUGIN_OPTION_<KEY>`를 사용하고, monitors와 headersHelper는 스크립트 내부(설정 파일 또는 서버의 `env` 블록)에서 값을 읽는다.
 - Plugin 옵션 값(`pluginConfigs`)이 더 이상 프로젝트 수준 `.claude/settings.json`에서 읽히지 않는다. user, `--settings`, managed settings만 인정된다.
 - `/usage-credits` 금액 입력이 잘못된 값(예: 붙여넣은 타임스탬프)을 숫자만 남기고 조용히 제거하던 문제를 수정했다. 이제 잘못된 금액은 에러와 함께 거부되며, $1,000 초과 금액은 타이핑된 확인을 요구한다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 플러그인 훅의 `${user_config.*}` 쉘 인젝션 점검
-- **파일**: `/Users/leeseonro/.claude/plugins/cache/`
-- **근거**: 이번 버전이 쉘 형식 명령의 `${user_config.*}`를 쉘 인젝션 위험으로 거부하기 시작했다. `superpowers`·`token-optimizer`·`understand-anything` 등 다수 플러그인을 활성화한 환경이라, 훅 정의에 `${user_config.*}`가 남아 있으면 조용히 동작이 막힐 수 있다. `grep -rn 'user_config' <위 경로>`로 확인하고, 발견 시 exec 형식(`args` 배열)이나 `$CLAUDE_PLUGIN_OPTION_<KEY>`로 옮긴다.
-- **난이도**: ★★☆ (약 15분)
-
-### 2. `autoMode` 설정 위치 이전
-- **파일**: `/Users/leeseonro/Document/BE/.claude/settings.local.json`
-- **근거**: auto mode가 더 이상 레포 상주 `.claude/settings.local.json`의 `autoMode`를 읽지 않는다. 프로젝트 로컬 설정에 `autoMode` 키가 있으면 이제 무시되므로, `grep autoMode`로 확인 후 값이 있으면 `~/.claude/settings.json`으로 옮긴다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. 프로젝트 설정의 `pluginConfigs` 위치 검증
-- **파일**: `/Users/leeseonro/Document/BE/.claude/settings.json`
-- **근거**: 플러그인 옵션 값(`pluginConfigs`)이 프로젝트 수준 `.claude/settings.json`에서 더 이상 읽히지 않는다. 프로젝트 설정에 `pluginConfigs`가 들어 있으면 무효 처리되므로, 확인 후 user 설정(`~/.claude/settings.json`)이나 `--settings`로 옮겨 플러그인 옵션이 계속 적용되게 한다.
-- **난이도**: ★☆☆ (약 5분)

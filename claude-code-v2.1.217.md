@@ -4,14 +4,14 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (3건)
-- **이모지 단축코드 자동완성** — 프롬프트 입력창에서 `:heart:` 를 치면 ❤️ 가 삽입되고, `:hea` 처럼 일부만 쳐도 후보가 뜬다. `emojiCompletionEnabled` 설정으로 끌 수 있다.
+## 신기능 (3건)
+- **이모지 단축코드 자동완성** — 프롬프트 입력창에서 `:heart:` 를 치면 가 삽입되고, `:hea` 처럼 일부만 쳐도 후보가 뜬다. `emojiCompletionEnabled` 설정으로 끌 수 있다.
 - **transcript 저장 실패 경고** — 디스크 부족 등으로 transcript 쓰기가 실패하거나, 상속된 환경변수로 세션 저장이 꺼져 있을 때 조용히 잃지 않고 경고를 띄운다.
 - **동시 실행 subagent 상한** — 한 메시지가 무한정 백그라운드 에이전트를 뿜어내지 못하도록 동시 실행 subagent 수에 상한(기본 20)을 뒀다. `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` 로 조정한다.
 
-## 🛠️ 개선/수정 (17건)
+## 개선/수정 (17건)
 - **메모리 누수 수정** — 잘린 MCP 도구 출력이 세션 내내 원본 전체를 메모리에 붙들던 누수를 고쳤다.
 - **Windows 자동 업데이트** — `claude.exe` 가 사라질 수 있던 실패를 고치고, 실패 시 보존된 실행 파일을 자동 복구한다.
 - **백그라운드 세션 격리** — symlink 작업 디렉터리를 정규화하지 않아 세션이 워크스페이스 밖으로 벗어나던 문제를 고쳤다.
@@ -30,16 +30,16 @@
 - **subagent 중첩 spawn 기본 비활성화** — subagent가 기본적으로 중첩 subagent를 생성하지 않도록 바꿨다. 더 깊은 중첩은 `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` 로 허용한다.
 - **`--max-budget-usd`** — 예산 한도가 백그라운드 subagent를 멈추지 못하던 문제를 고쳐, 한도 도달 시 새 생성을 막고 실행 중인 것도 중단한다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"subagent 폭주 방지"** — 동시 실행 상한·중첩 spawn 기본 차단·예산 한도 강제로 fan-out을 통제하는 버전.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
-- 프롬프트 입력창에 이모지 단축코드 자동완성 추가: `:heart:` 를 치면 ❤️ 를 삽입하고, `:hea` 로 후보를 본다 — `emojiCompletionEnabled` 설정으로 비활성화.
+- 프롬프트 입력창에 이모지 단축코드 자동완성 추가: `:heart:` 를 치면 를 삽입하고, `:hea` 로 후보를 본다 — `emojiCompletionEnabled` 설정으로 비활성화.
 - transcript 쓰기가 실패하거나(예: 디스크 가득 참) 상속된 환경변수로 세션 저장이 꺼졌을 때, 조용히 transcript를 잃는 대신 경고를 추가.
 - 잘린 MCP 도구 출력이 세션 남은 동안 잘리지 않은 전체 결과를 메모리에 유지하던 메모리 누수 수정.
 - `claude.exe` 가 사라질 수 있던 Windows 자동 업데이트 실패 수정; 실패한 업데이트는 이제 보존된 실행 파일을 자동 복구.
@@ -59,24 +59,3 @@
 - 한 메시지가 무한정 백그라운드 에이전트를 fan-out하지 못하도록 동시 실행 subagent에 상한(기본 20, `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` 로 override) 추가.
 - subagent가 기본적으로 더 이상 중첩 subagent를 생성하지 않도록 변경; 더 깊은 중첩을 허용하려면 `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` 설정.
 - `--max-budget-usd` 가 백그라운드 subagent를 멈추지 못하던 문제 수정: 한도 도달 시 새 생성이 거부되고 실행 중인 백그라운드 에이전트가 중단됨.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 이모지 자동완성 끄기
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전에 이모지 단축코드 자동완성이 기본 켜졌다. 산출물 이모지 금지 원칙([[feedback-no-emoji-in-docs]])을 지키는 환경에선 입력 중 실수 삽입을 막도록 `"emojiCompletionEnabled": false` 를 추가하는 편이 낫다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 동시 subagent 상한 명시
-- **파일**: `~/.claude/settings.json` (`env` 블록)
-- **근거**: 이번 버전이 동시 실행 subagent 기본 상한을 20으로 뒀다. 병렬 dispatch·Workflow fan-out을 자주 쓰는 환경이라 `env` 에 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` 를 명시해 원하는 폭(예: 로컬 코어 수에 맞춘 값)으로 고정하면 예측 가능성이 올라간다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 3. subagent 중첩 spawn 정책 확인
-- **파일**: `~/.claude/settings.json` (`env` 블록)
-- **근거**: 이번 버전부터 subagent가 기본적으로 중첩 subagent를 생성하지 않는다. `superpowers:subagent-driven-development` 흐름에서 하위 에이전트가 또 에이전트를 띄우는 구조가 있었다면 지금은 막힌다. 필요 시 `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` 를 명시하고, 아니면 기본값 유지로 폭주를 막는다.
-- **난이도**: ★★☆ (약 15분)

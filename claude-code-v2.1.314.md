@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (6건)
+## 신기능 (6건)
 - **`permissions.blockWritesOutsideWorkingDirectories`** — 켜면 Write, Edit, NotebookEdit가 작업 디렉토리 밖 경로에는 쓰지 않는다. 모든 permission 모드에 적용된다.
 - **Claude apps gateway upstream `groups`** — 목록에 넣은 IdP 그룹의 개발자만 해당 upstream으로 보낸다. failover 때도 같은 규칙을 따른다.
 - **Bedrock upstream `guardrail_trace`** — 요청에 걸린 Amazon Bedrock guardrail 필터를 로그에 남긴다. 걸린 원문 텍스트는 남기지 않는다.
@@ -14,7 +14,7 @@
 - **[Cloud sessions] Include completed 버튼** — 숨겨진 작업이 끝난 일회성 작업뿐일 때 Scheduled tasks 페이지에 버튼이 나온다. Sort 메뉴를 열지 않고 바로 볼 수 있다.
 - **[Claude Tag] API 문서 링크** — Slack을 연결한 Enterprise 조직의 관리자 설정에서 Bundles·Channels 탭에 닫을 수 있는 문서 링크가 붙는다.
 
-## 🛠️ 개선/수정 (20건)
+## 개선/수정 (20건)
 - **effort 상한 대응** — 관리자가 모델의 effort를 제한했을 때 "Invalid effort level"로 매 턴 실패하던 문제를 고쳤다. 이제 effort를 낮춰 다시 시도하고, 어느 레벨을 쓰는지 알려준다.
 - **`claude -p` 시작 실패 처리** — 시작에 실패하면 exit 0과 빈 출력으로 끝나던 문제를 고쳤다. 이제 에러를 출력하고 exit 1로 끝난다.
 - **Bedrock 이미지 과다 세션** — 오래된 이미지를 빼고 compact한다. 더 이상 "400 Input is too long."으로 매 턴 실패하지 않는다.
@@ -36,12 +36,12 @@
 - **Bash 셸 `which` 정리** — 상속된 `which` alias와 함수를 제거해 시스템 `which`를 쓴다.
 - **vim 모드·UI 다수 수정** — `dw`/`yw`/`aw`/`iw`/`p` 동작, markdown 표 렌더링, 붙여넣기 유실, `/resume` 제목 오표시 등을 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"쓰기 범위를 잠그고, hook이 빈틈없이 걸리게 한다"** — 작업 디렉토리 밖 쓰기 차단과 Monitor 셸 명령의 hook 적용으로 안전장치를 넓혔다. 동시에 gateway와 클라우드 공급자 호환성 실패를 대거 고친 버전이다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -164,25 +164,3 @@
 - [Claude Tag] 양쪽 조직이 모두 Claude를 설치한 Slack Connect 채널에서 Claude가 자기 스레드의 태그에 가끔 답하지 않던 문제 수정
 - [Claude Tag] Claude Tag 관리자 설정의 plugin·skill 페이지에서 불러오기 실패 후 Retry가 저장하지 않은 접근 권한 변경을 버리던 문제 수정: 편집 내용이 유지된다
 - [Claude Tag] Claude Tag 관리자 설정의 저장소 컨트롤에 같은 동작이 두 번 나오던 문제 수정: 메뉴에는 버튼이 하지 않는 동작만 나온다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. deploy-guard hook이 Monitor 명령도 막는지 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전부터 Bash matcher hook이 Monitor 도구가 띄운 셸 명령에도 실행된다. 스크립트가 `tool_name == "Bash"`로 걸러내면 Monitor로 실행한 `git push origin feat/*`는 그대로 통과한다. 스크립트가 도구 이름이 아니라 `tool_input.command`를 기준으로 판단하는지 확인하고, 필요하면 고친다. 그러면 feature 브랜치 push 금지 규칙에 빈틈이 생기지 않는다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. 체인지로그 동기화 cron에 `claude -p` 실패 감지 추가
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 안의 동기화 스크립트
-- **근거**: 이전에는 `claude -p`가 시작에 실패해도 빈 출력과 exit 0으로 끝났다. 매일 08:00 cron이 빈 MD 파일을 만들 수 있었다. 이제 exit 1과 에러 메시지를 주므로, 종료 코드가 0이 아니거나 출력이 비었으면 파일을 쓰지 않는다. 대신 에러를 로그에 남기는 분기를 넣는다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. 프로젝트 단위로 작업 디렉토리 밖 쓰기 차단
-- **파일**: `{EOS-H5 루트}/.claude/settings.json`
-- **근거**: 새 설정 `permissions.blockWritesOutsideWorkingDirectories: true`를 넣으면 Write·Edit가 그 프로젝트 밖 경로를 수정하지 못한다. CLAUDE.md §10의 "남의 폴더에서 원격으로 만지지 않는다" 규칙을 도구 수준에서 강제한다.
-  - 전역 `~/.claude/settings.json`에는 넣지 않는다. 메모리 디렉토리(`~/.claude/projects/...`)와 `~/claude-ver-doc/` 쓰기까지 막힐 수 있다. 실제 차단 범위는 적용한 뒤 직접 확인해야 한다.
-- **난이도**: ★☆☆ (약 10분)

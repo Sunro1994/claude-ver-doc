@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (11건)
+## 신기능 (11건)
 - **메모리 위험 경고 표시** — 메모리 사용량이 위험 수준에 도달하면 눈에 보이는 경고가 뜬다. 메모리를 비우거나 안전하게 재시작하는 방법도 함께 안내한다.
 - **`CLAUDE_CODE_MCP_STARTUP_WAIT_MS`** — 비대화형 첫 턴이 연결 중인 MCP 서버를 얼마나 기다릴지 상한을 정한다. `0`이면 기다리지 않는다.
 - **OTel `effort` 속성 추가** — `claude_code.llm_request` 트레이스 스팬에 `effort` 속성이 붙는다. `api_request` 이벤트와 동일한 값이다.
@@ -21,7 +21,7 @@
 - **[Claude Code on the web] 비교 대상 브랜치 선택** — 클라우드 세션 diff 화면에서 base 브랜치 말고 임의의 브랜치와 비교할 수 있다.
   - [Claude Tag] Add channel·Add workspace 폼에 Guests 설정이 추가돼 Inherit·Allow·Channel only·Restrict 중에서 미리 고를 수 있다.
 
-## 🛠️ 개선/수정 (다수)
+## 개선/수정 (다수)
 - **끊기지 않는 400 재시도 루프 해결** — "unexpected tool_use_id" 400 에러로 세션이 무한 재시도에 빠지던 문제. 손상된 트랜스크립트는 가능하면 스스로 복구하고, 안 되면 `/rewind` 힌트가 붙은 명확한 에러로 루프를 끝낸다.
 - **MCP 연결·타임아웃·알림 계열 수정** — `http`로 설정했지만 구형 HTTP+SSE만 쓰는 서버가 첫 요청 422/4xx로 연결 실패하던 문제, Streamable HTTP 도구 호출이 서버별 `timeout`을 길게 잡아도 약 5분에 끊기던 문제, 서버가 `listChanged` 선언 없이 list-changed 알림을 보낼 때 프롬프트·리소스가 갱신되지 않던 문제를 고쳤다.
 - **403 insufficient_scope 오인 수정** — 권한 부족으로 거절된 MCP 호출을 "로그인 만료"로 잘못 알리던 문제. 이제 빠진 권한 이름과 `/mcp` 재인증 경로를 알려준다.
@@ -37,12 +37,12 @@
 - **[VSCode] 설정 파일 손상 수정** — 확장에서 설정 쓰기가 겹치면 `~/.claude/settings.json`이 파싱 불가가 되거나 설정 한 개가 사라지던 문제.
 - **[Claude Code on the web] 루틴 안정화** — 루틴 수정 시 두 번 실행되거나 방금 멈춘 루틴이 다시 켜지던 문제, GitHub 연결이 없을 때 첫 실패에 바로 꺼지는 대신 최대 72시간 재시도하도록 변경.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"멈추지 않게 만든다"** — 무한 재시도 루프·5분 MCP 타임아웃·유휴 강제 종료·프로필 재소싱 stall 등 세션을 붙잡아 두던 지점을 걷어낸 안정화 버전.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -154,29 +154,3 @@
 - [Code Review] GitHub나 내부 서비스가 시작 시점에 일시적으로 실패할 때 리뷰가 드물게 "Code review encountered an error"로 끝나던 문제를 고쳤다. 이제 기다렸다가 재시도한다
 - [Code Review] Code Review가 게시하는 각 발견의 표현을 개선했다. 누가 영향을 받는지, 코드의 어디가 잘못됐는지, 어떻게 고치는지를 앞세운 짧고 평이한 문장으로 쓴다
 - [Code Review] 조직 한도 때문에 리뷰가 건너뛰어졌을 때의 체크런 카드와 PR 코멘트를 개선했다. 각 원인이 그것을 해결하는 관리 페이지로 링크된다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `~/.claude` git 관리 여부 확인 — 플러그인 버전 오인 방지
-- **파일**: `~/.claude/` (`git rev-parse --is-inside-work-tree` 로 확인)
-- **근거**: 이번 버전에서 "자체 git 저장소가 없는 플러그인 디렉터리가 상위 git 저장소에서 버전을 가져오던 문제"가 수정됐다. `~/.claude/plugins/cache/` 아래에 `superpowers`·`token-optimizer` 등 플러그인이 캐시돼 있고, `~/.claude` 자체가 git 저장소라면 그동안 잘못된 버전이 표시됐을 가능성이 있다. `/plugin` 으로 버전 표기를 한 번 대조한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 비활성 플러그인 4종 정리 — 시작 시 플러그인 리로드 비용 제거
-- **파일**: `~/.claude/settings.json` 의 `enabledPlugins`
-- **근거**: `token-optimizer`·`understand-anything`·`vercel`·`playground`·`swift-lsp`·`clangd-lsp` 가 `false` 로만 남아 있다. 이번 버전은 "플러그인 리로드마다 Bash 도구가 셸 프로필을 재소싱해 수 초 stall" 을 고쳤는데, 애초에 쓰지 않는 마켓플레이스·플러그인 항목을 지우면 리로드 트리거 자체가 줄어든다. 단, statusLine 이 `token-optimizer` 캐시 경로의 `statusline.js` 를 직접 참조하므로 그 항목은 지우지 말 것.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. `deploy-guard.sh` 훅을 셸 특수변수 우회에 맞춰 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 "특수 셸 변수를 순회·대입하는 Bash 명령이 권한 확인을 우회하던 문제" 와 "worktree 세션이 중첩 셸 확장을 받아들이던 문제" 를 고쳤다. `deploy-guard.sh` 는 `feat/*`·`fix/*` 원격 push 를 문자열로 막는 훅이므로, `git push origin $(echo feat/x)` 같은 중첩 확장 형태가 통과하는지 직접 한 번 시험해 본다. 뚫리면 패턴 매칭을 정규화 후 검사로 바꾼다.
-- **난이도**: ★★☆ (약 20분)
-
-### 4. `CLAUDE_CODE_MCP_STARTUP_WAIT_MS` 로 비대화형 첫 턴 대기 차단
-- **파일**: `~/.claude/settings.json` 의 `env` 블록 (없으면 신설)
-- **근거**: 현재 `figma`·`google-sheets`·`lazyweb`·`mobbin` 에 더해 인증 대기 중인 claude.ai 커넥터가 14개나 붙어 있다. `claude -p` 로 도는 changelog 동기화 같은 비대화형 작업은 이 서버들이 연결되기를 기다릴 이유가 없다. `"CLAUDE_CODE_MCP_STARTUP_WAIT_MS": "0"` 을 넣어 첫 턴 지연을 없앤다.
-- **난이도**: ★☆☆ (약 5분)

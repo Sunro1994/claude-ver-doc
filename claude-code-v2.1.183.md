@@ -4,14 +4,14 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (3건)
+## 신기능 (3건)
 - **모델 deprecated 경고** — 요청한 모델이 지원 중단되었거나 자동으로 최신 모델로 교체되면 경고를 표시한다. print 모드(`-p`)의 stderr에 출력되며, 이제 agent frontmatter에 지정된 모델까지 포함해 검사한다.
 - **`attribution.sessionUrl` 설정** — web·Remote Control 세션에서 커밋과 PR에 붙는 claude.ai 세션 링크를 생략할 수 있는 설정을 추가했다.
 - **`/config --help`** — `/config key=value`에서 쓸 수 있는 모든 단축 키 목록을 출력하는 도움말을 추가했다.
 
-## 🛠️ 개선/수정 (14건)
+## 개선/수정 (14건)
 - **auto mode 안전성 강화** — 파괴적 git 명령(`git reset --hard`, `git checkout -- .`, `git clean -fd`, `git stash drop`)은 로컬 작업 폐기를 요청하지 않은 경우 차단되고, `git commit --amend`는 이번 세션에서 에이전트가 만든 커밋이 아니면 차단되며, `terraform destroy`/`pulumi destroy`/`cdk destroy`는 해당 스택을 명시적으로 요청하지 않으면 차단된다.
 - **`/config` 토글 동작 변경** — Enter와 Space 모두 선택한 설정을 변경하고, Esc는 되돌리지 않고 저장 후 닫는다.
 - **시작 화면 "setup issues" 줄 제거** — 로고 아래에 표시되던 줄을 제거했다. 설정 문제는 `/doctor` 또는 `--debug`로 확인한다.
@@ -27,12 +27,12 @@
 - **예약 작업·웹훅 전달 분류 수정** — 예약 작업과 웹훅 트리거 전달이 키보드 입력으로 취급되던 문제를 고쳤다. 이제 task notification으로 분류되며, auto mode에서 대기 중인 동작을 승인하거나 세션 제목을 설정할 수 없다.
 - **focus mode 훅 타이밍 줄 수정** — 응답마다 "Ran N PostToolUse hooks" 타이밍 줄이 표시되던 문제를 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"auto mode가 파괴적 명령에 손대지 못하도록 잠그고, 훅·서브에이전트·MCP의 누수 동작을 정리했다"** — 안전 가드와 자동화 안정성에 집중한 버전.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -53,24 +53,3 @@
 - teammate가 시작한 백그라운드 작업이 teammate가 턴을 마칠 때 종료되던 문제를 고쳤다
 - 예약 작업과 웹훅 트리거 전달이 키보드 입력으로 취급되던 문제를 고쳤다. 이제 task notification으로 분류되며, auto mode에서 대기 중인 동작을 승인하거나 세션 제목을 설정할 수 없다
 - focus mode에서 각 응답 아래에 "Ran N PostToolUse hooks" 타이밍 줄이 표시되던 문제를 고쳤다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 커밋/PR에서 claude.ai 세션 링크 제거
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전의 `attribution.sessionUrl` 설정을 추가하면 web·Remote Control 세션에서 만든 커밋·PR에 claude.ai 세션 링크가 붙지 않는다. `deploy-precheck`로 secret leak를 검사하는 환경에서, 내부 세션 URL이 공개 PR에 노출되는 것을 원천 차단한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 커스텀 에이전트 frontmatter의 deprecated 모델 점검
-- **파일**: `~/.claude/agents/*.md` (frontmatter `model:` 필드)
-- **근거**: 이번 버전부터 deprecated 모델 경고가 agent frontmatter까지 검사한다. `qa-agent`·`review-agent` 등 커스텀 에이전트의 `model:` 값이 구형(`claude-3-*` 등)이면 자동 교체되므로, frontmatter를 열어 `claude-opus-4-8`/`claude-sonnet-4-6`/`claude-haiku-4-5`로 명시했는지 확인한다.
-- **난이도**: ★★☆ (약 10분)
-
-### 3. `/config --help`로 단축 키 정리
-- **파일**: (실행만) `/config --help`
-- **근거**: `/config key=value`에서 쓸 수 있는 전체 단축 키 목록을 새로 확인할 수 있다. `settings.json`을 직접 편집하는 대신 어떤 키를 토글 명령으로 다룰 수 있는지 파악해, 설정 관리 루틴을 단순화한다.
-- **난이도**: ★☆☆ (약 5분)

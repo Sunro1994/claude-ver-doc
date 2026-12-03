@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (10건)
+## 신기능 (10건)
 - **`CLAUDE_CODE_DISABLE_ULTRATHINK`** — `ultrathink` 키워드를 끄는 환경변수. 프롬프트에 이 단어가 섞여도 추론 강도가 바뀌지 않는다.
 - **풀링 그룹 예산 (Claude apps gateway)** — 그룹 멤버가 함께 쓰는 월 예산 하나를 둔다. 각 멤버의 개인 한도는 그대로 유지된다.
   - spend limits admin API의 `pooled_budget` 으로 설정한다.
@@ -20,7 +20,7 @@
 - **[Cloud sessions] "Catching up…" 표시** — 다시 돌아온 cloud·Remote Control 세션이 메시지를 따라잡는 동안 이 줄을 표시한다.
 - **[Code Review] 심각도별 findings 카드** — 분석 페이지에 기간 내 총 finding 수, 심각도별로 쌓은 일별 차트, 심각도별 개수를 보여준다.
 
-## 🛠️ 개선/수정 (21건)
+## 개선/수정 (21건)
 - **Opus 4.8 fast mode 지원 중단 예고** — 2026-10-30부터 deprecated 상태이고, 2026-11-30에 제거된다. 제거 후에는 일반 Opus 4.8로 넘어가지 않고 에러를 반환한다. 속도 이점을 유지하려면 Opus 5.5로 옮겨야 한다.
 - **Bash 도구 셸 안정성** — 다음 문제를 고쳤다.
   - Claude Code가 스스로 종료될 때 셸 명령이 남아 계속 돌던 문제
@@ -68,12 +68,12 @@
   - 체크리스트가 반쯤 남던 문제
   - 자동 응답 스위치를 "How Claude participates" 선택지로 변경
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"정책은 겹겹이, 서브에이전트는 따로"** — gateway 정책·예산을 여러 층으로 관리하게 됐고, 서브에이전트 effort를 독립 설정하게 됐다. 셸·auto mode·모델 fallback의 빈틈도 대거 메웠다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -132,19 +132,3 @@
 - [Claude Tag] cloud scheduled task의 Slack 실시간 상태 체크리스트가 반쯤 완료된 채 남던 문제 수정. 이제 실행 중 게시한 최상위 메시지를 그 실행에서 편집할 수 있다
 - [Claude Tag] Slack 채널의 "Respond automatically" 스위치를 채널 Configure 페이지와 Claude Tag 관리자 설정의 "How Claude participates" 선택지로 변경
 - [Code Review] Code Review 분석 페이지에 심각도별 findings 카드 추가: 기간 내 총 finding 수, 심각도별로 쌓은 일별 차트, 심각도별 개수를 보여준다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 서브에이전트 effort 별도 지정
-- **파일**: `~/.claude/settings.json` (`env` 블록에 `"CLAUDE_CODE_SUBAGENT_EFFORT": "high"` 추가)
-- **근거**: 지금은 메인 세션이 `effortLevel: "xhigh"` 이고, 모든 서브에이전트가 이 값을 물려받는다. CLAUDE.md §5 정책상 서브에이전트를 Opus로 많이 띄우므로, 이번 버전의 `CLAUDE_CODE_SUBAGENT_EFFORT` 로 서브에이전트 effort만 따로 정하면 비용과 속도를 조절할 수 있다. 모델은 Opus 그대로 두고 강도만 바꾸기 때문에 §5의 신뢰성 원칙과 충돌하지 않는다. 같은 버전에 서브에이전트가 메인 모델로 바뀌던 버그 수정도 들어 있어 함께 효과가 있다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. ChangeLog 동기화 파이프라인에서 ultrathink 끄기
-- **파일**: `claude-changelog-sync` 스킬의 `claude -p --model opus` 호출부 (`~/.claude/skills/claude-changelog-sync/` 아래 스크립트로 추정, 실제 경로는 확인 필요)
-- **근거**: 이 파이프라인은 ChangeLog 원문을 프롬프트에 그대로 넣는다. 그래서 원문에 `ultrathink` 라는 단어가 있으면 원치 않게 깊은 추론 모드가 켜진다. 이번 버전 원문에도 이 단어가 들어 있다. 호출 앞에 `CLAUDE_CODE_DISABLE_ULTRATHINK=1` 을 붙이면 cron 실행의 비용과 시간이 버전마다 들쭉날쭉해지는 것을 막을 수 있다.
-- **난이도**: ★☆☆ (약 10분)

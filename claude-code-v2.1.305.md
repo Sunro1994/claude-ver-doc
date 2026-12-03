@@ -4,16 +4,16 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (4건)
+## 신기능 (4건)
 - **`sandbox.allowNestedUserNamespaces` 설정 추가** — Linux 샌드박스(명령을 격리된 공간에서 실행하는 장치) 안에서 user namespace를 만들 수 있게 한다. Chromium, rootless podman 같은 도구가 샌드박스 안에서 돌아간다.
   - 대가가 있다. 이 설정을 켜면 해당 명령이 샌드박스의 파일 보호를 우회할 수 있다. 필요한 경우에만 켠다.
 - **`CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS` 환경변수 추가** — 무인 재시도 모드(`CLAUDE_CODE_RETRY_WATCHDOG`)가 사용량 한도를 주기적으로 다시 확인한다. 예정된 리셋 시각 전에 한도가 풀리면 바로 알아채고 작업을 이어간다.
 - **[VSCode] "Running start-up hooks" 스피너 추가** — `SessionStart`나 `Setup` hook이 도는 동안 상태 표시가 나온다. 스크린 리더도 이 상태를 읽어준다.
 - **[Claude Tag] Claude가 아직 참여하지 않은 공개 Slack 채널 검색** — 관리자가 Add place 검색에서 이런 채널을 찾아 바로 설정할 수 있다.
 
-## 🛠️ 개선/수정 (34건)
+## 개선/수정 (34건)
 - **ToolSearch 거부 시 전체 요청 실패 수정** — Vertex, Bedrock 같은 provider나 게이트웨이가 tool search를 거부하면 모든 요청이 실패했다(2.1.304 회귀). ToolSearch가 막혀 있거나 `--tools`에서 빠진 경우도 같았다. 이제 tool search 없이 다시 시도한다.
 - **`/effort`·`/autocompact` 설정 미적용 수정** — 모델 이름이 `modelOverrides` 값과 대소문자나 `[1m]` 태그만 달라도 설정이 적용되지 않던 문제를 고쳤다.
 - **worktree 시작점·정리 수정** — bare 저장소에서 새 worktree가 기본 브랜치가 아니라 로컬 HEAD에서 시작하던 문제를 고쳤다. 변경 없는 subagent worktree가 정리되지 않던 문제도 고쳤다.
@@ -49,12 +49,12 @@
 - **[Code Review] 최신 커밋 누락 수정** — 리뷰 도중 PR에 push가 여러 번 들어오면 최신 커밋을 리뷰하지 않던 문제를 고쳤다.
 - **[Code Review] 재리뷰 LGTM 변경** — 앞선 리뷰의 blocking finding(병합을 막는 지적)이 아직 열려 있으면 재리뷰가 LGTM으로 시작하지 않는다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"조용히 실패하던 곳을 드러내고 바로잡는다"** — 2.1.304의 ToolSearch 회귀를 바로잡고, 디스크 가득 참·compaction 누락·Workflow resume처럼 몰래 틀어지던 동작을 명확하게 고쳤다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -96,24 +96,3 @@
 - [Claude Tag] 대규모 조직의 Claude Tag 관리 페이지 개선. 채널 목록이 로딩 중이어도 plugin·skill·bundle 편집이 된다
 - [Code Review] 리뷰 도중 PR에 여러 push가 들어오면 Code Review가 최신 커밋을 리뷰하지 않던 경우 수정
 - [Code Review] 앞선 blocking finding이 아직 열려 있으면 재리뷰가 LGTM으로 시작하지 않도록 변경
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 디스크 가득 참 메시지를 멈춤 신호로 규칙화
-- **파일**: `~/.claude/CLAUDE.md` (§10 "대용량 체크아웃·복사 전 디스크 확인" 항목)
-- **근거**: 이번 버전부터 디스크가 가득 차면 Bash가 날것의 `ENOSPC` 경로 대신 "디스크가 가득 찼고 아무것도 실행되지 않았다"고 알려준다. §10에는 이미 2026-10-20 worktree 20G 사고 기록이 있다. 여기에 "이 메시지가 나오면 명령은 실행되지 않은 것이다. 재시도·우회하지 말고 `df` 결과와 함께 즉시 보고한다"를 한 줄 추가한다. 디스크 사고가 났을 때 같은 명령을 반복해 상황을 키우는 일을 막는다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 매일 08:00 체인지로그 cron에 무인 재시도 모드 적용
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 안의 cron 실행 스크립트(`claude -p --model opus`를 호출하는 쉘)
-- **근거**: 이 동기화는 지켜보는 사람 없이 매일 돈다. 사용량 한도에 걸리면 그날 생성이 빠진다. 스크립트에 `export CLAUDE_CODE_RETRY_WATCHDOG=1`과 이번에 추가된 `CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS`(예: `600000`, 10분마다 재확인)를 넣는다. 그러면 한도가 일찍 풀렸을 때 리셋 시각까지 기다리지 않고 바로 이어서 만든다. 적용 후 다음 날 실행 로그를 확인한다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. `/usage` 경고를 `f` 한 번으로 정리하고 쓸모없는 permission rule 걷어내기
-- **파일**: `~/.claude/settings.json`
-- **근거**: 이번 버전에서 `/usage`는 경고마다 원인과 한 줄 해결책을 보여주고, `f`로 바로 적용한다. 아무것도 막지 않는 permission rule은 시작 배너 아래 경고 행으로 드러난다. 내 `settings.json`에는 `autoMode.environment`, 비활성 플러그인 다수, hook이 쌓여 있다. `/usage`를 열어 경고를 확인한다. 각 해결책이 바꾸는 내용을 먼저 읽고, 내 의도와 맞는 것만 `f`로 적용한다. 배너에 뜬 무의미한 rule은 직접 지운다.
-- **난이도**: ★☆☆ (약 10분)

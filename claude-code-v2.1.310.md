@@ -4,15 +4,15 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (3건)
+## 신기능 (3건)
 - **Bedrock·Vertex·Foundry에서 Monitor 도구 지원** — `Monitor` 도구와 plugin monitor를 Bedrock, Vertex, Foundry에서 쓸 수 있다. telemetry나 nonessential traffic을 끈 환경에서도 쓸 수 있다.
   - 이 환경들에서도 긴 foreground `sleep`을 막는다. 무언가를 기다릴 때는 Monitor를 써야 한다.
 - **[Cloud sessions] Enterprise custom role 권한 추가** — 회사 관리자가 만드는 사용자 정의 역할(custom role)에 cloud session 권한과 Remote Control 권한이 들어갔다. Owner는 역할마다 각 기능의 사용 여부를 정할 수 있다.
 - **[Cloud sessions] setup script 파일 불러오기** — cloud environment에 Choose file 버튼이 생겼다. 환경을 준비하는 setup script를 파일에서 바로 불러올 수 있다.
 
-## 🛠️ 개선/수정 (23건)
+## 개선/수정 (23건)
 - **gateway 호환성 수정** — `effort-2025-11-24` beta 값이나 대화 중간의 system message를 거부하는 gateway·호환 서버에서 요청이 실패했다. 이제 그 값을 빼고 다시 요청한다.
 - **`cleanupPeriodDays` 큰 값 버그 수정** — 값을 매우 크게 잡으면 백그라운드 정리 작업이 붙여넣은 이미지 같은 최근 파일을 지웠다. 이 문제를 고쳤다.
 - **"Prompt is too long" 이후 compaction 수정** — base64·SVG처럼 글자가 빽빽한 대화를 압축(compaction)할 때 너무 많이 남겨서 다음 요청이 또 실패했다. 이 문제를 고쳤다.
@@ -37,12 +37,12 @@
 - **[Code Review] admin 섹션 사라짐 수정** — repository 목록 갱신이 실패하면 repository와 스위치가 화면에서 사라졌다. 이 문제를 고쳤다.
 - **[Code Review] 첫 로드 재시도** — 첫 로드가 실패하면 다시 시도한다. 그래도 실패하면 Try again 배너를 하나만 보여준다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"막혀야 할 곳은 막고, 실패는 보이게"** — hook 우회와 파일 삭제 버그를 고치고, 숨어 있던 오류를 dialog 안에 드러낸 안정화 릴리스다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -72,24 +72,3 @@
 - [Claude Tag] admin settings의 Claude Tag spend limits 페이지가 channel 이름을 아직 불러오는 중인데 필터에 맞는 channel이 없다고 표시하던 문제를 고쳤다.
 - [Code Review] repository 목록 갱신이 실패하면 Code Review admin 섹션이 repository와 스위치를 숨기던 문제를 고쳤다.
 - [Code Review] Code Review admin 섹션이 첫 로드를 다시 시도하고, 그래도 실패하면 Try again 배너를 하나만 보여주도록 개선했다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. deploy-guard.sh가 오류 시에도 push를 막는지 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 Windows에서 hook 실행이 실패하면 도구 호출이 그대로 통과되던 문제를 고쳤다. macOS에서도 Claude Code는 hook이 exit code 2로 끝날 때만 호출을 막는다. 스크립트가 다른 오류(exit 1, `jq` 없음 등)로 끝나면 `feat/*` push가 그냥 통과한다. 스크립트 맨 위에 `set -euo pipefail`과 `trap 'exit 2' ERR`를 넣는다. 그다음 `echo '{"tool_input":{"command":"git push origin feat/x"}}' | ~/.claude/hooks/deploy-guard.sh; echo $?` 를 실행해 결과가 `2`인지 확인한다.
-- **난이도**: ★★☆ (약 15분)
-
-### 2. CDN 엣지 확인 대기를 `sleep`에서 Monitor로 교체
-- **파일**: `~/.claude/skills/eos-cdn-deploy/SKILL.md` (경로는 추정. 실제 스킬 위치를 확인한다)
-- **근거**: 이번 버전은 Monitor를 지원하는 환경을 넓혔고, 긴 foreground `sleep`을 막는 범위도 함께 넓혔다. 퍼지 후 엣지 반영을 기다리는 단계가 `sleep` 반복이면 차단되거나 턴이 낭비된다. "엣지 확인은 `Monitor`로 until-loop 대기, foreground `sleep` 금지" 규칙을 한 줄 추가하면 퍼지 → 엣지 확인 순서가 끊기지 않는다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 3. 자주 읽는 외부 경로를 `additionalDirectories`에 등록
-- **파일**: `~/.claude/settings.json`
-- **근거**: auto mode가 작업 디렉토리 밖을 처음 읽기 전에 묻는 프롬프트에, 이제 그런 읽기를 막으면 shell 명령도 권한을 묻게 된다는 안내가 붙는다. 사용자는 프로젝트 세션에서 `~/claude-ver-doc`, `~/agent-infra`, `~/.claude/projects/-/memory` 같은 공용 경로를 자주 읽는다. `permissions.additionalDirectories`에 이 경로들을 넣으면 매번 프롬프트가 뜨고 shell 명령까지 막히는 일을 줄인다. 범위를 넓히는 설정이므로 쓰기 위험이 없는 경로만 넣는다.
-- **난이도**: ★☆☆ (약 5분)

@@ -4,14 +4,14 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (3건)
+## 신기능 (3건)
 - **삭제 텍스트 스크린리더 안내** — `--ax-screen-reader` 모드에서 단어/줄 삭제(`Option+Delete`, `Ctrl+W`, `Cmd+Backspace`, `Ctrl+U`, `Ctrl+K`) 시 지워진 텍스트를 음성으로 안내한다.
 - **fast mode 전환 알림** — `/config model=<x>` 또는 Remote Control로 모델을 바꿔 fast mode 상태가 달라지면 이를 알린다.
 - **frontmatter 불리언 값 확장** — 스킬·플러그인 frontmatter에서 `true`/`false` 외에 `yes`/`no`/`on`/`off`/`1`/`0`(대소문자 무관)을 허용한다.
 
-## 🛠️ 개선/수정 (33건)
+## 개선/수정 (33건)
 - **`/code-review` 백그라운드화** — 리뷰가 백그라운드 subagent로 실행돼 대화창을 채우지 않고, 쌓아둔 slash 명령을 리뷰 대상으로 유지한다.
 - **Windows `\u` 경로 손상 수정** — `C:\Users\unicorn` 같은 경로가 CJK 문자로 깨져 파일 접근 불가하던 문제 수정.
 - **왼쪽 화살표 대화 폐기 수정** — 편집 직후 누르면 확인을 묻고, agent 뷰에서 Esc는 배경화한 대화로 복귀.
@@ -46,12 +46,12 @@
 - **`context: fork` 스킬 기본 백그라운드화** — 기본 백그라운드 실행, 스킬별 `background: false`로 해제 가능.
 - **remote 세션 heartbeat 수정** — worker 교체 후에도 거부된 요청을 몇 초마다 영원히 재시도하던 문제 수정.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"리뷰·리서치는 백그라운드로, 접근성·경로·재개 안정성은 대거 보강"** — `/code-review`·fork 스킬을 백그라운드로 돌리고 스크린리더·Windows 경로·세션 재개 결함을 폭넓게 손본 안정화 릴리스.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -91,29 +91,3 @@
 - `context: fork` 스킬을 기본적으로 백그라운드에서 실행하도록 변경; 스킬별 `background: false`로 해제.
 - 스킬·플러그인 frontmatter 불리언에 `true`/`false`와 함께 `yes`/`no`/`on`/`off`/`1`/`0`(대소문자 무관)을 허용 값으로 추가.
 - worker가 교체된 뒤에도 remote 세션이 heartbeat를 계속 보내, 장수 데스크톱·IDE 프로세스가 거부된 요청을 몇 초마다 영원히 재시도하던 문제 수정.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `context: fork` 스킬의 백그라운드 실행 정책 점검
-- **파일**: `~/.claude/skills/*/SKILL.md`, `~/.claude/plugins/**/SKILL.md`
-- **근거**: 이번 버전부터 `context: fork` 스킬은 기본 백그라운드로 돈다. `claude-changelog-sync` 등 fork 스킬은 진행을 눈으로 보며 돌리는 게 나을 수 있다. `grep -rl 'context: *fork'`로 대상을 찾고, 포그라운드 유지가 필요한 스킬 frontmatter에 `background: false`를 명시한다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. 커스텀 에이전트 이름의 `:` 충돌 점검
-- **파일**: `~/.claude/agents/*.md`
-- **근거**: 이번 버전부터 이름에 `:`이 든 agent 파일은 거부된다(플러그인 네임스페이싱 예약). 모든 subagent를 Opus로 운용하는 환경에서 로드 실패는 downstream 실패로 번진다. agent md의 `name:` 값에 `:`이 있는지 점검하고 있으면 교체한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. `/deep-research` 자동 실행 중단 인지
-- **파일**: (설정 변경 불필요 — 동작 확인)
-- **근거**: `/deep-research`가 수동 호출 시에만 시작하도록 바뀌었다. 리서치가 필요할 때 Claude가 알아서 안 돌리므로, 이제 명시적으로 `/deep-research`를 불러야 한다. `deep-research` 스킬 보유 환경이라 워크플로우 인지만으로 충분.
-- **난이도**: ★☆☆ (약 5분)
-
-### 4. 스킬 frontmatter 불리언 표기 표준화
-- **파일**: `~/.claude/skills/*/SKILL.md`
-- **근거**: frontmatter 불리언이 `yes`/`no`/`on`/`off`/`1`/`0`도 허용된다. 여러 스킬을 운용 중이라 표기가 혼재할 수 있으니, `true`/`false`로 통일해 가독성·일관성을 확보한다(선택적 정리 작업).
-- **난이도**: ★★☆ (약 10~20분)

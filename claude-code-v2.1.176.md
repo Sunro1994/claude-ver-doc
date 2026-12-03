@@ -4,23 +4,23 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (2건)
+## 신기능 (2건)
 - **세션 제목이 대화 언어로 생성** — 대화에 사용된 언어로 세션 제목이 자동 생성됨. 특정 언어로 고정하려면 `language` 설정 사용.
 - **`footerLinksRegexes` 설정 추가** — footer 행에 regex 매칭 기반 링크 배지를 표시. 사용자 또는 managed settings로 구성 가능.
 
-## ⚙️ 개선 (2건)
+## 개선 (2건)
 - **Bedrock credential caching 개선** — `awsCredentialExport`로 받은 credential을 고정 1시간 대신 실제 `Expiration` 시점까지 캐싱.
 - **백그라운드 세션의 auto-update 안내 명확화** — auto-update를 가로지르는 윈도우가 reply를 제출할 수 없을 때 더 명확한 안내 표시 + `claude daemon status`가 version-skew 동작을 설명.
 
-## 🐛 버그 수정 (18건) — 카테고리별
-- **🔐 모델 선택 / 허용 정책**:
+## 버그 수정 (18건) — 카테고리별
+- ** 모델 선택 / 허용 정책**:
   - `availableModels` 강제 보강 — alias 모델 선택이 `ANTHROPIC_DEFAULT_*_MODEL` 환경 변수를 통해 차단된 모델로 redirect되는 우회 차단. `/fast`가 allowlist 밖의 모델로 전환하게 될 경우 토글 거부.
   - Opus 4.8이 활성화되지 않은 조직에서 Fable 5의 auto 모드가 실패하던 문제 수정 — classifier가 이제 사용 가능한 최선의 Opus 모델로 fallback.
 - **훅**:
   - Read/Edit/Write 도구 경로에 대한 훅 `if` 조건 수정 — 문서화된 패턴(`Edit(src/**)`, `Read(~/.ssh/**)`, `Read(.env)` 등)이 이제 올바르게 매칭됨.
-- **🐧 Linux**:
+- ** Linux**:
   - `.claude/settings.json`이 절대 target을 가진 symlink일 때 Linux sandbox가 시작에 실패하던 문제 수정.
 - **tmux / SSH / 클립보드**:
   - SSH를 통한 tmux 내부에서 `/copy`와 마우스 선택 복사가 시스템 클립보드에 도달하지 않던 문제, 그리고 tmux 3.2 이전 버전에서 paste 버퍼가 로드되지 않던 문제 수정.
@@ -37,18 +37,18 @@
   - `claude --bg -cn <name>`이 세션 이름을 seed하지 않던 문제 수정.
   - 백그라운드 세션이 respawn 전 persisted 상태의 Windows 네트워크 경로를 neutralize하도록 수정.
   - 손상된 상태 파일에서 나온 malformed resume ID를 백그라운드 세션 respawn이 거부하도록 수정.
-- **🪟 Windows**:
+- ** Windows**:
   - agents view 입력에 텍스트 cursor가 표시되지 않던 문제 수정.
   - `~/.claude/daemon`에 ReadOnly 속성이 설정되어 있을 때 Windows 백그라운드 서비스 데몬이 시작되지 않던 문제 수정.
 - **클라우드 / 인증**:
   - claim 전에 너무 오래 idle 상태이던 클라우드 세션이 "Could not resolve authentication method"로 실패하던 문제 수정.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"모델 정책 우회 차단 + 백그라운드/Remote Control 정합성"** — v2.1.175에서 `enforceAvailableModels`로 강화한 모델 허용 정책의 남은 우회 경로(`ANTHROPIC_DEFAULT_*_MODEL` 환경 변수와 `/fast` 토글)를 막아 정책을 완전 봉쇄했습니다. 동시에 Remote Control의 silent 모델 전환·계정 전환 시 끊김 누락·끊김 사유 표시, 백그라운드 세션의 `/bg` mid-turn "Working" stuck·PR URL 검색·세션 이름 seeding·Windows 네트워크 경로·daemon ReadOnly 등 운영 환경의 잔여 결함을 광범위하게 정리했습니다. 세션 제목이 대화 언어로 생성되는 것은 다국어 사용자에게 작지만 체감 큰 UX 개선입니다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 

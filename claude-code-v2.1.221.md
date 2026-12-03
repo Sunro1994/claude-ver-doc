@@ -4,15 +4,15 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (4건)
+## 신기능 (4건)
 - **[VSCode] Focus view** — 채팅 메뉴 토글로 도구 실행 내역을 턴별 요약 뒤로 숨긴다. 실행 중인 도구는 라이브 인디케이터로 표시. `Ctrl+Alt+F` 또는 "Claude Code: Toggle Focus view" 명령으로 켠다.
 - **샌드박스 자격증명 `mode: "mask"`** — Linux·WSL에서 샌드박스 명령은 센티넬(대체) 사본만 읽고, 실제 값은 샌드박스 프록시가 외부 전송 시점에 치환한다. `extract` 정규식으로 일부 구간만 마스킹 가능. macOS는 `deny`로 폴백.
 - **`claude plugin validate` 경고 추가** — 마켓플레이스·플러그인 이름이 Claude Desktop의 관리형 마켓플레이스 sync에서 거부될 경우 경고를 낸다.
 - **`prompt-audit` 서브커맨드** — `claude-api` 스킬에 추가. 프롬프트·도구 설명이 구형 모델용 패턴으로 작성됐는지 감사한다.
 
-## 🛠️ 개선/수정 (35건)
+## 개선/수정 (35건)
 - **Bash 권한 우회 수정** — zsh가 `[[ ]]` 정규식 조건문 안에서 숨은 명령을 실행하던 권한 검사 우회를 차단. 이제 권한을 묻는다.
 - **PowerShell 경로 처리 수정** — Windows에서 따옴표가 포함된 경로 오처리를 수정. 이제 승인을 묻는다.
 - **thinking 토글 수정** — thinking을 끈 채로 시작한 세션에서 토글이 무효이던 문제, 연결 중 MCP 서버 비활성화가 조용히 되돌려지던 문제 수정.
@@ -49,12 +49,12 @@
 - **Gateway `model` 검증 변경** — 문자열이 아닌 값은 전달하지 않고 400으로 거부한다.
 - **"Permission mode changed" 문구 제거** — auto 모드 분류기 호출이 큐에 있을 때 뜨던 반복 안내를 승인 프롬프트에서 제거.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"권한 검사 강화와 플러그인·세션 관리 정돈"** — Bash·PowerShell 권한 우회를 막고, 플러그인 설치·검증·활성화 흐름을 매끄럽게 다듬은 안정화 버전.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -97,24 +97,3 @@
 - Monitor 변경: 출력을 하나도 내지 않고 종료한 watch는 "stream ended" 대신 그렇다고 명시한다.
 - Gateway `model` 필드 검증 변경: 문자열이 아닌 값은 전달하지 않고 400으로 거부한다.
 - auto 모드 분류기 호출이 큐에 있을 때 뜨던 "Permission mode changed while the auto-mode classifier call was queued" 반복 안내를 승인 프롬프트에서 제거.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 등록된 마켓플레이스·플러그인 이름 검증
-- **파일**: `~/.claude/settings.json`의 `extraKnownMarketplaces` (4개 등록)
-- **근거**: 이번 버전이 `claude plugin validate`에 "Desktop 관리형 sync에서 거부될 이름" 경고를 추가했다. `karpathy-skills`, `alexgreensh-token-optimizer` 등 등록 마켓플레이스에 `claude plugin validate`를 돌려 이름 규칙 위반을 미리 잡으면, 나중에 Desktop 연동 시 sync 실패를 예방한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. 자주 쓰는 스킬 프롬프트를 `prompt-audit`로 점검
-- **파일**: `claude-changelog-sync`·`report-writer` 등 직접 작성한 스킬의 `SKILL.md`
-- **근거**: 이번 버전이 `claude-api` 스킬에 `prompt-audit` 서브커맨드를 추가했다. 이 스킬들은 `claude -p --model opus`로 프롬프트를 돌리는데, 구형 모델용 패턴이 남아 있으면 최신 모델(Opus 4.8·Fable 5)에서 비효율적이다. 감사로 손볼 지점을 찾는다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. 캐시 토큰 소비 실측 확인
-- **파일**: 별도 편집 없음 — `/stats` 패널 확인
-- **근거**: Stats 패널이 이제 캐시 토큰을 총계에 포함하고 입력·출력·캐시 읽기·쓰기로 분해한다. token-optimizer statusline을 쓰는 환경이니, `/stats`로 캐시 읽기 비중을 실측해 prompt-cache가 실제로 효과를 내는지 눈으로 확인해두면 이후 비용 판단의 기준이 된다.
-- **난이도**: ★☆☆ (약 5분)

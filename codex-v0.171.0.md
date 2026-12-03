@@ -1,0 +1,407 @@
+# Codex CLI v0.171.0
+
+> 배포일: 2026-11-20
+> 작성일: 2026-12-03
+
+---
+
+# 요약본
+
+## 신기능 (6건)
+- **GPT-6.2 Sol · Astra 모델 추가** — 모델 카탈로그에 GPT-6.2 Sol과 Astra가 들어갔다. 카탈로그 기본 선택은 Sol이다.
+- **TUI 워크스페이스 기본 활성화** — 워크스페이스 기능이 정식으로 바뀌어 처음부터 켜진다. 메인 대화 옆 사이드바에서 아래 내용을 볼 수 있다.
+  - 문서 미리보기: 검색, 선택, 링크 이동을 지원한다.
+  - 이미지 미리보기: 답변 뒤에 생성된 이미지도 보여 준다.
+  - 서브에이전트 대화 기록: 서브에이전트가 주고받은 대화를 연다.
+- **프롬프트 입력창 실행 취소·다시 실행** — Vim 모드가 아닌 입력창에서 undo와 redo를 쓸 수 있다. 단축키는 설정으로 바꾼다. 첨부 파일과 크게 붙여넣은 내용도 되살린다.
+- **`codex exec --remote <ADDR>`** — 이미 떠 있는 app server에 붙어 비대화형 세션을 시작하거나 이어 간다.
+- **`/rc` · `/remote` 명령** — TUI에서 로컬 원격 제어를 관리한다. 기기 페어링 코드도 화면에 띄운다.
+- **커스텀 MCP 상태줄** — `tui_extensions_statusline`을 켜면 `/statusline`에서 MCP 상태줄 제공자를 고르거나 직접 만든다.
+
+## 개선/수정 (8건)
+- **세션 전환 시 입력 보존** — 세션을 바꾸거나 이어 가도 작성 중인 초안, 대기 중인 후속 입력, 중단된 입력이 원래 스레드에 남는다.
+- **작업 디렉토리 변경 시 권한 프로필 유지** — 작업 폴더를 바꿔도 권한 프로필이 바뀌지 않는다.
+- **늦게 온 완료 이벤트의 승인 취소 방지** — 이전 턴의 완료 신호가 늦게 와도 새 턴의 승인 요청이 취소되지 않는다.
+- **조종(steering) 중 diff 보존** — 진행 중인 턴에 지시를 끼워 넣어도 앞서 만든 수정이 누적 diff에 남는다.
+- **TUI 화면 오류 수정** — 스크롤할 때 엉뚱한 글자가 들어가던 문제, 입력 커서가 튀던 문제, 예전 터미널 크기로 다시 그리던 문제를 고쳤다.
+- **엔터프라이즈 MCP 로그인 수정** — 갱신 토큰(refresh token) 없이 ID 토큰만 주는 인증 제공자에서도 로그인된다.
+- **Rust 1.99.1 적용** — 소스 빌드와 릴리스 도구를 Rust 1.99.1로 올렸다.
+- **XML 의존성 업데이트** — XML 의존성을 올리고 더 이상 필요 없는 보안 권고 예외를 지웠다.
+
+## 이번 버전의 핵심 키워드
+**"TUI가 작업 공간이 됐다"** — 사이드바 워크스페이스와 커스텀 상태줄이 기본 기능이 되고, 원격 app server 연결(`exec --remote`, `/rc`)이 더해졌다.
+
+---
+
+# 원문 (한글 번역본)
+
+> 원문 릴리스 노트를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
+
+## Codex v0.171.0 · 2026-11-20
+
+## 신기능
+
+- 모델 카탈로그에 GPT-6.2 Sol과 Astra를 추가했다. 카탈로그 기본 선택은 Sol이다. (#62106)
+- TUI 워크스페이스를 기본으로 켰다. 메인 대화 옆에서 검색 가능한 문서 미리보기, 이미지 미리보기, 서브에이전트 대화 기록을 볼 수 있다. (#61352, #61888, #61889, #61919, #62157)
+- Vim 모드가 아닌 프롬프트 입력창에 설정 가능한 undo·redo 단축키를 추가했다. 첨부 파일과 크게 붙여넣은 내용도 되살린다. (#61954)
+- 기존 app server에서 비대화형 세션을 시작하거나 이어 가는 `codex exec --remote <ADDR>`를 추가했다. (#61707)
+- TUI에서 로컬 원격 제어를 관리하고 기기 페어링 코드를 보여 주는 `/rc`와 `/remote`를 추가했다. (#62121)
+- `tui_extensions_statusline`이 켜져 있으면 `/statusline`에서 커스텀 MCP 상태줄을 고르고 만들 수 있다. (#61979, #61988, #62037)
+
+## 버그 수정
+
+- 세션을 바꾸거나 이어 갈 때 초안, 대기 중인 후속 입력, 중단된 입력을 원래 스레드와 함께 보존한다. (#61216)
+- 작업 디렉토리를 바꿔도 권한 프로필을 그대로 유지한다. (#61195)
+- 늦게 도착한 완료 이벤트가 새 턴의 승인을 취소하지 않게 했다. (#61801)
+- 진행 중인 턴을 조종(steering)할 때 앞선 수정이 누적 diff에 남게 했다. (#61820)
+- 스크롤할 때 엉뚱한 글자가 들어가는 문제, 입력창 커서가 튀는 문제, 예전 터미널 크기로 다시 그리는 문제를 고쳤다. (#62139, #62174, #62175)
+- 갱신 토큰 없이 ID 토큰을 발급하는 인증 제공자에서 엔터프라이즈 MCP 로그인이 되도록 고쳤다. (#62129)
+
+## 잡무
+
+- 소스 빌드와 릴리스 도구를 Rust 1.99.1로 올렸다. (#61205)
+- XML 의존성을 올리고 더 이상 필요 없는 보안 권고 예외를 제거했다. (#62068)
+
+## 변경 로그
+
+전체 변경 로그: https://github.com/openai/codex/compare/rust-v0.170.0...rust-v0.171.0
+
+- #61178 Cloud 턴에 대화 단위 속도 선택 활성화 @bc-openai
+- #61180 버려진 신뢰 Git 저장소 회수 @etraut-openai
+- #61181 최근순 오름차순 정렬 시 색인 안 된 스레드의 페이지 나누기 수정 @etraut-openai
+- #61182 클라우드 스레드 이름 변경 지원 @bc-openai
+- #61183 재구성된 TUI 세션의 fork 부모 메타데이터 수정 @fcoury-oai
+- #61185 Guardian 컨텍스트 한도 적용을 요청 준비 단계로 미룸 @ioanbudea-OAI
+- #61186 완료 후에도 plan 항목 ID를 고유하게 유지 @neerajrj-oai
+- #61187 Bazel CI와 릴리스에 인증된 GCS 캐시 추가 @dkovalenko-oai
+- #61194 중복된 레거시 권한 헬퍼 제거 @ioanbudea-OAI
+- #61195 작업 디렉토리 변경 시 권한 프로필 보존 @ioanbudea-OAI
+- #61196 히스토리 삽입이 스크롤시키기 전에 인라인 이미지 미리보기 정리 @dob-oai
+- #61197 원격 메시지 보드와 clock 문서 명확화 @anp-oai
+- #61198 에이전트 트리의 정상 일시 정지와 복구 추가 @bryanashley
+- #61199 rollout trace 재생을 같은 바이너리 계약에 맞춤 @cassirer-openai
+- #61200 `StatusLine`에서 TUI 상태 내용과 레이아웃 캐시 통합 @fcoury-oai
+- #61201 Rust 에러 처리와 OTLP 테스트 단언 정리 @ioanbudea-OAI
+- #61205 Rust 툴체인을 1.99.1로 업그레이드 @ioanbudea-OAI
+- #61206 x32 syscall에 Linux seccomp 제한 적용 @dhavalkapil-oai
+- #61207 워크로드 신원 인증에 SPIFFE JWT-SVID 지원 추가 @cooper-oai
+- #61210 스레드 모델 히스토리에 TUI 위임 프롬프트 유지 @won-openai
+- #61211 로컬 상태줄 제공자 설정 추가 @joesavona
+- #61212 상태줄 제공자 선택의 영구 저장 지원 추가 @joesavona
+- #61213 모델 카탈로그의 Apps 사용 지침 지원 @goodman-oai
+- #61215 수락된 사용자 입력에서 받아쓰기 사용량 추적 @chrisdong-oai
+- #61216 TUI 세션 재개 시 스레드 입력 보존 @bc-openai
+- #61218 에이전트 개요에서 연결된 스레드 숨김 @fcoury-oai
+- #61219 읽기 전용 히스토리에서 TUI 상태 세부 숨김 @joesavona
+- #61220 Apps 시작 시 겹치는 도구 목록 중복 제거 @charliemarsh-oai
+- #61221 npm 래퍼로 반복 시그널 전달 @etraut-openai
+- #61222 rollout trace 데이터를 압축 샤드에 저장 @cassirer-openai
+- #61224 Windows 런타임 등록 에러에 AppX 이벤트 ID 포함 @zm-oai
+- #61227 MXC 프로세스 실행 실패에 Win32 에러 코드 포함 @zm-oai
+- #61228 realtime call 테스트 헬퍼에 빠진 세미콜론 추가 @bc-openai
+- #61248 상태줄 제공자용 MCP 인벤토리 지원 추가 @joesavona
+- #61249 MCP 상태줄 제공자를 찾고 스레드 범위 리소스 읽기 @joesavona
+- #61250 상태줄 제공자의 범위 제한 스트리밍 탐색 추가 @joesavona
+- #61251 history·notes 도구를 백엔드 trait 중심으로 리팩터링 @euroelessar
+- #61253 rollout trace 기록을 백그라운드 워커로 이동 @cassirer-openai
+- #61254 bubblewrap·voice 빌드의 Bazel 도구 탐색 수정 @bencodes-oai
+- #61255 V8 Python 의존성에 `PIP_INDEX_URL` 적용 @bencodes-oai
+- #61256 Linux 네트워크 샌드박스 필터에서 `request_key` 차단 @dhavalkapil-oai
+- #61257 클라이언트 작업 전반에서 MCP 등록 범위 보존 @sayan-oai
+- #61259 realtime 모델 업데이트와 제공자별 음성 기본값 적용 @cooper-oai
+- #61260 ERS v1·v2 터널 JWT 수락 @dines-oai
+- #61263 세션 창 접근과 비동기 압축 테스트 설정 리팩터링 @maxj-oai
+- #61264 공용 HTTP 클라이언트에 gzip·zstd 지원 활성화 @joeyp-openai
+- #61272 statusline MCP 요청에 environment 필드 설정 @anp-oai
+- #61276 Windows 파일시스템 헬퍼 샌드박스 준비 통합 @viyatb-oai
+- #61283 MCP 런타임 설정에 명시적 기여 컨텍스트 수락 @sayan-oai
+- #61286 marketplace 자동 업데이트 설정 추가 및 보존 @smurching-oai
+- #61337 관리형 네트워크 프록시 시작 로직 통합 @viyatb-oai
+- #61338 호스트가 확인한 Code Mode 대기 대상을 rollout trace에 기록 @tz-openai
+- #61339 모델이 보는 안정 ID용 세션 범위 저장소 추가 @anp-oai
+- #61341 선택형 프롬프트 이미지 정제 추가 @vivi
+- #61342 버려진 클라우드 스레드 목록 요청 취소 @bc-openai
+- #61343 저장된 사이드 채팅 제목을 첫 직접 입력으로 지정 @fcoury-oai
+- #61344 주입된 히스토리에 항목별 보존 정책 추가 @vivi
+- #61345 비동기 Guardian 요청에 선택형 탄력 예산 추가 @ioanbudea-OAI
+- #61346 Guardian 분류기 근거에 탄력 항목 상한 적용 @ioanbudea-OAI
+- #61347 탄력 컨텍스트 할당 전 항목 ID 오버헤드 예약 @ioanbudea-OAI
+- #61349 Deno·Google Cloud SDK용 관리형 CA 기본값 추가 @viyatb-oai
+- #61350 수락된 클라우드 모델 선택을 TUI 상태에 반영 @bc-openai
+- #61351 표준 네트워크 프록시 정책 패턴 공개 @viyatb-oai
+- #61352 TUI 워크스페이스를 정식으로 표시하고 기본 활성화 @fcoury-oai
+- #61353 TUI 읽기 전용 화면 검사 통합 @bc-openai
+- #61354 바뀌지 않은 Guardian 채널 설명을 다시 쓰지 않음 @felixxia-oai
+- #61355 Bazel rules_rs를 0.2.3으로 업그레이드 @seanh-oai
+- #61356 다음 일반 턴을 위한 지연 MCP 재투영 추가 @kchainani-oai
+- #61357 프로필 MCP 서버의 제거 범위 명확화 @etraut-openai
+- #61358 exec-server 프로세스 시작에 구조화된 에러 종류 추가 @andrewgu-oai
+- #61359 대기 중인 첨부 경로를 스레드 작업 디렉토리 기준으로 해석 @etraut-openai
+- #61365 MCP 상태 탐색을 요청한 페이지로 제한 @charliemarsh-oai
+- #61369 진단과 샌드박스 검사에 네이티브 권한 프로필 사용 @ioanbudea-OAI
+- #61370 체크인된 Bazel 설정에서 BuildBuddy 프리셋 제거 @hintz-openai
+- #61371 macOS 릴리스에 선택형 signer-service 지원 추가 @tarunoai
+- #61372 Linux 샌드박스에 선택형 투명 TCP 라우팅 추가 @viyatb-oai
+- #61374 설치된 플러그인 추천 필터링을 엔드포인트에 위임 @zamoshchin-openai
+- #61379 사용하지 않는 워크스페이스 항목 제거와 Rust 코드 단순화 @andrewgu-oai
+- #61380 대화 기록 표에 셀 단위 마우스 선택 추가 @fcoury-oai
+- #61381 컨텍스트 히스토리의 harness 출처 주석 업데이트 @vivi
+- #61382 clock 읽기를 동기로 바꾸고 클라이언트 clock 요청 제거 @euroelessar
+- #61383 새 대화를 여는 중에도 입력창 반응 유지 @bc-openai
+- #61384 모델 카탈로그 분할에 Orbit originator 지원 @bromano-oai
+- #61385 Code Mode gRPC 스트림에 설정 가능한 유휴 heartbeat 추가 @surajs-oai
+- #61386 무효화 전까지 클라우드 플러그인 카탈로그를 턴 간 재사용 @TAFOYA-OAI
+- #61387 도구 상태가 바뀌면 플러그인 추천 갱신 @zamoshchin-openai
+- #61388 릴리스 빌드에 Windows 샌드박스 서비스 포함 @zm-oai
+- #61389 boxed payload로 세션 제출 채널 메모리 절감 @charliemarsh-oai
+- #61390 압축 후에도 활성 추가 컨텍스트 보존 @dylan-hurd-oai
+- #61391 병합 전 관리형 네트워크 요구사항 정규화 @viyatb-oai
+- #61393 클라우드 플러그인 소스 위치에 선택형 릴리스 ID 추가 @zamoshchin-openai
+- #61394 선택형 파일 기반 도구 오디오 추가 @hung-oai
+- #61395 설정에서 레거시 sandbox-policy 접근자 제거 @ioanbudea-OAI
+- #61397 app server에 기본 모델 제공자 선택 추가 @abhinav-oai
+- #61398 Codex Apps 도구의 공유 커넥터 메타데이터 복원 @mzeng-openai
+- #61400 불완전한 클라우드 카탈로그를 지수 백오프로 재시도 @TAFOYA-OAI
+- #61401 키링 접근 전 MCP OAuth 읽기 잠금 해제 @celia-oai
+- #61402 TUI 사이버보안 안내의 Daybreak 링크 업데이트 @jamy-OAI
+- #61403 표시 중인 스레드의 구조화된 상태줄 스냅샷 추가 @joesavona
+- #61405 TUI 상태 화면에 주 실행기의 워크스페이스 표시 @joesavona
+- #61408 statusline 상태에 토큰 사용 합계 공개 @joesavona
+- #61409 statusline 상태에 컨텍스트 사용량 공개 @joesavona
+- #61410 statusline 상태에 스레드 비용 공개 및 오래된 사용량 읽기 거부 @joesavona
+- #61411 오래된 워크스페이스 헤드라인 요청과 보관된 메시지 무시 @joesavona
+- #61415 구조화된 상태줄 상태에 워크스페이스 헤드라인 공개 @joesavona
+- #61417 statusline 상태에 Codex 사용 한도 공개 @joesavona
+- #61418 government 백엔드에 government 워크스페이스 필수화 @jackz100
+- #61419 WSL에서 붙여넣은 Windows 경로를 wslpath로 해석 @etraut-openai
+- #61420 GCP 설정 중 사용자 엔드포인트 재정의 해제 @alexsong-oai
+- #61421 모델 조회에 스레드 범위 모델 카탈로그 사용 @abhinav-oai
+- #61422 대화 기록에 키보드 표 선택 추가 @fcoury-oai
+- #61424 도구 그룹을 접을 때 대화 기록 화면 다시 채움 @fcoury-oai
+- #61426 Amazon Bedrock에 점진적 도구를 기본 활성화 @akira-oai
+- #61428 Portals TCP 터널에 OAuth CONNECT 메타데이터 필수화 @apanasenko-oai
+- #61429 단계 준비 중 클라우드 플러그인·스킬 카탈로그 갱신 @TAFOYA-OAI
+- #61430 MCP OAuth 자격 증명 저장소 잠금 계측 @celia-oai
+- #61434 버려진 도구 디스패치 trace를 중단 처리로 닫음 @maxj-oai
+- #61437 정리 훅을 위해 휴면 REPL 서버를 시작하지 않음 @dob-oai
+- #61438 TUI에서 제공자 기본 RPC 사용 @abhinav-oai
+- #61444 공유 MCP 서버용 프로세스 로컬 실행 디렉토리 추가 @charliemarsh-oai
+- #61446 `thread/list`에 스레드 ID 포함 필터 추가 @btraut-openai
+- #61449 턴 수락 전 명시적 클라우드 카탈로그 갱신 추가 @TAFOYA-OAI
+- #61452 컨텍스트 창 힌트용 선택형 도구 출력 렌더링 추가 @euroelessar
+- #61461 세션 메일 기록과 압축 메타데이터 수집 리팩터링 @euroelessar
+- #61465 JSON 바이트 계산을 `codex-utils-string`으로 이동 @euroelessar
+- #61473 완료 확인 전 타임스탬프 realtime 프레임 저장 @zahan-oai
+- #61480 저장된 realtime 히스토리에 스냅샷 페이지 나누기 추가 @zahan-oai
+- #61481 Cloud 세션 전환 중 Ctrl+C로 종료 허용 @bc-openai
+- #61486 보관된 스레드를 읽기 전용으로 유지하고 TUI에서 보관 해제 지원 @bc-openai
+- #61488 Git 원격 수집 강화 및 원격 URL 메타데이터 제한 @ningyi-oai
+- #61490 이동 준비가 끝날 때까지 현재 Cloud 작업 유지 @bc-openai
+- #61494 기능 플래그 뒤에서 환경별 컨텍스트·권한 설명 @sayan-oai
+- #61535 Responses 요청에 신뢰된 요청 국가 메타데이터 추가 @goodman-oai
+- #61562 샘플링과 압축 전반의 모델 요청 훅 수명 주기 통합 @tz-openai
+- #61577 완료 후 응답 처리와 사용량 집계 추가 @tz-openai
+- #61578 도구 작업 시작 전 rollout 예산 재확인 @tz-openai
+- #61579 소수 단위 rollout 예산과 설정 가능한 컨텍스트 알림 지원 @tz-openai
+- #61580 rollout 예산에 동기 MCP 후처리 훅 비용 반영 @tz-openai
+- #61581 rollout 예산 정지에 중립 중단 표시 기록 @tz-openai
+- #61582 공유 예산 소진 시 새 rollout 작업 차단 @tz-openai
+- #61583 rollout 예산 검사와 턴 완료 상태 리팩터링 @tz-openai
+- #61587 모델 요청 훅에 요청 ID와 시도 횟수 추가 @tz-openai
+- #61595 TUI 히스토리 항목 조회를 소유 턴으로 한정 @etraut-openai
+- #61596 에이전트 개요 갱신 상태를 백엔드별로 분리 @bc-openai
+- #61599 Cloud 스트림 복구 실패 보고 및 버려진 읽기 취소 @bc-openai
+- #61600 Cloud 대화 자동 제목 활성화 @bc-openai
+- #61619 작업 보관 중 command center로 복귀 @bc-openai
+- #61622 history 도구 안내에서 창 ID 찾는 법 명확화 @euroelessar
+- #61663 상대 작업 디렉토리로 설정 읽기 수정 @charliemarsh-oai
+- #61686 marketplace 항목 선택 전까지 플러그인 매니페스트 로딩 지연 @charliemarsh-oai
+- #61688 TUI 리뷰에 소유권과 위험 안내 추가 @bc-openai
+- #61690 TUI 목표에 붙여넣은 텍스트를 인라인으로 유지 @etraut-openai
+- #61692 넓은 유니코드 문자의 상태 세부 잘림 수정 @etraut-openai
+- #61694 취소 시 저장 안 된 실험 기능 수정 폐기 @etraut-openai
+- #61697 터미널의 원래 alternate-scroll 모드 복원 @etraut-openai
+- #61706 exec가 공용 app-server 클라이언트를 쓰도록 리팩터링 @etraut-openai
+- #61707 `codex exec`에서 원격 app server 지원 @etraut-openai
+- #61709 에이전트 개요에서 레거시 대화 기록 읽기 회피 @etraut-openai
+- #61710 사용 불가 스레드에서 슬래시 명령 자동완성 활성화 @etraut-openai
+- #61711 등록된 URL 핸들러로 Windows 데스크톱 세션 열기 @etraut-openai
+- #61713 외부 편집기에서 돌아온 뒤 raw 모드 복원 @etraut-openai
+- #61724 WSL에서 한 줄 ASCII 클립보드 복사에 `clip.exe` 사용 @etraut-openai
+- #61725 히스토리 검색의 유니코드 grapheme 강조 수정 @etraut-openai
+- #61726 멘션 검색 일치 강조에서 grapheme 보존 @etraut-openai
+- #61727 대상 색인으로 기본·연결 스레드 목록 최적화 @dkovalenko-oai
+- #61730 스레드 목록 마이그레이션 번호와 테스트 설정 수정 @charliemarsh-oai
+- #61731 shimmer 중 양방향 TUI 헤더 안정 유지 @etraut-openai
+- #61737 클라우드 백엔드에서 에이전트 메시지 단계 보존 @bc-openai
+- #61738 가벼운 MCP 상태 페이지에 일치하는 스레드 인벤토리 재사용 @charliemarsh-oai
+- #61742 TUI에서 클라우드 스레드에 구름 아이콘 표시 @bc-openai
+- #61744 `exec_command`의 셸별 로그인 안내 명확화 @zm-oai
+- #61747 history·notes 도구 등록 리팩터링 @euroelessar
+- #61762 멘션 잘림 테스트의 빠진 라벨 스타일 수정 @tz-openai
+- #61764 history·notes 도구 등록 단순화 @euroelessar
+- #61771 프로젝트 응답에서 숫자 위치 제거 @apanasenko-oai
+- #61784 권한 프로필 호환 헬퍼를 protocol로 통합 @ioanbudea-OAI
+- #61785 workspace-write 설정 테스트 강화 @ioanbudea-OAI
+- #61795 수명 주기 관리형 Guardian 정리 작업 추가 @felixxia-oai
+- #61797 Guardian V3 정리 작업을 app server에 연결 @felixxia-oai
+- #61798 Guardian v3 정리 전용 추론 클라이언트 추가 @felixxia-oai
+- #61799 Guardian 정리 작업을 전용 sampler로 라우팅 @felixxia-oai
+- #61800 관리형 사람 명령 체크포인트 안정성 명확화 @felixxia-oai
+- #61801 이전 턴이 늦게 끝나도 활성 턴 승인 보존 @jif-oai
+- #61817 app-server 턴 메타데이터를 턴 ID별로 분리 @jif-oai
+- #61820 조종(steering) 중 누적 턴 diff 보존 @jif-oai
+- #61833 자식 스레드 생성 시 불필요한 rollout 항목 복사 회피 @charliemarsh-oai
+- #61837 로드된 스레드 메타데이터의 중복 저장소 읽기 회피 @charliemarsh-oai
+- #61840 내림차순 히스토리 페이지에서 fork 계보를 지연 해석 @charliemarsh-oai
+- #61841 턴 중단 시 늦은 명령 승인 항목 닫기 @jif-oai
+- #61845 code-mode 도구 카탈로그 생성을 첫 접근까지 지연 @charliemarsh-oai
+- #61846 실행 간 code-mode 도구 카탈로그 재사용 @charliemarsh-oai
+- #61851 네트워크 정책으로 투명 TCP 캡처 활성화 허용 @viyatb-oai
+- #61852 실험 클라이언트에 읽음 상태 변경 브로드캐스트 @yiqian-oai
+- #61854 code mode에서 모델 메타데이터가 멀티에이전트 도구 제어 허용 @jif-oai
+- #61860 업스트림 프록시용 선택형 도구 호출 출처 표시 추가 @hbuyle-oai
+- #61865 일치하는 캐시 패키지로 원격 플러그인 로컬 버전 보고 @charliemarsh-oai
+- #61866 스레드 목록에서 SQLite 행 메타데이터 보존 @charliemarsh-oai
+- #61871 버전이 바뀌어도 플러그인 스킬 선택기 순위 보존 @bc-openai
+- #61878 네이티브 Mermaid 흐름도에서 평면 subgraph 지원 @etraut-openai
+- #61880 대화 기록 렌더링에서 로컬 Markdown 문서 대상 보존 @fcoury-oai
+- #61887 app-server 파일 미리보기 읽기 헬퍼 추가 @fcoury-oai
+- #61888 TUI 사이드바에 읽기 전용 문서 미리보기 추가 @fcoury-oai
+- #61889 문서 미리보기에 검색·선택·링크 이동 추가 @fcoury-oai
+- #61890 TUI에서 소스 파일 링크를 줄·열 위치로 열기 @fcoury-oai
+- #61894 에이전트 메시지 수신 확인과 유휴 수신자 깨우는 법 명확화 @rjmarsan
+- #61896 설정 가능한 저장 한도로 rollout trace 수집 제한 @cassirer-openai
+- #61897 환경 컨텍스트에 선택형 UTC 날짜 추가 @sayan-oai
+- #61898 Linux 샌드박스 프록시 브리지를 런처 수명에 묶음 @viyatb-oai
+- #61900 Bubblewrap 0.12의 proc 마운트 대체 감지 수정 @viyatb-oai
+- #61902 rollout 미리보기 스캔 전 스레드 목록 필터링 @charliemarsh-oai
+- #61908 TUI realtime 시작에 호출별 음성 세션 ID 전달 @chrisdong-oai
+- #61909 서브에이전트용 선택형 항목 경계 인터럽트 추가 @jif-oai
+- #61910 네이티브 샌드박스 실행 경로와 PTY 디스패치 이름 보존 @viyatb-oai
+- #61911 Statsig 지표 내보내기 기본 압축을 Zstandard로 변경 @tvh-openai
+- #61915 잘못된 제공자는 내장 상태줄로 대체 @joesavona
+- #61916 자식 에이전트 중단 시 원격 압축 요약 보존 @jif-oai
+- #61919 사이드바 이미지 미리보기 추가 및 답변 뒤 생성 이미지 표시 @fcoury-oai
+- #61920 TUI 사이드바용 대화 파일 추적 @fcoury-oai
+- #61922 TUI 사이드바 선택기에 대화 파일 추가 @fcoury-oai
+- #61926 스레드 ID와 Git 브랜치로 에이전트 검색 허용 @bc-openai
+- #61928 app-server 스레드 목록 잠금을 `ThreadListState`로 캡슐화 @charliemarsh-oai
+- #61929 Guardian 리뷰 화면을 정렬된 근거 기준점에서 고정 @felixxia-oai
+- #61931 Windows MXC 읽기 거부 glob 확장 시간 기록 @iceweasel-oai
+- #61934 독립된 app-server 스레드 재개의 동시 진행 허용 @charliemarsh-oai
+- #61939 worktree 상태가 느릴 때 부분 Git 메타데이터 보존 @ningyi-oai
+- #61940 Cloud 클라이언트에 저장된 환경 목록 추가 @bc-openai
+- #61941 턴 시작 클라이언트 메타데이터를 전용 헬퍼로 라우팅 @chrisdong-oai
+- #61942 exec-server 실행을 `WrappedSandboxCommand`로 통합 @viyatb-oai
+- #61945 호스트가 시작한 fork가 루트 세션 ID를 상속하도록 허용 @rhan-oai
+- #61946 중첩 Guardian 승인에 바깥 도구 컨텍스트 포함 @ankushg
+- #61947 Linux 샌드박스에서 시스템 SSH 설정 drop-in 가림 @viyatb-oai
+- #61949 사용자 입력 준비를 `codex-user-input`으로 분리 @anp-oai
+- #61951 입력창 undo·redo 히스토리 리팩터링 @etraut-openai
+- #61954 Vim이 아닌 프롬프트 입력창에 undo·redo 추가 @etraut-openai
+- #61955 페이지 단위 `read_thread` 호출의 항목 로딩 제한 @charliemarsh-oai
+- #61956 Cloud 스레드 시작 시 저장된 환경 지원 @bc-openai
+- #61958 호스트 사용량 집계에서 턴 범위 소진 지원 @rhan-oai
+- #61959 콜드 재개 시 복원된 파일 이미지 미리 준비 @bkotsopoulos
+- #61962 턴 입력 대기열 등록 전 로컬 첨부 캡처 @anp-oai
+- #61964 SSH 터널에 HTTP/2 대체 경로 추가 @richardopenai
+- #61969 복원 히스토리 사전 준비 테스트에 명시적 이미지 detail 설정 @bc-openai
+- #61973 rollout trace에 수락된 도구 출력과 로컬 리셋 보존 @cassirer-openai
+- #61974 새 TUI 대화용 Cloud 환경 선택기 추가 @bc-openai
+- #61975 SSH 터널링 단순화 및 시스템 HTTPS 프록시 적용 @richardopenai
+- #61976 TUI 설정 패널에 마우스 스크롤 속도 추가 @xma-oai
+- #61977 TUI 할당량 상태를 활성 제공자로 한정 @joesavona
+- #61978 TUI 스레드 사용량에 현재 요금제 사용 @joesavona
+- #61979 선택한 MCP statusline 제공자를 TUI 하단에 렌더링 @joesavona
+- #61981 새 상태와 제한된 읽기로 MCP statusline 제공자 폴링 @joesavona
+- #61985 설정·연결 변경 시 상태줄 제공자 갱신 @joesavona
+- #61986 스레드 시작 시 statusline 제공자 선택 보존 @joesavona
+- #61988 `/statusline`에 상태줄 제공자 선택기 추가 @joesavona
+- #61990 상태줄 제공자 실패 분류 및 에러 메시지 단축 @joesavona
+- #61993 상태줄 탐색 실패와 조회 시간 초과 표시 @joesavona
+- #62034 커스텀 statusline 제공자용 TypeScript 계약 추가 @joesavona
+- #62036 MCP statusline 작성용 번들 스킬 추가 @joesavona
+- #62037 `/statusline`에 커스텀 상태줄 작성 추가 @joesavona
+- #62041 상태줄 제공자 사용량 집계 지표 추가 @joesavona
+- #62045 스레드 방문마다 첫 프롬프트에 statusline 모드 기록 @joesavona
+- #62046 상태줄 제공자 시작과 실패 기록 @joesavona
+- #62047 이미지와 도구 오디오 첨부 업로드 구분 @seanh-oai
+- #62048 TUI 단축키 도움말에 키보드 그림 추가 @bc-openai
+- #62050 샌드박스 네트워크와 셸 자격 증명 설정 통합 @viyatb-oai
+- #62051 `spawn_agent` 모델 목록 상한을 16으로 확대 @rhan-oai
+- #62055 설치기 PATH 항목의 셸 메타문자 이스케이프 @etraut-openai
+- #62058 Linux 샌드박스에서 시스템 SSH 설정 drop-in 가림 중단 @viyatb-oai
+- #62061 MCP 권한 훅 테스트에 Bazel의 Python 런타임 사용 @bencodes-oai
+- #62065 resume·fork에서 충돌하는 원격 엔드포인트 거부 @etraut-openai
+- #62066 턴 인터럽트 응답 순서와 종료 처리 수정 @jif-oai
+- #62067 의존성 잠금 파일과 RustSec 권고 예외 갱신 @jif-oai
+- #62068 XML 의존성 업그레이드 및 오래된 권고 무시 항목 제거 @jif-oai
+- #62070 prompt-prefix 테스트에서 확대된 에이전트 모델 후보 목록 허용 @jif-oai
+- #62071 app-server 재개 시 prompt-prefix 보존 테스트 @jif-oai
+- #62072 서브에이전트 생성 시 클라이언트 출처 표시 보존 @jif-oai
+- #62074 Guardian 히스토리 리뷰 서문 단순화 @swastik-oai
+- #62076 rollout 스니펫 검색 간 정규식 재사용 @charliemarsh-oai
+- #62079 config 서버용 device-code 로그인 지원 @vishnu-oai
+- #62080 번들 App 훅에 정책 검사 디스패치 추가 @jif-oai
+- #62083 Guardian v2 점수 캐시를 정책 리비전별로 분리 @ioanbudea-OAI
+- #62085 flush 시 중복 히스토리 구체화 생략 @charliemarsh-oai
+- #62089 code mode spawn 테스트의 수락 교착 회피 @jif-oai
+- #62090 Guardian JSON 지침에 대화 기록 출처 덧붙임 @jif-oai
+- #62092 압축 중 헤더 읽기 전 최근 rollout 건너뜀 @charliemarsh-oai
+- #62093 v2 `send_message`가 빈 성공 출력 반환 @surajs-oai
+- #62094 Windows 샌드박스 비밀번호에 모든 문자 종류 포함 보장 @dylan-hurd-oai
+- #62095 재생 전 Bedrock Mantle 해설 정규화 @adhajar-oai
+- #62096 app-server 턴 에러 변환 통합 @adi-oai
+- #62099 오래된 Guardian 인가의 복구 안내 명확화 @rjmarsan
+- #62100 상속된 PID 네임스페이스에서 투명 TCP 지원 @adaml-oai
+- #62102 app-server·로그인 통합 테스트 안정화 @dylan-hurd-oai
+- #62103 WebSocket 시작 사전 준비 중 trace 컨텍스트 보존 @wiltzius-openai
+- #62105 카탈로그 메타데이터 갱신 시 플러그인 런타임 보존 @charliemarsh-oai
+- #62106 모델 카탈로그에 GPT-6.2 Sol과 Astra 추가 @andrewgu-oai
+- #62107 macOS 사용자 확인 등록 실패 진단 기록 @bz-openai
+- #62110 로컬 관리형 요구사항에서 OTel 헤더 헬퍼 지원 @abhinav-oai
+- #62112 저장된 해시 없이 번들 Memory 세션 훅 신뢰 @nvogt-oai
+- #62114 기존 realtime 호출에 외부 헤더 인증 추가 @shuo-openai
+- #62116 TUI 시작 테스트 안정화 및 데몬 복구 테스트 강화 @dylan-hurd-oai
+- #62120 독립 설치기의 Node 런처 감지 수정 @etraut-openai
+- #62121 TUI에서 원격 제어를 관리하는 `/rc` 추가 @etraut-openai
+- #62122 Windows 샌드박스 서비스 제어 제한 @chess-oai
+- #62124 core 시나리오 스냅샷의 도구 해시 갱신 @andrewgu-oai
+- #62125 Guardian v2 분석에 분류기 턴 ID 포함 @marksteinbrick-oai
+- #62126 TUI 상태줄과 터미널 제목의 선택기 설정 공유 @bc-openai
+- #62127 다중 백엔드 재개 선택기에서 로컬 세션 색인 사용 @charliemarsh-oai
+- #62128 호스트 자식 준비에서 base·developer 지침 보존 @jif-oai
+- #62129 refresh token 없는 엔터프라이즈 MCP 로그인 지원 @nicksteele-oai
+- #62131 인증 저장소 출처 테스트를 계정 전환과 분리 @dylan-hurd-oai
+- #62132 부분 스레드 검색 결과 스트리밍 및 취소 지원 @matthewdavis-oai
+- #62133 Guardian v3 리뷰어에 실시간 근거 조회 추가 @felixxia-oai
+- #62134 Guardian v3에 재사용 가능한 에이전트별 리뷰어 대화 추가 @felixxia-oai
+- #62135 Guardian에서 실시간 근거 조회와 구독자 inbox 사용 @felixxia-oai
+- #62136 구독한 근거를 유휴 Guardian 리뷰어에게 전달 @felixxia-oai
+- #62137 고정 메시지 보드 화면과 일괄 구독 제거 @felixxia-oai
+- #62138 TUI 분석 스레드 목록에 상태 DB 우선 사용 @charliemarsh-oai
+- #62139 스크롤 시 엉뚱한 입력을 고치기 위해 `crossterm` 업데이트 @bc-openai
+- #62140 히스토리를 갱신할 수 있을 때까지 Cloud 응답 스트림 보류 @bc-openai
+- #62141 누락되거나 오래된 Windows 샌드박스 Core 등록 복구 @zm-oai
+- #62142 백엔드 클라이언트에 오디오 받아쓰기 추가 @ax-openai
+- #62144 스레드 재개 시 웹 검색 제공자 소유권 보존 @owenlin0
+- #62145 계정 업데이트에 워크스페이스 라우팅 준비 신호 전달 @jonluca
+- #62146 TUI 마우스 휠 스크롤 일괄 처리 @bc-openai
+- #62149 TUI 사이드바 선택기에 서브에이전트와 상태 표시 @fcoury-oai
+- #62150 TUI 이동을 막는 Cloud 개요 갱신 취소 @bc-openai
+- #62151 클라우드 응답 스트림 연결이 반복해서 끊길 때 복구 횟수 제한 @bc-openai
+- #62153 CLI 통합 테스트 오버헤드 감소 @dylan-hurd-oai
+- #62157 TUI 사이드바에서 서브에이전트 대화 기록 열기 @fcoury-oai
+- #62159 TUI 활동 링크에서 서브에이전트 대화 기록 열기 @fcoury-oai
+- #62160 pidfd로 시스템 `bwrap` 검사 대기 @bc-openai
+- #62162 app-server `app/list` 통합 테스트 안정화 @dylan-hurd-oai
+- #62163 app-server 소켓 relay를 Codex CLI로 이동 @bolinfest
+- #62165 호스팅 웹 검색 테스트에서 검색 커넥터 대기 @dylan-hurd-oai
+- #62171 TUI 스레드 재개 마무리 로직 분리 @bc-openai
+- #62172 MCP 권한 요청 훅 테스트에서 Python 제거 @seanh-oai
+- #62174 입력 중 TUI 입력창 커서 고정 @etraut-openai
+- #62175 즉시 TUI 다시 그리기의 오래된 터미널 크기 수정 @etraut-openai
+- #62176 app-server v2에서 `bioPolicy` 에러 공개 @owenlin0
+- #62183 실행 준비 중 프로세스 샌드박스 선택 @viyatb-oai
+- #62186 HTTP/2 터널 데이터를 로컬 TCP writer로 flush @richardopenai

@@ -28,6 +28,10 @@ body {
 
 .date-group { margin-top: 14px; }
 .date-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 11px;
   color: #98989d;
   text-transform: uppercase;
@@ -55,7 +59,6 @@ body {
 .ver-btn:hover { background: #2a2a2e; }
 .ver-btn.active { background: #0a84ff; border-color: #0a84ff; }
 .ver-num { font-weight: 600; min-width: 64px; }
-.badge { font-size: 12px; }
 .ver-kw {
   font-size: 11px;
   color: #98989d;
@@ -65,6 +68,38 @@ body {
   flex: 1;
 }
 .ver-btn.active .ver-kw { color: rgba(255,255,255,0.85); }
+
+/* 제품 탭 (Claude Code | Antigravity CLI) */
+#productTabs { display: flex; gap: 6px; padding: 14px 14px 0; }
+.product-tab {
+  flex: 1;
+  background: #2a2a2e;
+  color: #f5f5f7;
+  border: 1px solid transparent;
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-family: inherit;
+}
+.product-tab:hover { background: #3a3a3e; }
+.product-tab.active { background: #0a84ff; border-color: #0a84ff; }
+.model-tag { color: #ffd60a; }
+#channelTabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 14px 0; }
+.channel-tab {
+  background: transparent;
+  color: #c7c7cc;
+  border: 1px solid #3a3a3e;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+}
+.channel-tab:hover { background: #2a2a2e; }
+.channel-tab.active { background: #f5f5f7; color: #1d1d1f; border-color: #f5f5f7; }
+.channel-tab .count { opacity: 0.6; font-size: 11px; }
+#versionList .none { color: #98989d; font-size: 12px; padding: 0 8px; }
 
 #main {
   overflow-y: auto;
@@ -110,25 +145,6 @@ body {
   padding: 2px 6px;
   border-radius: 4px;
 }
-
-#docActions { display: flex; align-items: center; gap: 12px; }
-#genBtn {
-  background: #0a84ff;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.12s;
-}
-#genBtn:hover:not(:disabled) { background: #0066cc; }
-#genBtn:disabled { background: #d1d1d6; color: #6e6e73; cursor: not-allowed; }
-#genStatus { font-size: 12px; color: #6e6e73; }
-#genStatus.ok { color: #16a34a; }
-#genStatus.err { color: #dc2626; }
-#genStatus.pending { color: #c2410c; }
 
 #docBody {
   line-height: 1.7;
@@ -176,12 +192,29 @@ body {
 #docBody ul, #docBody ol { padding-left: 24px; }
 #docBody li { margin: 4px 0; }
 
-#docBody h2:is(:has(+ p:contains("🎯"))) {}
-
-/* 챌린지 섹션을 한 번 더 강조하고 싶을 때는 server.mjs에서 명시 wrap 가능. 우선은 마지막 hr 이후를 시각적으로 묶는다. */
-#docBody > hr + h2 {
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-  padding: 12px 16px;
-  border-radius: 8px;
-  margin-top: 20px;
+/* 다운로드 */
+.zip-btn, .dl-btn {
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.12s;
 }
+.zip-btn {
+  background: transparent;
+  color: #98989d;
+  border: 1px solid #3a3a3e;
+  font-size: 10.5px;
+  padding: 1px 7px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.zip-btn:hover:not(:disabled) { background: #2a2a2e; color: #f5f5f7; }
+.zip-btn:disabled { opacity: 0.6; cursor: progress; }
+.dl-btn {
+  background: #0a84ff;
+  color: #fff;
+  border: none;
+  font-size: 12px;
+  padding: 4px 10px;
+}
+.dl-btn:hover { background: #0066cc; }

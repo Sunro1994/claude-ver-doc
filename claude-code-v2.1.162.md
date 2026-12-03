@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 / 동작 변경 (6건)
+## 신기능 / 동작 변경 (6건)
 - **`claude agents --json`에 `waitingFor` 필드 추가** — 대기 중인 세션이 무엇에 막혀 있는지 표시 (예: 권한 프롬프트).
 - **`--tools`에 Grep/Glob 명시적 지정 시 전용 검색 도구 제공** — embedded search가 있는 네이티브 빌드에서 이전엔 silently 무시되던 이름을 이제 인식.
 - **`/effort` 변경이 새 세션의 기본값으로 persist될 때 확인 메시지 표시**.
@@ -14,7 +14,7 @@
 - **Remote Control이 시작 메시지 대신 persistent footer pill로 표시** (세션 링크 포함).
 - **Windsurf → Devin Desktop 리네이밍** (`/ide` 메뉴, `/terminal-setup`, `/scroll-speed` 적용. 에디터 리브랜드 반영).
 
-## ⚙️ 개선 (7건)
+## 개선 (7건)
 - **조용한 시작** — 알림이 severity별로 그룹화되고 세션 정보와 announcement는 launch당 한 줄 공유.
 - **시작 경고 메시지 단순화** — 더 짧고 명확하게, 각각 구체적 수정 방법 포함.
 - **Launch-prompt 경고가 입력 아래에 pinned 유지** — 사용자가 액션할 때까지 스크롤로 사라지지 않음.
@@ -23,10 +23,10 @@
 - **백그라운드 dispatch spawn 실패 시 errno가 없을 때 에러 클래스명 보고**.
 - **시작 메시지 정리** — "Claude in Chrome enabled" 및 "marketplace installed" 시작 메시지 제거. 모델 자동 업데이트와 팀 온보딩 팁은 이제 로고 아래의 조용한 알림으로 표시.
 
-## 🐛 버그 수정 (15건) — 카테고리별
+## 버그 수정 (15건) — 카테고리별
 - **시작 / 안정성**:
   - 설정 디렉토리가 read-only이거나 쓰기 불가일 때 silent 시작 hang 수정 — 이제 빈 화면 대신 in-memory config로 시작하고 시작 오류 표면화.
-- **🔐 권한 / 보안**:
+- ** 권한 / 보안**:
   - WebFetch 권한 규칙이 built-in 사전승인 도메인에 적용되지 않던 문제 수정 — 명시적 `WebFetch(domain:...)` deny/ask/allow 규칙이 사전승인 호스트 자동 allow보다 우선.
   - 백슬래시(`~\`, `\\server\share`)나 case 다른 경로로 작성된 Windows 권한 규칙이 절대 매칭되지 않던 문제, Read deny 규칙이 Glob/Grep 결과에서 파일을 숨기지 못하던 문제 수정.
 - **인터럽트 / 입력**:
@@ -46,12 +46,12 @@
   - `CLAUDE_CODE_TMPDIR` 또는 `$TMPDIR`가 깊은 디렉토리를 가리킬 때 cross-session 메시징(`SendMessage`)이 silently 깨지던 문제 수정.
   - `claude agents`에서 실행 중인 백그라운드 세션을 열 때 attach 전 5초 stall되던 문제 수정.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"`claude agents` 마무리 다듬기 + 시작 UX 정돈"** — agents 목록과 attach 흐름의 잔여 누수(컬럼 잘림, attach 튕김, 5초 stall, 이미지 paste, reply 손실, ← detach 손실 등)를 한 번에 정리하고, 시작 시 노이즈(중복 메시지, 5초 endpoint-security 실패, 멀티라인 에러 블록 등)를 광범위하게 조용하게 다듬은 안정화 버전입니다. 권한 규칙의 Windows 경로 처리, WebFetch 사전승인 vs 명시 규칙 우선순위, MCP 사이드 쿼리의 이모지 truncation 같은 핵심 정합성 버그도 함께 잡혔습니다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 

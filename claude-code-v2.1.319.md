@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (11건)
+## 신기능 (11건)
 - **터미널에서 MCP task 지원** — MCP 서버가 도구 호출을 task로 실행하면 Claude Code가 이를 즉시 백그라운드로 보낸다. 끝나면 결과를 Claude에게 알린다.
   - 즉시 백그라운드로 보내지 않고 기다리게 하려면 `CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND`를 쓴다.
   - feature flag를 받지 않는 환경(Bedrock, Vertex, Foundry, LLM gateway, `DISABLE_TELEMETRY`)에서도 동작한다. 끄려면 `CLAUDE_CODE_DISABLE_MCP_TASKS=1`을 쓴다.
@@ -26,7 +26,7 @@
 - **`/loop` 클라우드 안내** — 클라우드 세션에서 `/loop`를 확인할 때 "컨테이너가 멈추면 타이머도 멈춘다"는 안내를 붙인다. 컨테이너가 멈춰도 이어지는 loop도 제안한다.
 - **Claude Tag 모델 관리 행** — Enterprise 조직의 Models 관리 페이지에 Claude Tag 행을 추가한다. 이 행은 모델 기본값을 관리하는 곳으로 연결된다.
 
-## 🛠️ 개선/수정 (16건)
+## 개선/수정 (16건)
 - **auto mode 서버 검사 정책 변경** — telemetry나 feature flag가 꺼져 있으면 서버가 검사하지 못한 호출을 묻거나 거부한다. 내장 분류기로 대신 판단하지 않는다. 예전처럼 쓰려면 `CLAUDE_CODE_AUTO_MODE_SERVER=0`을 설정한다.
 - **`claude -p` 종료 코드 수정** — auto mode에서 안전 검사를 쓸 수 없어 작업이 거부되면 text·JSON 출력 모두 exit 1로 끝난다. 이전에는 0을 반환했다.
 - **Bash 권한 우회 차단** — 다음 우회 경로를 막았다.
@@ -53,12 +53,12 @@
 - **백그라운드 Bash 출력 누락 수정** — 거의 즉시 끝나는 백그라운드 Bash 명령의 출력이 사라지던 문제를 고쳤다. 명령이 끝나기 직전에 쓴 파일이 변경 diff에서 빠지던 문제도 고쳤다.
 - **plugin 의존성 설치 수정** — `claude plugin update`·`/plugin` "Update now"·백그라운드 자동 업데이트가 새 버전에서 추가된 의존성을 설치하지 않던 문제를 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"권한 경계 강화와 MCP task의 백그라운드 처리"** — 권한 검사의 우회 경로를 막고 auto mode 정책을 명확히 했다. 오래 걸리는 MCP 작업은 백그라운드로 보낸다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -208,24 +208,3 @@
 - [Claude Tag] 채널 목록을 완전히 로드하지 못하면 Claude Tag 설정이 시작을 막던 문제 수정: 관리자가 채널을 고르지 않고도 시작 가능
 - [Claude Tag] Claude Tag가 연결된 Enterprise 조직의 Models 관리 페이지에 모델 기본값 관리 위치로 연결되는 Claude Tag 행 추가
 - [Claude Tag] Claude Tag 관리 설정에서 auto mode allow 규칙을 저장하면 다른 관리자의 변경을 덮어쓰던 문제 수정: 이제 메시지와 함께 저장을 거부
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. feat/fix 브랜치 push 금지를 deny 규칙으로도 막기
-- **파일**: `~/.claude/settings.json`
-- **근거**: 지금은 `deploy-guard.sh` hook 하나만 `git push origin feat/*`를 막는다. 이번 버전에서 따옴표가 들어간 명령을 Bash deny 규칙이 놓치던 문제와 환경변수 접두어 우회가 고쳐졌다. `permissions.deny`에 `"Bash(git push origin feat/*)"`, `"Bash(git push origin fix/*)"`를 추가하면 hook이 실패해도 이 규칙이 한 번 더 막는다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. changelog-sync cron에서 `claude -p` 종료 코드 확인
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 아래 생성 스크립트
-- **근거**: 이번 버전부터 auto mode에서 작업이 거부되면 `claude -p`가 1로 종료한다. 이전에는 0을 반환했다. 생성 스크립트가 종료 코드를 확인하도록 고치면 매일 08:00 cron 실행이 실패했을 때 빈 MD 파일이 남지 않는다. 실패 사실도 로그에 남는다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. self-paced `/loop` 예전 동작 유지 여부 정하기
-- **파일**: `~/.claude/settings.json` (`env` 블록)
-- **근거**: 이번 버전부터 self-paced `/loop`는 다시 예약하지 않은 turn이 끝나면 종료한다. 배포나 상태를 `/loop`로 감시하는 일이 있으면 `"CLAUDE_CODE_LOOP_KEEPALIVE": "1"`을 넣어 대비용 wakeup을 유지한다. `/loop`를 쓰지 않으면 넣지 않는다.
-- **난이도**: ★☆☆ (약 5분)

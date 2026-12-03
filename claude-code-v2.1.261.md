@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (8건)
+## 신기능 (8건)
 - **`/status`·`claude doctor`에 "Organization policy" 줄 추가** — 조직 정책을 못 불러온 이유를 표시한다. 프록시가 엔드포인트를 통과시키지 않는 경우 등을 바로 확인한다.
 - **`bashOutputMaxChars`·`taskOutputMaxChars` 설정 추가** — 명령·백그라운드 작업 출력이 파일로 저장되기 전에 Claude가 인라인으로 받는 양을 최대 128K자까지 늘린다.
 - **`--append-subagent-system-prompt-file` 추가** — 서브에이전트 시스템 프롬프트를 파일에서 읽는다. 명령줄에 넣기엔 너무 큰 프롬프트용.
@@ -17,7 +17,7 @@
 - **[VSCode] 권한·질문 프롬프트에 접기 버튼 추가** — 프롬프트를 닫지 않고도 뒤의 대화를 읽는다. 프롬프트 옆 공간에서 대화 스크롤도 된다.
 - **[VSCode] 세션 목록 우클릭 메뉴에 "Archive session" 추가** — Unarchive에는 별도 아이콘을 부여했다.
 
-## 🛠️ 개선/수정 (55건)
+## 개선/수정 (55건)
 - **입력 문자 순서 뒤바뀜·유실 수정** — 빠른 입력이나 키 반복 중 타이핑·붙여넣기 문자가 어긋나던 문제.
 - **`/add-dir <subdirectory>` 오탐 오류 수정** — 작업 디렉터리가 `/net` 자동마운트일 때 "couldn't be resolved" 오류를 잘못 출력하던 문제.
 - **Bedrock 설정 마법사 멈춤 수정** — AWS나 자격 증명 헬퍼가 응답하지 않으면 타임아웃 후 명확한 오류를 낸다. TLS 검사 프록시 뒤에서 모델 확인이 실패하던 문제도 수정.
@@ -77,12 +77,12 @@
 - **[VSCode] 세션 목록 Open 필터 수정** — claude.ai에서 이어진 세션의 탭이 웹 세션 아래 기록돼 있던 문제. 필터 메뉴 섹션에 스크린 리더용 레이블도 추가.
 - **[VSCode] 모델 선택기 변경** — 모든 모델을 하나의 평면 목록으로 보여주고, 구형 모델 표기 행은 맨 뒤에 둔다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"컨텍스트 예산을 직접 조절하고, 원격·IDE 세션의 상태 표시를 믿을 수 있게 만든 버전"** — `/skill-doctor`와 출력 상한 설정으로 컨텍스트를 사용자가 관리하고, Remote Control·VS Code의 낡은 상태 표시를 대거 정리했다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -153,29 +153,3 @@
 - [VSCode] "Enable Remote Control for all sessions"를 고쳤다. 전환하면 다른 VS Code 창에서 열린 세션에도 즉시 적용된다
 - [VSCode] 탭이 여전히 웹 세션 아래 기록돼 있던, claude.ai에서 이어진 세션에 대한 세션 목록 Open 필터를 고치고, 필터 메뉴의 섹션에 스크린 리더용 레이블을 달았다
 - [VSCode] 모델 선택기를 모든 모델을 담은 하나의 평면 목록으로 바꿨다. 구형 모델 표기 행은 맨 뒤에 둔다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `/skill-doctor`로 스킬 컨텍스트 비용 점검
-- **파일**: `~/.claude/settings.json` (`skillListingBudgetFraction`, `enabledPlugins`)
-- **근거**: 현재 `skillListingBudgetFraction: 0.08`로 스킬 목록 예산을 이미 제한 중이다. `/skill-doctor`를 실행해 안 쓰는 스킬과 각 비용을 확인하면, 추측 대신 실측으로 예산 값을 조정하거나 미사용 플러그인을 정리할 수 있다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. `bashOutputMaxChars`·`taskOutputMaxChars` 설정
-- **파일**: `~/.claude/settings.json`
-- **근거**: 서브에이전트 병렬 dispatch(§7.2)를 자주 쓰는 환경이라 백그라운드 작업 출력이 파일로 잘려 나가면 결과 검증(§5 "verify subagent output")이 번거로워진다. 두 값을 올려두면 잘린 출력을 다시 읽으러 가는 왕복이 줄어든다. 128K가 상한이니 컨텍스트 여유를 보고 중간값부터 시작한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. `keybindingFlavor` 잔재 제거
-- **파일**: `~/.claude/settings.json`, `~/.claude/keybindings.json`
-- **근거**: 이번 버전에서 `keybindingFlavor`는 효과가 사라졌고 Ctrl+W·Alt+F·Alt+D가 Bash 방식으로 고정됐다. 설정 파일에 남아 있으면 지우고, 단어 편집 키를 실제로 눌러보며 손에 익은 동작과 달라진 부분을 확인한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 4. `--append-subagent-system-prompt-file`로 서브에이전트 규칙 외부화
-- **파일**: `~/.claude/CLAUDE.md`에서 발췌한 새 파일 (예: `~/.claude/subagent-rules.md`)
-- **근거**: §5(모든 subagent는 Opus)·§7.1(검증 등급)·§10(마이크로 단위) 같은 서브에이전트 공통 규칙을 파일 하나로 빼두면, `claude -p` 자동화(체인지로그 동기화 cron 등)에서 명령줄 길이 걱정 없이 매번 주입할 수 있다. 서브에이전트가 spec을 임의로 바꾸던 문제(`feedback-subagent-spec-fidelity`)에도 직접 대응된다.
-- **난이도**: ★★☆ (약 20분)

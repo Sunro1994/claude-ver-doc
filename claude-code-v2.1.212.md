@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (6건)
+## 신기능 (6건)
 - **`/fork` → 백그라운드 세션 복사 + `/subtask` 분리** — `/fork`가 이제 현재 대화를 새 백그라운드 세션(`claude agents`에 별도 행)으로 복사하고, 그동안 사용자는 계속 작업할 수 있다. 기존에 `/fork`가 띄우던 인-세션 서브에이전트는 `/subtask`로 이름이 바뀌었다.
 - **`claude auto-mode reset`** — auto-mode 설정을 기본값으로 복원하는 명령. 확인 프롬프트가 뜨며 `--yes`로 건너뛸 수 있다.
 - **WebSearch 세션 한도** — 세션당 WebSearch 호출 상한(기본 200)을 추가해 검색 무한 루프를 차단. `CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION`으로 조정.
@@ -14,7 +14,7 @@
 - **MCP 자동 백그라운드** — 2분 넘게 실행되는 MCP 도구 호출은 자동으로 백그라운드로 전환돼 세션이 계속 쓸 수 있게 된다. `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`로 임계값 조정·비활성화.
 - **`/resume` 세션 피커** — 에이전트 뷰에서 `/resume`를 입력하면 과거 세션(목록에서 삭제된 것 포함) 피커가 열리고, 선택한 세션을 백그라운드 세션으로 재개한다.
 
-## 🛠️ 개선/수정 (17건)
+## 개선/수정 (17건)
 - **플랜 모드 파일 수정 명령 무단 실행 수정** — `touch`·`rm` 등이 권한 프롬프트나 SDK `canUseTool` 콜백 없이 실행되던 문제.
 - **worktree 심링크 탈출 수정** — 커밋된 `.claude/worktrees` 심링크를 따라가 레포 밖에 파일이 생성되던 문제.
 - **hook 중단·오류 처리 수정** — 도구 실패/스트림 중간 완료 시 `continue:false` halt가 유실되고, hook 인프라 오류가 사용자 거부로 오표시되던 문제.
@@ -33,12 +33,12 @@
 - **Enterprise `forceLoginMethod` 확대 적용** — VS Code·SDK·`setup-token`·`install-github-app` 로그인에도 강제.
 - **동작 변경 모음** — 트랜스크립트에 reasoning effort 기록, headless/SDK `set_model` 턴 중간 적용, "Needs input" 상태 표시, 인증 패널 제목 변경, `/fork` 사본 이름 지정, `/btw`·`←` 힌트 개선, tmux 노트 정정.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"위임과 검색에 안전벨트를 채운 백그라운드 세션 릴리스"** — `/fork`가 백그라운드로 독립하고, 서브에이전트·WebSearch·MCP에 세션 한도가 붙어 무한 루프를 막는다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -90,29 +90,3 @@
 - 에이전트 뷰 / `claude agents --json`: 샌드박스, MCP 입력, managed-settings 프롬프트를 기다리는 세션이 이제 "Working" 대신 "Needs input"으로 표시.
 - 인증 상태 패널 제목을 "Cloud authentication"에서 "Authentication"으로 변경.
 - 이전 릴리스 노트(2.1.200) 정정: 3.6 시리즈의 tmux는 synchronized output이 없으며, 지원하는 최신 tmux는 자동으로 감지된다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 서브에이전트 세션 한도 명시
-- **파일**: `~/.claude/settings.json` (`env` 블록)
-- **근거**: 이번 버전이 세션당 서브에이전트 생성 상한(기본 200, `/clear`로 리셋)을 추가했다. 당신은 Workflow pipeline·parallel dispatch를 상시 쓰므로(`CLAUDE.md §7.2`) 대규모 감사 워크플로가 조용히 200에서 잘릴 수 있다. `CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION`을 워크플로 규모에 맞는 값으로 명시하면 한도가 의도치 않은 사고가 아니라 통제 가능한 설정이 된다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. MCP 자동 백그라운드 임계값 조정
-- **파일**: `~/.claude/settings.json` (`env` 블록)
-- **근거**: Playwright·Notion·claude.ai MCP를 쓰는 환경에서 2분 넘는 MCP 호출이 이제 자동으로 백그라운드로 넘어간다. Playwright의 브라우저 대기·스냅샷이 길어질 수 있으니 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`를 원하는 임계값으로 설정하거나(예: 더 길게), 방해되면 비활성화해 QA 흐름을 예측 가능하게 만든다.
-- **난이도**: ★☆☆ (약 5~10분)
-
-### 3. WebSearch 세션 한도 명시
-- **파일**: `~/.claude/settings.json` (`env` 블록)
-- **근거**: `deep-research` 스킬은 fan-out 웹 검색을 다수 실행한다. 이번 버전이 세션당 WebSearch 상한(기본 200)을 추가했으니 `CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION`을 리서치 규모에 맞게 명시해 무한 검색 루프는 막되 정상 리서치가 중간에 끊기지 않도록 조정한다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 4. `/subtask` 이름 변경 반영
-- **파일**: `~/.claude/CLAUDE.md` 또는 관련 스킬/문서 내 `/fork` 언급부
-- **근거**: `/fork`가 백그라운드 세션 복사로 바뀌고, 기존 인-세션 서브에이전트 동작은 `/subtask`로 분리됐다. 당신의 문서·워크플로 지침에 `/fork`로 서브에이전트를 띄운다는 서술이 있으면 `/subtask`로 갱신해 실제 동작과 어긋나지 않게 한다.
-- **난이도**: ★☆☆ (약 5~10분)

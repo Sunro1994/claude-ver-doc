@@ -4,15 +4,15 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (1건)
+## 신기능 (1건)
 - **팀원 에이전트 API 확장** — 플러그인·모드 쪽 에이전트 제어 기능이 늘었다.
   - `agent.spawn` 으로 teammate 에이전트를 직접 띄울 수 있다.
   - 플러그인 hook 이벤트 전체에서 같은 agent id를 쓴다. 이벤트를 에이전트 단위로 묶어 추적할 수 있다.
   - `$.agent.list()` 가 idle·waiting 상태를 함께 돌려준다.
 
-## 🛠️ 개선/수정 (26건)
+## 개선/수정 (26건)
 - **복합 명령 deny/ask 규칙 우선 적용** — 관리형 머신에서 복합 셸 명령 안쪽에 걸린 deny·ask 규칙이 사용자 설치 mod의 승인보다 우선한다.
 - **Bash 규칙 우회 차단 (환경변수 prefix)** — sandbox auto-allow 상태에서 `TZ="$HOME" rm -rf build` 처럼 값이 확장되는 환경변수 prefix가 붙어도 deny·ask 규칙이 적용된다.
 - **Bash 규칙 우회 차단 (변수 대입)** — sandbox auto-allow 상태에서 명령 앞에 단독 변수 대입이 있어도 deny·ask 규칙을 건너뛰지 않는다.
@@ -40,12 +40,12 @@
 - **`claude plugin validate` 누락 수정** — 같은 폴더에 marketplace manifest가 있어도 플러그인 검사를 건너뛰지 않는다.
 - **`claude plugin validate` 오판 수정** — Anthropic marketplace 자체 플러그인을 실패로 판정하던 문제와, `--json` 출력에 문제없는 `plugin.json` 까지 올리던 문제를 고쳤다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"권한 규칙 우회 차단 + 플러그인 렌더링 안정화"** — 환경변수 prefix·심링크·mod 승인으로 deny 규칙이 빠지던 틈을 막았다. 플러그인·mod가 화면을 그리다 실패해도 세션이 죽지 않게 했다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -76,24 +76,3 @@
 - mod의 band나 창 그리기가 실패할 때 mod 작성자가 보는 문구 개선 — mod 이름을 밝히고 아무것도 그려지지 않았다고 알림
 - 게시된 artifact 페이지가 닫히지 않은 `<script>` 태그가 많은 짧은 코드 블록에서 읽는 사람의 브라우저 탭을 멈추거나 죽이던 문제 수정
 - 터미널이 그리기 중 예외를 던진 뒤 mod의 Client 영역이 세션 내내 실패 상태로 남던 문제 수정
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `git push`·`git commit` 을 ask 규칙으로 이중 잠금
-- **파일**: `~/.claude/settings.json` (`permissions.ask`)
-- **근거**: CLAUDE.md §6은 사용자 요청 없이 commit·push하지 않는다고 정한다. 그런데 지금 기계적으로 막는 장치는 `deploy-guard.sh` 하나뿐이고, 이 hook도 `feat/*`·`fix/*` push만 막는다. 이번 버전에서 환경변수 prefix(`GIT_SSH_COMMAND=... git push`)나 복합 명령 안쪽에 숨은 명령에도 ask 규칙이 걸리게 됐다. 그래서 `Bash(git push:*)`·`Bash(git commit:*)` 를 ask로 등록하면 hook이 놓친 경우까지 확인 창이 뜬다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. 시크릿 파일 `Read` deny 규칙 추가
-- **파일**: `~/.claude/settings.json` (`permissions.deny`)
-- **근거**: CLAUDE.md는 배포 전 시크릿 유출을 직접 확인하라고 한다. 하지만 `.env`·키 파일 읽기 자체를 막는 규칙은 요약본에서 보이지 않는다(요약이 잘려 있어 추정이다). 이번 버전부터 IDE에서 심링크로 @-mention한 파일에도 `Read` deny가 적용된다. `Read(**/.env*)`·`Read(**/*.pem)`·`Read(~/.ssh/**)` 를 넣으면 GCP 프로젝트 자격증명이 대화에 실수로 들어오는 경로를 줄인다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 3. `deploy-guard.sh` 우회 패턴 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 권한 규칙이 `TZ="$HOME" rm -rf build` 같은 환경변수 prefix나 변수 대입 앞붙이기에 뚫리던 문제를 고쳤다. 다만 이 수정은 deny·ask 규칙에만 해당하고, 직접 만든 hook에는 적용되지 않는다. `FOO=1 git push origin feat/x`, `cd repo && git push origin feat/x`, `git -C repo push origin HEAD:feat/x` 를 hook 입력 JSON으로 넣어 차단(exit 2)되는지 확인한다. 새는 패턴이 있으면 정규식을 보강한다.
-- **난이도**: ★★☆ (약 20분)

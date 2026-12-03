@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (9건)
+## 신기능 (9건)
 - **`/install-github-app` 변경 전 확인** — 저장소를 바꾸기 전에 확인 단계를 거친다.
 - **`claude mcp add-json <name> -`** — 서버 JSON을 stdin으로 받는다. 토큰을 명령줄에 남기지 않는다. Claude Code 세션 안에서는 쓸 수 없다.
 - **재개 세션 로드 실패 안내** — 재개한 세션의 이전 메시지를 불러오지 못하면 그 사실을 한 줄로 알린다.
@@ -17,7 +17,7 @@
 - **`/tui classic`** — 전체화면이 아닌 렌더러의 새 이름이다. `/tui default`도 그대로 동작한다.
 - **[VSCode] "Claude Code: Add to Chat"** — Explorer 우클릭 메뉴에서 선택한 파일·폴더를 채팅에 @-mention한다.
 
-## 🛠️ 개선/수정 (20건)
+## 개선/수정 (20건)
 - **파일 삭제 사고 방지** — Remote Control worktree 모드 종료 시 `.env` 같은 git-ignored 파일이 지워지던 문제, `GIT_CONFIG_GLOBAL` 디렉터리 삭제 문제, `claude mcp add/remove`가 `.mcp.json`의 다른 최상위 키를 지우던 문제를 고쳤다.
 - **`/export` 덮어쓰기 확인** — 기존 파일을 묻지 않고 덮어쓰지 않는다.
 - **세션 재개·compaction 유실 수정** — 크래시·재시작·`/clear`·출력 한도 직후 compaction 등에서 메시지·작업·tool call이 사라지던 여러 경로를 막았다. 긴 transcript 읽기가 일찍 끝나면 한 번 재시도한다.
@@ -39,12 +39,12 @@
 - **Windows·VSCode 속도 개선** — Windows 시작·PowerShell 실행이 빨라졌다. VSCode는 연속 편집 대기 공유, `rg` 기반 @-mention 검색, 즉시 준비되는 model picker를 지원한다.
 - **UI 대량 수정** — 좁은 터미널 레이아웃, 권한 프롬프트 화살표가 No에서 멈춤, 번호 없는 목록, tmux/Ghostty/Windows Terminal 표시 오류, transcript 검색 개선 등을 반영했다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"유실과 오삭제를 막는 안정화"** — 파일·메시지·agent가 조용히 사라지던 경로를 막고, 권한·artifact 승인을 더 엄격히 했다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -221,24 +221,3 @@
 - [VSCode] 시작을 개선했다: 처음 연 폴더, 빈 창, worktree에서 model picker가 즉시 준비된다. third-party provider는 제외
 - [VSCode] 같은 창의 터미널 세션이 프롬프트를 보내도 채팅 편집의 diff가 열린 채 승인을 계속 요청하도록 변경했다
 - [VSCode] IDE 연결에서 쓰지 않는 도구(openFile, saveDocument, getOpenEditors 등)를 제거했다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `/status`로 깨진 설정과 hook matcher 점검
-- **파일**: `~/.claude/settings.json`, `~/.claude/skills/`, `~/.claude/agents/`
-- **근거**: 이번 버전부터 `/status`가 깨진 agent·skill 파일과 절대 매칭되지 않는 hook matcher를 보여준다. 개인 skill(`eos-cdn-deploy`, `eos-store-round` 등)이 많고 `PreToolUse` `Bash` matcher로 `deploy-guard.sh`에 의존하므로, 조용히 깨진 항목이 있는지 한 번 확인하고 고친다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. 승인 전 shell 시작 파일 실행 영향 확인
-- **파일**: `~/.zshrc`, `~/.claude/settings.json`
-- **근거**: 첫 Bash 명령은 이제 승인 전, 거부되더라도 shell 시작 파일을 먼저 실행한다. `~/.zshrc`에 원격 접속·네트워크 호출·파일 쓰기 같은 부수 효과가 있으면 `settings.json`의 `env`에 `CLAUDE_CODE_DISABLE_SHELL_HEAD_START=1`을 넣어 끈다. 부수 효과가 없으면 그대로 둔다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 3. 토큰이 든 MCP 서버를 stdin 방식으로 재등록
-- **파일**: `~/.claude.json` (MCP 서버 정의), `~/.zsh_history`
-- **근거**: `claude mcp add-json <name> -`로 서버 JSON을 stdin에서 받아 토큰을 명령줄·shell 기록에 남기지 않는다. `trilium`, `google-sheets` 등 토큰이 필요한 서버를 명령줄 인자로 등록했다면 이 방식으로 다시 등록하고 history에 남은 토큰 줄을 지운다. Claude Code 세션 밖의 터미널에서 실행한다.
-- **난이도**: ★★☆ (약 15분)

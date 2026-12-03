@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Claude Code 버전 대시보드</title>
+  <title>AI 도구 업데이트 대시보드</title>
   <link rel="stylesheet" href="./style.css">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     body {
       grid-template-rows: auto 1fr;
@@ -28,33 +29,6 @@
     #topbar .brand { flex: 0 0 auto; }
     #topbar .brand h1 { margin: 0; font-size: 15px; font-weight: 600; }
     #topbar .brand .subtitle { margin: 2px 0 0; font-size: 11px; color: #98989d; }
-    #guideList {
-      flex: 1 1 0;
-      min-width: 0;
-      display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      gap: 6px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 2px 0;
-      scrollbar-width: thin;
-    }
-    .guide-btn {
-      flex: 0 0 auto;
-      background: #2a2a2e;
-      color: #f5f5f7;
-      border: 1px solid transparent;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 12.5px;
-      white-space: nowrap;
-      transition: background 0.12s;
-      font-family: inherit;
-    }
-    .guide-btn:hover { background: #3a3a3e; }
-    .guide-btn.active { background: #0a84ff; border-color: #0a84ff; }
     #sidebar { height: auto; }
     #sidebar > .section-label {
       padding: 14px 18px 8px;
@@ -68,20 +42,25 @@
 <body>
   <header id="topbar">
     <div class="brand">
-      <h1>📊 Claude Code</h1>
-      <p class="subtitle">버전별 ChangeLog (한글 요약)</p>
+      <h1>AI 도구 업데이트</h1>
+      <p class="subtitle">Claude · Codex · Antigravity 업데이트 내역 (한글 요약)</p>
     </div>
-    <nav id="guideList" aria-label="가이드"></nav>
   </header>
   <aside id="sidebar">
-    <div class="section-label">📅 버전 로그</div>
+    <div id="productTabs" role="tablist" aria-label="제품">
+      <button class="product-tab active" data-product="claude" type="button">Claude</button>
+      <button class="product-tab" data-product="codex" type="button">Codex</button>
+      <button class="product-tab" data-product="agy" type="button">Antigravity</button>
+    </div>
+    <div id="channelTabs" role="tablist" aria-label="분류"></div>
+    <div class="section-label">버전 로그</div>
     <nav id="versionList" aria-label="버전 목록">불러오는 중…</nav>
     <footer>
-      <small><a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md" target="_blank" rel="noopener">공식 CHANGELOG ↗</a></small>
+      <small><a id="changelogLink" href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md" target="_blank" rel="noopener">공식 CHANGELOG ↗</a></small>
     </footer>
   </aside>
   <main id="main">
-    <div id="empty">위 가이드나 왼쪽 버전을 선택하세요.</div>
+    <div id="empty">왼쪽에서 버전을 선택하세요.</div>
     <article id="content" hidden>
       <header id="docHeader">
         <h2 id="docTitle"></h2>

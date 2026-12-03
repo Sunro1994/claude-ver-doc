@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (10건)
+## 신기능 (10건)
 - **Code Mode (실험적)** — Claude가 JavaScript 코드를 직접 써서 도구를 부르는 opt-in 모드. 켜고 끄는 방법은 https://code.claude.com/docs/en/code-mode 에 있다. 조직 단위로 끌 수도 있다.
 - **`plugin.json`의 `engines["claude-code"]`** — 플러그인이 지원하는 Claude Code 버전 범위를 적는 항목이다. 범위를 벗어나면 설치·업데이트·로드하지 않는다. 설치와 업데이트 때는 범위에 맞는 최신 버전을 고른다.
 - **`claude plugin validate` 강화** — TypeScript hooks 모듈의 타입을 검사한다. 결과는 경고로 나오고 `--strict`를 주면 실패로 처리한다. mod의 `engine.create` hook이 추가·보류·교체하는 `$` noun도 보여준다.
@@ -18,7 +18,7 @@
 - **`.docx` Artifact 업로드** — Artifact 도구 asset 업로드에서 `.docx`를 지원한다.
 - **[VSCode] 신뢰 프롬프트·Bash 실시간 출력** — 신뢰하지 않은 폴더에서 첫 세션을 열기 전에 신뢰 여부를 묻는다. 실행 중인 Bash/PowerShell 출력도 채팅에 실시간으로 보인다.
 
-## 🛠️ 개선/수정 (15건)
+## 개선/수정 (15건)
 - **Bash 권한 검사 대거 보강** — 아래 경우를 막았다. 결과적으로 같은 명령은 더 일관되게 같은 판정을 받는다.
   - `sudo`·`env` 같은 래퍼를 거치면 deny/ask 규칙을 빠져나가던 문제.
   - `Bash(ls*)`처럼 와일드카드를 붙인 규칙이 프롬프트를 건너뛰던 문제.
@@ -42,12 +42,12 @@
 - **`subagentStatusLine` 설정 제거** — subagent 행은 항상 기본 모양으로 나온다.
 - **OpenTelemetry 다수 수정** — 기본 프로토콜을 `http/protobuf`로 정했다. 잘못된 속성 하나 때문에 나머지 속성까지 버리던 문제를 고쳤다. 타임아웃은 25초로 바꿨다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"권한 구멍 메우기"** — Bash 권한 검사·sandbox·인증 경계의 빈틈을 대량으로 막은 보안 정비 릴리스다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -345,24 +345,3 @@
 - [Claude Tag] Claude Tag 관리 설정 Channels 탭이 workspace와 그 채널을 다른 페이지로 나누던 문제 수정. 채널이 workspace 바로 아래에 나온다
 - [Claude Tag] Cloud environments 관리 페이지의 Set for Claude Tag 링크가 환경 설정으로 가지 않던 문제 수정. 이제 설정하는 곳인 Slack 페이지 Advanced 탭을 연다
 - [Code Review] Code Review 관리 설정에 Download CSV 버튼 추가: 저장소별 리뷰 비용을 월·주·일 단위로, 저장소 하나·GitHub 조직 하나·전체 기준으로 내보낸다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. deploy-guard.sh 래퍼 우회 테스트
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 내장 deny 규칙이 `sudo`·`env` 같은 래퍼를 거친 명령을 놓치던 구멍을 막았다. 다만 내 hook 스크립트는 직접 짠 것이라 이 수정이 적용되지 않는다. `env X=1 git push origin feat/a`, `git -C . push origin feat/a`, `cd x && git push origin fix/b` 같은 변형을 hook에 JSON 입력으로 넣어 차단되는지 확인한다. 뚫리면 매칭 정규식을 보강한다. feat/* 원격 push 금지 정책을 지키는 유일한 장치다.
-- **난이도**: ★★☆ (약 15분)
-
-### 2. subagent 진행 요약 끄기
-- **파일**: `~/.claude/settings.json`
-- **근거**: 모든 subagent를 Opus로 돌리고 병렬 dispatch를 자주 쓰는 환경이다. `env`에 `"CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES": "1"`을 넣으면 진행 요약용 추가 요청이 사라져 토큰이 준다. 하루 써보고 진행 상황을 보기 불편하면 되돌린다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 3. Bash allow 규칙 와일드카드 점검
-- **파일**: `~/.claude/settings.json`, 각 프로젝트 `.claude/settings.local.json`
-- **근거**: 이번 버전부터 `Bash(ls*)`처럼 붙여 쓴 와일드카드와 변수 지정 규칙(`Bash(NODE_ENV*)`)은 다시 묻는다. 변수 값에 `*`가 든 규칙은 시작할 때 경고한다. `permissions.allow`에서 이런 패턴을 찾아 `Bash(ls:*)` 같은 명확한 형식으로 바꾼다. 그래야 갑자기 늘어나는 프롬프트를 막을 수 있다. 동시에 git이 추적하는 `settings.local.json`이 있는지 `git ls-files`로 확인한다.
-- **난이도**: ★★☆ (약 15분)

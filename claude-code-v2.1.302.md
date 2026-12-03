@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (4건)
+## 신기능 (4건)
 - **`CLAUDE_CODE_AUTO_MODE_MODEL` 환경변수** — auto mode 판정기(도구 실행을 허용할지 자동으로 판단하는 검사 모델)를 클라이언트 쪽에서 돌릴 때 쓸 모델을 고른다.
   - 서버 쪽 auto mode 판정기의 모델은 바뀌지 않는다.
 - **`/config` 에 `Idle compaction` 항목 추가** — 세션이 쉬는 동안 대화를 자동 압축하는 기능을 켜고 끌 수 있다.
@@ -14,7 +14,7 @@
 - **Claude Design 종료 안내** — `/design-sync`·`/design-login` 에 단독 Claude Design(claude.ai/design)이 2026-12-14 에 닫힌다는 안내가 뜬다.
 - **[Cloud sessions] routine 미실행 사유 배너** — routine 페이지에서 마지막 실행이 시작되지 않은 이유를 보여준다. 예: 조직의 동시 cloud session 한도 도달.
 
-## 🛠️ 개선/수정 (16건)
+## 개선/수정 (16건)
 - **압축·컨텍스트 안정화** — 압축 중에 턴을 멈출 때 나던 "Prompt is too long" 에러를 고쳤다. 세션 중간에 추가된 도구를 ToolSearch 나 압축 뒤에 다시 불러올 때 생기던 prompt cache miss 도 고쳤다.
 - **auto mode 개선** — 대화가 너무 길어 서버 판정기가 검사하지 못하면 이제 대화를 압축한다. 전에는 검사 대상 도구 호출이 모두 거부됐다. OpenTelemetry `tool_decision` 이벤트에서 빠지던 `classifier_category` 도 이제 들어간다.
 - **모델·제공자 설정 버그** — 세션 중간에 Vertex·Bedrock 으로 바꾸면 나던 "diagnostics: Extra inputs are not permitted" 에러를 고쳤다. gateway 가 `anthropic/claude-opus-4-1` 처럼 접두어를 붙여 모델 이름을 쓸 때 `/autocompact`·`/effort` 가 엉뚱한 모델에 저장되던 문제도 고쳤다.
@@ -32,12 +32,12 @@
 - **[Claude Tag] 14건 수정·개선** — Slack 응답 형식, 이미지 첨부, 권한, DM 안정성, 관리자 설정 UI 를 정비했다.
 - **[Code Review] 설정 재개** — GitHub 연결을 마치고 돌아오면 repository 선택 화면이 다시 열린다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"auto mode 모델 선택과 실행 방식 통일"** — 판정기 모델을 직접 고를 수 있게 하고, subagent·권한 모드 기본값을 실행 환경마다 맞췄다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -104,24 +104,3 @@
 - [Claude Tag] Claude Tag 관리자 설정에서 Claude 접근 권한을 Bundles, Connectors, Skills and plugins, Channels 네 탭으로 정리했다
 - [Claude Tag] 조직 설정의 Roles 페이지가 Claude Tag 채널 관리자용으로 만든 역할을 조직 자체 역할 아래 접힌 섹션에 묶어 보여주도록 바꿨다
 - [Code Review] GitHub 를 연결하러 나갔다 오면 Code Review 설정이 이어지지 않던 문제를 수정했다. 관리자 설정으로 돌아오면 repository 선택 화면이 다시 열린다
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. auto mode 판정기 모델을 Opus 로 고정
-- **파일**: `~/.claude/settings.json` (`env` 블록에 `CLAUDE_CODE_AUTO_MODE_MODEL` 추가)
-- **근거**: `autoMode.environment` 를 따로 설정해 auto mode 를 쓰고 있고, CLAUDE.md §5 에서 신뢰성 우선(Opus 기본)을 정해 두었다. 새 `CLAUDE_CODE_AUTO_MODE_MODEL` 로 클라이언트 쪽 판정기도 같은 기준의 모델에 맞춘다. 서버 쪽 판정기에는 적용되지 않는다는 점은 알아 둔다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. changelog 동기화 cron 의 `claude -p` 옵션 명시
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 안 동기화 스크립트(`claude -p --model opus` 를 부르는 부분)
-- **근거**: 이번 버전부터 `claude -p` 에서 fork subagent 가 기본으로 켜지고, 일부 조건에서 권한 모드 기본값이 `default` 로 바뀐다. 매일 08:00 에 무인으로 도는 작업이라 동작이 바뀌면 바로 알기 어렵다. `--permission-mode` 를 명시하고, 필요하면 `CLAUDE_CODE_FORK_SUBAGENT=0` 을 붙여 결과를 매번 같게 만든다.
-- **난이도**: ★★☆ (약 15분)
-
-### 3. `Idle compaction` 켜짐/꺼짐 결정
-- **파일**: `~/.claude/settings.json` (`/config` 의 `Idle compaction` 행에서 바꾸면 저장된다)
-- **근거**: `opus[1m]` 과 `xhigh` 로 긴 세션을 돌리는데, 쉬는 동안 자동 압축이 일어나면 작업 원칙·복명복창 같은 맥락이 요약 과정에서 흐려질 수 있다. 이번 버전에서 새로 생긴 토글로 직접 정하고, 압축 뒤 뜨는 안내 문구로 실제 동작을 한 번 확인한다.
-- **난이도**: ★☆☆ (약 5분)

@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (7건)
+## 신기능 (7건)
 - **`$.ui.selection()` mod API** — mod에서 fullscreen 모드로 마지막에 선택한 텍스트를 가져온다. 선택 영역이 transcript 한 줄 안에 있으면 그 줄 정보도 함께 준다.
 - **클라우드 세션 내장 `gh api`** — GitHub CLI가 없는 이미지에서도 `gh api`를 쓸 수 있다. 파일명·jq 필터·GitHub 오류에 섞인 제어 문자가 터미널로 새던 문제도 고쳤다.
 - **Ctrl+C로 지운 프롬프트 복구** — 빈 프롬프트에서 Up을 누르면 지운 초안이 돌아온다. 붙여넣은 텍스트와 이미지도 포함한다.
@@ -15,7 +15,7 @@
 - **agents view 단축키** — Ctrl+F로 이름으로 세션을 찾고, Alt+↑/↓로 그룹 사이를 이동한다. 이 둘과 rename은 `keybindings.json`에서 바꿀 수 있다.
 - **screen reader 모드 권한 모드 안내** — 계획을 승인하면 바뀐 permission mode를 읽어 준다. Shift+Tab으로 바꿀 때도 같다.
 
-## 🛠️ 개선/수정 (18건)
+## 개선/수정 (18건)
 - **응답 도중 API timeout 복구** — 비대화형 세션과 subagent는 받은 응답에서 이어서 진행한다. thinking만 있는 응답은 재시도한다.
 - **"Prompt is too long" 오류** — 마지막 응답의 토큰 사용량이 0으로 보고돼도 auto-compact가 정상 동작한다.
 - **`--resume` 안정성 묶음** — compaction이 복원한 파일 누락, 턴의 마지막 응답 미저장, 로드 중 파일이 다시 써져 transcript가 잘리는 문제, 2.1.286 이하 대화의 thinking 유실을 모두 고쳤다.
@@ -35,12 +35,12 @@
 - **`/autocompact` 모델별 저장** — 모델마다 auto-compact window 설정을 따로 기억한다.
 - **`claude project purge` → `claude purge`** — 이름이 바뀌었다. 옛 이름도 동작하며 안내를 출력한다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"끊겨도 이어지고, 빠져나갈 틈은 막는다"** — timeout·resume·compaction 복구로 세션 연속성을 높이고, hook·Bash 권한 검사의 우회 경로를 차단한 안정성·보안 릴리스다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -133,29 +133,3 @@
 - [Claude Tag] Claude가 읽기만 한 다른 채널의 관련 Slack 스레드도 따라가도록 개선. 그쪽 업데이트가 의존하는 대화에 전달된다
 - [Claude Tag] 채널 Configure 페이지 저장 오류 개선: 너무 긴 채널 지침은 줄이라고 안내하고, 접근 권한 상실로 거부된 저장은 더 이상 재시도를 권하지 않는다
 - 오래된 저장 설정만 읽고 `claude plugin test`가 mod를 원격에서 꺼졌다고 보고하던 문제 수정
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. `idle_prompt` 알림 hook 추가
-- **파일**: `~/.claude/settings.json`
-- **근거**: 지금은 `Stop` hook으로 "작업 완료" 알림만 받는다. 이번 버전에서 `idle_prompt`가 백그라운드 에이전트 실행 중에 잘못 뜨던 문제가 고쳐졌다. 이제 `Notification` hook(matcher `idle_prompt`)에 osascript 알림을 붙이면 "입력 대기 중"만 정확히 받는다. 확인 게이트·복명복창으로 응답이 자주 멈추는 작업 방식에 바로 도움이 된다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. `deploy-guard.sh`의 `bash -c` 우회 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전은 `bash -c` 안의 위험한 `rm` 우회와 PreToolUse hook 매칭 실패 시 건너뛰던 문제를 막았다. 하지만 내 hook이 `bash -c "git push origin feat/x"`나 `sh -c '...'`처럼 감싼 push를 잡는지는 hook 스크립트 자체에 달렸다. 감싼 명령 3~4개로 실제 차단되는지 테스트하고, 빠지면 정규식을 보강한다.
-- **난이도**: ★★☆ (약 20분)
-
-### 3. 치명 등급 리뷰에 `--max-findings` 기준 명시
-- **파일**: `~/.claude/CLAUDE.md` (§7.1 검증 등급)
-- **근거**: 치명 등급(인증·결제·삭제/마이그레이션)에서만 `/code-review`를 쓰는 규칙이 있다. 새 옵션 `--max-findings all`을 치명 등급 리뷰 기본값으로 적어 두면 지적이 기본 한도에 잘리지 않는다. 값이 다음 리뷰에도 유지되므로, 끝나면 `--max-findings default`로 되돌린다는 문구도 함께 적는다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 4. 체인지로그 cron의 `claude -p`에 `timeout` 씌우기
-- **파일**: `~/.claude/skills/claude-changelog-sync/` 안의 cron 실행 스크립트
-- **근거**: 매일 08:00 cron이 `claude -p --model opus`로 문서를 만든다. 이번 버전에서 `-p` 세션은 응답 도중 timeout이 나도 이어서 진행하고, `timeout`이 보내는 SIGTERM도 확실히 받는다. 호출을 `timeout 600 claude -p ...`로 감싸면 멈춘 프로세스가 다음 날까지 남지 않는다. 종료 코드 124를 로그에 남기도록 같이 고친다.
-- **난이도**: ★★☆ (약 15분)

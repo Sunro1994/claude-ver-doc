@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (12건)
+## 신기능 (12건)
 
 - **Claude Fable 5.1 (`claude-fable-5-1`)** — 새 기본 Fable 모델. 1M 컨텍스트, Mtok당 $10/$50, 캐시 읽기 $0.25/Mtok.
   - 단 Claude apps gateway 세션에서 `fable`·`best`는 당분간 Fable 5로 유지된다. 5.1을 쓰려면 `/model`에서 직접 고른다.
@@ -22,7 +22,7 @@
 - **[VSCode] Ungrouped 섹션 접기 토글**.
 - **[VSCode] 커맨드 메뉴에서 output style 선택** — 커스텀 스타일도 고를 수 있다.
 
-## 🛠️ 개선/수정 (92건)
+## 개선/수정 (92건)
 
 - **권한·보안 우회 차단** — 이번 버전에서 가장 무거운 묶음.
   - `permissions.ask` 규칙이 compound command·subshell 안에서 건너뛰어져 확인 없이 실행되던 문제 수정.
@@ -42,13 +42,13 @@
 - **`--add-dir` 네트워크 경로 거부** — UNC 공유·`/net/<host>` 자동마운트는 접근 전에 거부한다. Windows는 매핑된 드라이브 문자를 쓴다.
 - **[VSCode]** 서드파티 프로바이더에서 claude.ai 전용 기능이 노출되던 문제, 사용량 미터 공백, Remote Control 전역 토글 미적용, 스크린리더 오독 수정. "Delete session"은 "Archive session"으로 바뀌었다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 
 **"자동 승인의 구멍을 메운 버전"** — Fable 5.1과 서브에이전트 모델 강제가 눈에 띄지만, 실질은 subshell·리다이렉트·zsh 파싱 차이로 권한 검사를 빠져나가던 경로를 전부 닫은 보안 정비다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -156,29 +156,3 @@
 - [VSCode] 스크린리더 안내 수정 — 코드 펜스나 heading 앞의 제어 문자가 보이는 줄을 읽기에서 누락시키지 않고, heading을 가로지르는 굵게 표시 마커가 잘못 짝지어지지 않는다.
 - [VSCode] 액션 메뉴 변경 — 슬래시 커맨드를 인라인이 아니라 필터 가능한 "Slash commands" 다이얼로그에 나열하고, 선택하면 실행된다. MCP 서버 다이얼로그에도 같은 필터 박스가 추가됐다.
 - [VSCode] "Delete session"을 "Archive session"으로 변경 — 보관된 세션은 목록 하단의 접을 수 있는 "Archived sessions" 그룹으로 이동하며 Unarchive 액션을 제공한다.
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. 서브에이전트 Opus 강제를 설정으로 못박기
-- **파일**: `~/.claude/settings.json`
-- **근거**: CLAUDE.md §5의 "모든 subagent는 Opus로 지정한다"는 지금 문서상의 규칙일 뿐이라 스킬·플러그인이 자기 에이전트 정의에 다른 모델을 박아두면 그대로 새어나간다. 이번에 추가된 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`가 spawn별·에이전트 정의별 오버라이드를 전부 무시하므로, `env` 블록에 `CLAUDE_CODE_SUBAGENT_MODEL`을 `opus`로 두고 `..._FORCE`를 켜면 규칙이 harness 레벨에서 강제된다. `/team-onboarding` 같은 외부 스킬에도 예외 없이 적용된다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 2. `git push origin feat/*` 금지를 deny 규칙으로 이중 방어
-- **파일**: `~/.claude/settings.json` (`permissions.deny`), 기존 `~/.claude/hooks/deploy-guard.sh`는 그대로 둠
-- **근거**: 지금은 `deploy-guard.sh` hook 하나로만 작업 브랜치 push를 막고 있다. 이번 버전에서 `permissions.ask`/deny 규칙이 compound command와 subshell 안에서 건너뛰어지던 버그, 그리고 zsh가 다르게 파싱하는 `[[ ]]` 조건문이 자동 승인되던 버그가 함께 고쳐졌다. 즉 이제 `git push ... && ...` 같은 복합 명령에서도 권한 규칙을 신뢰할 수 있으므로, `Bash(git push origin feat/*)`·`Bash(git push origin fix/*)` deny를 추가해 hook 우회 경로를 한 겹 더 막는다. 2026-07-08 `feat/serverbuff-uid` 사고의 재발 방지책이다.
-- **난이도**: ★★☆ (약 15분 — 규칙 추가 후 실제 명령으로 차단 확인까지)
-
-### 3. 시간 표기를 한국 시간·24시간제로 고정
-- **파일**: `~/.claude/settings.json`
-- **근거**: 회고·보고서·문서 작성일을 자주 기록하는데 지금은 턴 종료 시각과 트랜스크립트 타임스탬프의 형식·시간대가 환경 기본값에 맡겨져 있다. 새로 추가된 `timeFormat`을 `24h`, `timeZone`을 `Asia/Seoul`로 지정하면 표기가 고정돼 로그를 나중에 볼 때 시차를 되짚을 필요가 없다.
-- **난이도**: ★☆☆ (약 5분)
-
-### 4. 작업 디렉토리 밖 파일 읽기 차단 켜기
-- **파일**: `~/.claude/settings.json` (`permissions.blockReadsOutsideWorkingDirectories`)
-- **근거**: EOS-H5·NeckGuard·agent-infra·Poplus 등 여러 저장소를 오가며 작업하고, CLAUDE.md §6은 배포 전 "개인 문서 포함" 여부를 직접 확인하라고 정하고 있다. 이번에 추가된 이 설정을 켜면 auto 모드에서 작업 디렉토리 밖 파일을 읽으려 할 때 애초에 차단되므로, `~/Documents` 같은 영역이 대화에 딸려 들어오는 경로가 사라진다. 여러 프로젝트를 한 세션에서 봐야 할 때는 `/add-dir`로 명시적으로 추가하면 된다 — 이번 버전에서 현재 작업 디렉토리 하위를 거부하던 `/add-dir` 버그도 함께 고쳐졌다.
-- **난이도**: ★★☆ (약 10분 — 켠 뒤 실제 다중 저장소 작업으로 마찰 정도 확인)

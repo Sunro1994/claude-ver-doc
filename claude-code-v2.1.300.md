@@ -4,9 +4,9 @@
 
 ---
 
-# 📋 요약본
+# 요약본
 
-## 🎉 신기능 (12건)
+## 신기능 (12건)
 - **mod 프롬프트 `virtualText`** — 입력창 안에 글자를 띄우는 기능. 이 글자는 작성 중인 내용(draft)에도, 전송되는 프롬프트에도 들어가지 않는다.
 - **OpenTelemetry 캐시 쓰기 구분** — `api_request` 이벤트에 `cache_creation_5m_tokens`·`cache_creation_1h_tokens`가 추가됐다. 캐시 쓰기를 유지 시간(5분/1시간)별로 따로 집계한다.
 - **mod `$.ui.view({ agentId })`** — 요청하면 메인 화면에 특정 에이전트의 대화 기록을 보여준다. `$.ui.view({})`를 호출하면 원래 화면으로 돌아간다.
@@ -21,7 +21,7 @@
 - **[Claude Tag] Allow once / Deny 카드** — 승인이 필요한 커넥터 작업을 거절하지 않고, Slack 스레드에 나에게만 보이는 승인 카드를 띄워 묻는다. 다른 사람에게는 "승인 대기 중"으로만 보인다.
 - **[Claude Tag] Slack 음성 클립** — Slack이 만든 받아쓰기(transcript)가 있으면 Claude가 그 내용을 읽는다.
 
-## 🛠️ 개선/수정 (16건)
+## 개선/수정 (16건)
 - **hook `updatedInput` 검증 강화** — PreToolUse·PermissionRequest hook이 돌려준 `updatedInput`을 Claude가 직접 만든 입력과 똑같이 검사한다. 모르는 키는 버리고, 도구가 거부하는 입력이면 호출 자체를 막는다.
 - **SessionEnd hook 누락 수정** — 백그라운드 명령이 돌고 있을 때 종료하면 SessionEnd hook이 실행되지 않던 문제를 고쳤다.
 - **종료 시 백그라운드 명령 강제 종료** — 멈추라고 요청한 뒤 1.5초가 지나도 살아 있는 명령은 강제로 끈다.
@@ -39,12 +39,12 @@
 - **클라우드 세션 안정화** — policy를 못 읽을 때 턴마다 5분씩 멈추던 문제, 재시작 뒤 이미 답한 메시지를 다시 실행하던 문제, 차단 원인을 잘못 안내하던 문제를 고쳤다.
 - **`claude remote-control --sandbox`/`--no-sandbox` 제거** — 원래 아무 효과가 없던 플래그다. 넘기면 에러로 종료한다. sandbox를 쓰려면 settings의 `sandbox.enabled`를 쓴다.
 
-## 🔑 이번 버전의 핵심 키워드
+## 이번 버전의 핵심 키워드
 **"mod 확장과 hook 신뢰성"** — mod API를 넓히고, hook·worktree·resume의 빈틈을 대거 메운 안정화 릴리스다.
 
 ---
 
-# 📜 원문 (한글 번역본)
+# 원문 (한글 번역본)
 
 > 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
 
@@ -136,24 +136,3 @@
 - [Claude Tag] 관리자가 Slack 채널에 붙인 access bundle이 그 채널이 Slack Connect 채널이 된 뒤에도 계속 적용되도록 변경. 떼었다 다시 붙일 필요 없음
 - [Code Review] GitHub 조직 멤버십이 비공개인 쓰기 권한 사용자의 `@claude review` 댓글을 Code Review가 무시하던 문제 수정. 이제 그 댓글로도 리뷰가 시작됨
 - [Code Review] Code Review의 "paused for this repository" 댓글이 관리자를 Code Review 설정으로 보내던 문제 수정. 이제 누가 해결할 수 있는지 알려주고 Git providers 페이지로 연결함
-
----
-
-## 🎯 챌린지
-
-이번 버전에서 내 환경에 적용해볼 만한 항목입니다.
-
-### 1. deploy-guard hook 출력 형식 점검
-- **파일**: `~/.claude/hooks/deploy-guard.sh`
-- **근거**: 이번 버전부터 PreToolUse hook이 돌려주는 `updatedInput`을 엄격하게 검사한다. 모르는 키는 버리고, 도구가 거부하는 입력이면 호출을 막는다. 이 hook이 JSON으로 입력을 고쳐 쓰고 있다면 동작이 바뀔 수 있다. 스크립트 출력 부분을 확인하고, 실제로 `git push origin feat/test` 차단이 여전히 되는지 확인한다(exit 2 차단만 쓰면 영향 없음).
-- **난이도**: ★☆☆ (약 10분)
-
-### 2. transcript 보관 기간 재검토
-- **파일**: `~/.claude/settings.json` (`cleanupPeriodDays`)
-- **근거**: 이번 버전부터 로컬 transcript에 API 요청마다 시스템 프롬프트, 도구 목록, 파라미터까지 저장한다. 현재 시스템 프롬프트에는 `autoMode.environment`(GCP 프로젝트 ID 등)와 CLAUDE.md 전문이 들어간다. 그래서 `~/.claude/projects/` 용량과 민감도가 함께 커진다. 지금 값은 30일이다. 필요한 만큼으로 줄이고 현재 디렉터리 크기를 확인한다.
-- **난이도**: ★☆☆ (약 10분)
-
-### 3. SessionEnd 종료 알림 hook 추가
-- **파일**: `~/.claude/settings.json` (`hooks.SessionEnd`)
-- **근거**: 지금 쓰는 `Stop` hook은 턴이 끝날 때마다 울린다. 그래서 세션이 완전히 끝났는지는 따로 알 수 없다. 이번 버전에서 백그라운드 명령이 돌고 있을 때 종료하면 SessionEnd가 빠지던 문제를 고쳤고, 백그라운드 명령도 1.5초 뒤 강제 종료된다. 이제 SessionEnd를 믿고 쓸 수 있다. 기존 `osascript` 알림과 같은 방식으로 "세션 종료" 알림을 추가한다.
-- **난이도**: ★☆☆ (약 10분)
