@@ -12,7 +12,7 @@
 | Antigravity | CLI | `agy-cli-v<버전>.md`, `agy-model-<이름>.md` |
 | Antigravity | 앱 | `agy-app-v<버전>.md` |
 
-글은 `~/.claude/skills/claude-changelog-sync/daily-sync.sh` 가 매일 08:00 만들고 push 한다.
+글은 `~/.claude/skills/claude-changelog-sync/daily-sync.sh` 가 매일 10:00 만들고 push 한다.
 
 ## 구성
 
