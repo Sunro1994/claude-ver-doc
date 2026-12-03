@@ -1,0 +1,348 @@
+# Claude Code v2.1.333
+
+> 배포일: 2026-12-01
+> 작성일: 2026-12-03
+
+---
+
+# 요약본
+
+## 신기능 (14건)
+- **`/code-review`의 REVIEW.md 지원** — 로컬 리뷰가 저장소 기본 브랜치 루트에 있는 REVIEW.md를 따른다.
+- **워크플로 에이전트 개별 중지** — 워크플로에서 실행 중인 에이전트 하나만 멈추고 나머지는 계속 돌릴 수 있다.
+- **Gateway 지출 한도 에러 코드** — 사용자 지출 한도에 도달하면 429 응답에 `error.details.error_code: spend_limit_reached`를 담는다.
+- **`/plugin` Built-in 탭** — 내장 플러그인을 그룹별로 쉬운 이름으로 보여 준다. 조직 설정이 켜거나 끈 상태로 고정한 플러그인도 표시한다.
+- **`claude plugin validate` 강화** — 다음 정보를 보여 준다.
+  - 플러그인·마켓플레이스 파일에 적힌 명령과 서버를 `Runs` 목록으로 표시한다.
+  - `--json` 출력에 mod가 등록하는 이름을 넣고, 다른 이름도 등록할 수 있는 호출에는 표시를 단다.
+- **mod 세션 제어 API** — 턴과 턴 사이에 대화를 이어받기·초기화·분기·되감기하는 `$.session.load`를 추가했다.
+  - `/resume`·`/clear`·`/branch`·`/rewind` 때 발생하는 `session.load` 이벤트는 mod가 막을 수 있다.
+  - 세션 상태(바쁨·대기·유휴)를 알리는 `session.state` 이벤트와, 다른 세션 기록을 읽는 `$.session.messages({ id })`를 추가했다.
+- **mod UI 확장** — mod가 화면에 그릴 수 있는 범위를 넓혔다.
+  - 다른 mod가 감싸거나 바꿀 수 있는 컴포넌트를 그리는 `$.ui.render`를 추가했다.
+  - 그릴 위치로 `Ask`(권한 프롬프트 위)와 `Placeholder`(빈 프롬프트의 예시 문구)를 추가했다.
+  - 키 입력을 가로채는 `ui.key`, 슬래시 메뉴 라벨을 그리는 `CommandRow`를 추가했다.
+  - `$.ui.toast`에 `place`·`key`·`priority` 옵션을, `$.ui.open`에 `wait` 옵션을 추가했다.
+- **mod 파일·저장소 compare-and-set** — 읽은 버전 그대로일 때만 쓰거나 지운다.
+  - `$.fs.stat`가 `version`을 돌려주고, `$.fs.write`·`$.fs.remove`가 `ifVersion`을 받는다. `$.store`도 같다.
+  - `$.fs.remove`·`$.fs.rename`·`$.fs.copy`와 바이트 쓰기를 추가했다.
+- **mod 모델 API** — 답변을 쓰이는 대로 조각씩 받는 `$.model.stream`을 추가했다. `$.model.complete`는 JSON 답변용 `schema`와 확장 사고용 `thinking`을 받는다.
+- **mod HTTP·프로세스 API** — 응답 본문을 도착하는 대로 읽는 `$.http.stream`을 추가했다.
+  - `$.http.fetch`는 `{ base64 }` 본문, `timeoutMs`(최대 10분), `redirect: "manual"`을 받는다.
+  - `$.process`에 `terminal`·`sandbox` 옵션을 추가했다.
+- **mod 도구 속성** — `$.tool.register`로 등록한 도구에 읽기 전용, 동시 실행 안전, 파괴적 동작 같은 속성을 붙인다. `tool.run` 답변은 `content`·`isEnd`를 담을 수 있다.
+- **mod OpenTelemetry 이벤트** — mod가 자기 기록을 `claude_code.plugin_event`로 OpenTelemetry 수집기에 보낼 수 있다.
+- **mod 상태 값 확장** — `$.state.set`에 `lasts: "transcript"`를 추가했다. 값이 이어받기·포크·되감기·압축 뒤에도 남는다.
+  - `plugin: "engine"` 아래에 권한 모드·규칙, MCP 서버, 터미널 포커스, 로드된 플러그인을 읽기 전용 값으로 둔다.
+- **[VSCode] 새 기능** — 새 패널 디자인을 써 볼 수 있는 `claudeCode.newLook` 설정을 추가했다.
+  - 다른 세션이 보류한 메시지에 거부·전달·항상 전달 버튼을 추가했다.
+  - 대체(fallback) 모델이 답하면 대화에 알림을 표시한다.
+
+## 개선/수정 (16건)
+- **멈춤(hang) 대기 시간 단축** — 응답 없는 작업을 오래 기다리지 않는다.
+  - `git status`가 느리면 30초 뒤 진행한다.
+  - 토큰 수 요청과 HTTP MCP 호출이 10분 또는 5분씩 멈추던 문제를 고쳤다.
+  - 언어 서버가 응답하지 않으면 60초 뒤 포기한다.
+  - `!` 명령이 표준 입력을 기다리며 10분간 멈추던 문제를 고쳤다.
+- **`claude -p` 출력 유실 수정** — 파이프로 받는 쪽이 느려도 출력 끝부분을 잃지 않는다. 최대 30초 기다리고, 못 읽은 출력이 남으면 경고한다.
+- **메모리·CPU 폭증 수정** — 다음 경우에 메모리가 늘거나 CPU가 치솟던 문제를 고쳤다.
+  - Linux에서 파일을 대량으로 만들고 지울 때.
+  - OpenTelemetry 내용 로깅이 켜져 있을 때.
+  - 워크플로가 빠르게 반복해 로그를 남길 때.
+  - 큰 이미지 여러 장을 동시에 읽을 때.
+  - hook이나 언어 서버가 출력을 쉬지 않고 쏟아낼 때.
+- **`asyncRewake` 무한 루프 차단** — Claude를 깨우는 동작이 연속 8회에 이르면 멈춘다. 횟수는 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`로 바꾼다.
+- **`/rewind` 파일 삭제 버그 수정** — 편집이 실패한 뒤 복구된 파일을 `/rewind`가 지우지 않는다.
+- **UTF-16LE 파일 보호** — 바이트 수가 홀수인 UTF-16LE 파일은 Edit와 NotebookEdit가 수정을 거부한다. 전에는 마지막 바이트가 몰래 사라졌다.
+- **ctrl+r 한글 검색 수정** — 분해형으로 저장된 한글·가나·악센트 문자(macOS 파일 이름 등)를 기록 검색에서 찾는다.
+- **SDK 세션 백그라운드 정리** — 호스트가 사라지고 실행 중인 subagent가 없으면 백그라운드 명령·모니터·깨우기를 끝낸다. `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`으로 끈다.
+- **`--allowedTools`·`--tools` 입력 형식 변경** — 목록을 여러 값으로 나눠 주면 실행이 멈추는 경우가 있다. `"Read,Edit,Write"`처럼 값 하나로 준다.
+- **압축(compaction) 뒤 재첨부 중단** — 업로드 파일·다운로드·저장된 도구 결과를 압축 뒤 다시 붙이지 않는다. 필요하면 Claude가 다시 읽는다.
+- **내장 플러그인 분리** — 터미널 진행 바, `/radio`, 스피너 팁·문구, 탭 제목 표시를 내장 플러그인으로 옮겼다. `/plugin`에서 끌 수 있다.
+- **`/compact` 출력 경로 변경** — `/compact` 출력이 `compaction` 경로(door)로 `session.append`에 들어간다. `command` 경로에서 이 출력을 잡던 mod는 동작하지 않는다.
+- **macOS 검색 범위 제한** — 상위 폴더에서 검색할 때 `find`·`grep`·Grep·Glob이 `~/Library/Containers`와 `~/Library/Group Containers`를 건너뛴다.
+- **Artifact 업로드 한도 상향** — 첨부 파일 한도를 20 MiB → 32 MiB로 올렸다.
+- **[VSCode] 대규모 안정화** — 성능, 스크린리더 지원, 입력 손실, 대화 표시, 로그인 유지, diff 처리의 문제를 다수 고쳤다.
+- **Windows 수정** — 다음 문제를 고쳤다.
+  - 감시하던 폴더가 지워진 뒤 유휴 세션이 CPU 코어 하나를 꽉 채우던 문제.
+  - 네트워크·가상 드라이브 루트에서 도구 호출이 거부되던 문제.
+  - 일부 보안 소프트웨어가 있는 PC에서 충돌하던 문제.
+  - 이미지 붙여넣기가 느리던 문제.
+
+## 이번 버전의 핵심 키워드
+**"mod 플랫폼 대확장과 멈춤·메모리 문제 일소"** — mod API를 세션·UI·파일·모델·HTTP 전반으로 넓히고, 오래 멈추던 대기와 메모리 폭증을 대거 걷어낸 버전이다.
+
+---
+
+# 원문 (한글 번역본)
+
+> 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
+
+- `/code-review`에 REVIEW.md 지원 추가: 로컬 리뷰가 저장소 기본 브랜치의 루트 REVIEW.md를 따른다
+- Claude가 워크플로에서 실행 중인 에이전트 하나만 멈추고 나머지는 계속 실행하는 기능 추가
+- Gateway: 사용자 지출 한도 도달 시 429 응답에 `error.details.error_code: spend_limit_reached` 추가
+- 느린 PowerShell 파서가 재시도 시작 전에 멈추도록 해 둘이 동시에 실행되지 않게 하는 `CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP=1` 추가
+- 다른 세션에서 보류된 메시지가 응답 없이 만료되면 알림 추가
+- Self-hosted runner: 새 Claude Code 프로세스가 이어받은 subagent에, 어떤 runner든, 이전에 push하지 않은 파일 변경이 사라졌을 수 있다는 1회성 알림 추가
+- `claude plugin validate`에 플러그인·마켓플레이스 자체 파일이 지정하는 명령과 서버를 보여 주는 `Runs` 목록 추가
+- `/plugin`에 내장 플러그인을 그룹별로 쉬운 이름으로 나열하고, 조직 설정이 켜짐/꺼짐으로 고정한 것을 표시하는 Built-in 탭 추가
+- 모든 mod가 자체 기록을 `claude_code.plugin_event`로 OpenTelemetry 수집기에 보내는 기능 추가
+- `claude plugin validate --json`에 mod가 등록하는 이름 추가, 다른 이름을 등록할 수 있는 호출에 표시
+- mod용 `$.prompt.submit`에 `consent`, `next.origin.isByPerson` 추가: 사용자의 버튼 누름·입력한 명령·답변에 응답해 보낸 프롬프트는 사용자가 시작한 턴으로 친다
+- mod용 `$.prompt.submit`에 `wait: false` 추가: 프롬프트가 턴 종료를 기다리지 않고 실행 중인 턴의 다음 단계에 들어간다
+- mod가 명령의 슬래시 메뉴 라벨을 그릴 수 있는 `CommandRow` 추가
+- Claude Code가 스스로 재시작할 때(/tui 등) mod에 `session.end` 추가, mod 플러그인을 끄거나 제거할 때는 새 이유 `unload`로 발생
+- `$.state.set`에 `lasts: "transcript"` 추가: mod 값이 이어받기·포크 시 돌아오고, 되감기를 따르며, 압축 후에도 유지된다
+- mod가 이름 붙인 행의 그리기 추가: 터미널이 행 이름으로 `ui.render`를 발생시키고, 그리는 mod가 없으면 텍스트를 흐린 한 줄로 표시한다
+- mod가 `$.session.append`로 덧붙이는 행에 `name`과 `data` 추가, `$.session.messages({ name })`로 다시 읽음. 이름 붙은 행은 내용이 없어도 된다
+- 다른 mod가 감싸거나 스타일을 바꾸거나 대체할 수 있는 컴포넌트를 그리는 `$.ui.render` 추가
+- mod용 `$.process`에 `terminal`·`sandbox` 옵션 추가
+- mod용으로 응답 본문을 도착하는 대로 읽는 `$.http.stream`, `$.http.fetch`의 `{ base64 }` 요청 본문, `$.http.fetch`의 `timeoutMs`(최대 10분)와 `redirect: "manual"` 추가
+- mod의 `$.command.register`, `$.tool.register`, `$.agent.register` 호출 반환값에 `dispose()` 추가
+- 터미널 세션의 mod용으로 `$.session.messages({ id })`로 프로젝트의 다른 저장된 세션을 읽는 기능 추가
+- mod가 실행 중인 세션의 마지막 압축 이후 행을 각각의 핸들과 함께 읽는 `$.session.messages({ id })` 추가
+- mod가 도구 권한 프롬프트 위에 그려 설명할 수 있는 `Ask` render site 추가, `AskUserQuestion` render props에 `tool_use_id` 추가
+- mod가 턴 사이에 대화를 이어받기·초기화·분기·되감기하는 `$.session.load` 추가
+- mod가 거부할 수 있는 `/resume`, `/clear`, `/branch`, `/rewind`용 `session.load` 이벤트 추가. `*` 또는 `session.*` hook이 이제 이를 받는다
+- mod용 `session.state` 이벤트(busy, waiting, idle) 추가, `$.session.info()`에 `state` 추가. 기존 `*`·`session.*` hook이 이를 받기 시작한다
+- mod Button 단축키로 "/"나 "?" 같은 구두점 문자 추가
+- `ui.key` mod 이벤트 추가: 터미널에서 이를 지정한 hook이 프롬프트·패널·프롬프트 위에서 눌린 키를 넘기거나 가져가거나, 편집·이동 동작으로 바꿀 수 있다
+- mod 파일 compare-and-set 추가: `$.fs.stat`가 `version`을 반환하고, `$.fs.write`와 `$.fs.remove`가 `ifVersion`을 받는다
+- mod용 `$.fs.remove`, `$.fs.rename`, `$.fs.copy`와 `$.fs.write`의 바이트 쓰기 추가
+- mod `$.store`에 compare-and-set 추가: 키를 버전과 함께 읽고, `ifVersion`으로 `set`·`delete`해 키가 그 버전일 때만 동작한다
+- `$.tool.register`로 등록하는 도구에 속성 추가: 읽기 전용, 동시 실행 안전, 파괴적, 코드 실행, 검색 힌트, 사용 시점 설명, 표시 제목
+- mod `tool.run` 답변에 `content`·`isEnd` 추가: 도구 호출에 대해 Claude에게 텍스트·이미지 블록을 주고 그 뒤 턴을 끝낸다
+- mod가 빈 프롬프트의 흐린 예시 줄을 정하는 `Placeholder` render site 추가, `/plugin`에 "Try …" 예시를 끄는 "Example prompts" 스위치 추가
+- mod의 `$.session.usage()`와 `session.measure`에 `promptCache` 추가: 프롬프트 캐시가 따뜻한지, 언제 만료되는지, 마지막 미스 이유
+- mod용 `$.model.stream` 추가: 모델 완성 결과를 쓰이는 대로 조각씩 읽는다
+- mod `$.model.complete` 호출에 JSON 답변용 `schema`와 확장 사고용 `thinking` 추가. 결과에 답한 모델 이름이 포함된다
+- mod용 `$.session.waitUntil` 추가: `claude -p`와 SDK 실행이 종료 시 mod가 등록한 작업을 최대 30초 기다린다
+- mod 자체 `$` 호출의 `next.origin`에 `pluginId`와 해당 시 `isOfficial` 추가. origin을 정확히 비교하는 mod 테스트는 새 필드가 필요하다
+- mod용 `plugin: "engine"` 아래 읽기 전용 `$.state` 값 추가: 권한 모드·규칙, MCP 서버, 터미널 포커스
+- mod용 `plugin: "engine"` 아래 읽기 전용 `$.state` 값 추가: 로드된 플러그인
+- `$.ui.toast`에 `place`, `key`, `priority` 옵션 추가: mod가 알림 바의 한 줄을 유지·교체·제거할 수 있다
+- mod용 `$.ui.open`에 `wait` 추가: 패널이 닫힐 때 `$.ui.close`에 넘긴 `value`로 호출이 끝난다
+- mod가 제공하는 명사(noun)에 스트리밍 메서드 추가: `async function*`로 작성하고, 기본값 없는 두 번째 매개변수에 `{ signal }`이 전달된다
+- mod 명사 이벤트의 `next.origin`에 `agentId`와 `tool_use_id` 추가: hook이 어느 subagent·도구 호출이 요청했는지 구분할 수 있다
+- `/plugin`에 mod가 제공하는 명사를 호출하는 mod를 나열하는 `Used by` 행 추가
+- macOS·Linux에서 `claude -p`가 읽는 쪽이 느릴 때 성공한 실행의 파이프 출력 끝을 잃던 문제 수정. 최대 30초 기다리고 읽지 않은 출력이 있으면 경고한다
+- `git status`가 매우 느리거나 멈출 때 첫 프롬프트·subagent·`-p`가 최대 10분 기다리던 문제 수정. 30초 뒤 진행한다
+- 토큰 수 요청에 응답이 없을 때 큰 파일 읽기, 큰 MCP 결과, `@` 멘션, `/context`가 10분 이상 멈추던 문제 수정
+- GET 스트림을 제공하지 않는 HTTP MCP 서버에서 서버나 프록시가 응답 없이 스트림을 닫은 뒤 도구 호출이 최대 5분 멈추던 문제 수정
+- Linux에서 빌드 등 명령이 저장소에 파일을 대량 생성·삭제할 때 메모리가 기가바이트 단위로 늘고 CPU가 100%에 머물던 문제 수정
+- `--model default` 또는 차단된 `--model sonnet`이 계정에 없는 모델로 해석됐을 때 `/background`나 깨우기 후 백그라운드 세션이 모델 오류로 실패하던 문제 수정
+- 시작 중 종료하거나 응답하지 않는 플러그인 언어 서버에서 턴이 멈추던 문제 수정: 종료 시 즉시 호출을 실패시키고, 응답 없는 서버는 기본 60초 뒤 포기한다
+- 클라우드·headless 세션에서 표준 입력을 읽는 `!` 명령이 10분간 멈추던 문제 수정
+- 코드 2로 빠르게 종료를 반복하는 `asyncRewake` hook이 Claude를 무한히 깨우던 문제 수정. 연속 8회 후 멈춘다(`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`로 변경)
+- `sandbox.failIfUnavailable`이 설정되고 sandbox를 시작할 수 없을 때 전체 화면 모드에서 메시지 없이 종료하고 백그라운드 세션이 이유를 표시하지 않던 문제 수정
+- Stop 뒤에 백그라운드 알림이 대기 중인 상태로 원격 세션이 재시작되면 멈춘 답변이 다시 실행되던 문제, 재시작 중 멈춘 메시지를 Claude가 보지 못하던 문제 수정
+- 명령이 여러 줄이거나 경로를 따옴표로 감쌌거나 `--input`을 쓴 경우 `gh api`로 연 PR이 PR 수와 세션 링크에서 빠지던 문제 수정
+- 모델 fallback 뒤 subagent가 hook과 셸 명령에 메인 대화의 effort 수준을 보고하던 문제 수정
+- subagent 자체 MCP 서버가 같은 이름의 다른 MCP 서버 도구 설명을 받던 문제 수정
+- 서버가 HTTP 400 인증서 페이지로 응답할 때 갱신·추가한 mTLS 클라이언트 인증서가 모델 요청에 반영되지 않던 문제 수정. 인증서 오류가 확인할 사항을 알려 준다
+- `/model`과 SDK 모델 전환이 API의 첫 "overloaded" 응답에 실패하던 문제 수정: 모델 확인을 최대 2.5초 재시도한다
+- 저장된 프롬프트나 답변이 없는 세션에서 `CLAUDE_CODE_RESUME_INTERRUPTED_TURN`이 아무도 요청하지 않은 요청을 Claude에게 보내던 문제 수정
+- 시간 제한·취소·종료로 멈춘 `awsAuthRefresh` 또는 `gcpAuthRefresh` 로그인이 완료된 로그인으로 취급되던 문제 수정
+- 편집 실패 후 나중에 복구된, 없던 파일을 `/rewind`가 삭제하던 문제 수정
+- Code 탭 세션이 재시작 후 이미 빠져나온 worktree로 돌아가던 문제 수정
+- zip 파일에서 로드한 플러그인의 SessionEnd hook이 종료 시 "Plugin directory does not exist"로 실패하던 문제 수정
+- 도구 실행 중 Esc를 누르면 대기 메시지가 중단된 도구의 결과 없이 전송되던 문제 수정
+- 두 세션이 동시에 마켓플레이스를 내려받을 때 추가·업데이트가 실패하거나 마켓플레이스가 제거되거나 불완전하게 남던 문제 수정
+- WSL·Windows에서 클립보드가 응답하지 않을 때 프롬프트가 "Pasting…"에 머물고 Enter를 무시하던 문제 수정
+- Windows: 감시하던 폴더가 삭제된 뒤 유휴 세션이 CPU 코어 하나를 다 쓰던 문제 수정
+- Windows: 일부 네트워크·가상 드라이브 루트에서 도구 호출이 거부되던 문제 수정
+- Claude Desktop의 읽기 전용 사이드 채팅(WSL 세션 등)이 언어 설정을 무시하던 문제 수정
+- Remote Control: 이벤트 스트림이 새 자격 증명을 계속 거부할 때 CPU 사용이 높던 문제, 실행 중 세션이 재연결된 뒤 다른 기기의 Stop이 두 번 적용되던 문제 수정
+- 긴 세션에서 전체 화면 모드 밖 터미널 스크롤백 줄이 사라지던 문제, Windows나 동작 줄이기 설정에서 높은 권한 프롬프트 위의 줄이 사라지던 문제 수정
+- Claude Desktop Code 탭의 subagent에 앱이 거부하는 작업 목록·마무리 도구가 제공되던 문제 수정
+- 데스크톱 앱 Code 탭에서 Claude가 명령으로 폴더를 바꾼 뒤 @-멘션이 잘못된 파일을 붙이거나 아무것도 붙이지 않던 문제 수정
+- 데스크톱 앱 Code 탭의 plan 모드에서 Rewind 후 계획이 사라지던 문제 수정
+- 같은 폴더의 감시 파일 여러 개가 시작 시 없었을 때 `FileChanged` hook이 한 파일에만 발생하던 문제 수정
+- 목록 세션이 매우 긴 프롬프트로 시작됐을 때 에이전트 뷰의 타이핑이 느리던 문제 수정
+- 파일 감시로 인한 높은 CPU 사용 수정: 파일을 볼 수 없을 때의 유휴 세션, 시작 후 생성된 폴더나 바쁜 폴더의 없는 경로에 대한 `FileChanged` hook
+- 스크린리더 모드에서 에이전트 뷰의 음성 받아쓰기가 입력 줄을 계속 다시 그리던 문제 수정
+- `--plugin-dir` mod 폴더에 코드나 JSON이 아닌 빌드 파일이 많을 때 CPU 사용이 높던 문제 수정
+- `claude -p`의 hook, MCP 서버, 언어 서버가 큰 출력이나 알림을 쉬지 않고 출력할 때 메모리가 끝없이 늘던 문제 수정
+- 읽거나 쓸 수 없는 에이전트 팀 받은편지함 문제 수정: 쓰기 중 메시지 유실, 팀원이 턴을 끝없이 반복
+- WSL에서 Windows용 패키지 Claude Desktop과 함께 `claude mcp add-from-claude-desktop`이 서버를 못 찾거나 오래된 서버를 찾던 문제 수정
+- 빠른 루프로 로그를 남기는 워크플로 스크립트가 기가바이트 메모리를 쓰던 문제 수정
+- OpenTelemetry 내용 로깅이 켜진 긴 세션에서, 특히 수집기가 느리거나 다운됐을 때 메모리가 기가바이트 단위로 늘던 문제 수정
+- 세션이 유휴 상태이거나 긴 명령을 실행하는 동안 언어 서버가 진단을 다시 게시할 때 메모리가 늘고 다음 턴에 멈추던 문제 수정
+- IDE 진단이 수천 개인 파일을 편집한 뒤 Ctrl+O로 transcript를 열 때 멈추고 메모리를 많이 쓰던 문제 수정
+- CLI가 잠시 멈추거나 받아쓰기 중 Space를 누르면 받아쓰기가 시작되지 않거나 프롬프트를 보내거나 말한 내용을 잃던 문제 수정
+- `!` 모드에서 탭 모드·자동 전송 받아쓰기가 받아쓴 말을 곧바로 셸 명령으로 실행하던 문제 수정
+- 좁은 터미널에서 모델 은퇴 경고가 잘리던 문제, 높은 터미널에서 Ctrl+O 반복 후 전체 화면 상단이 비어 있던 문제 수정
+- 백그라운드 실행 중 터미널이나 출력 파이프가 사라지면 `claude remote-control`이 충돌하고 컴퓨터가 온라인으로 표시되던 문제 수정
+- `/compact` 후 클라우드 세션이 마지막 상태와 한 줄 요약을 잃던 문제 수정
+- Windows 줄바꿈을 쓰는 rules, skills, commands, agents, output styles의 헤더(paths, name)에 따옴표 없는 콜론이나 glob이 있으면 무시되던 문제 수정 (anthropics/claude-code#80890)
+- 바이트 수가 홀수인 UTF-16LE 파일의 마지막 바이트를 Edit가 조용히 버리던 문제 수정: Edit와 NotebookEdit가 이런 파일을 거부한다 (anthropics/claude-code#105747)
+- mod의 `session.compact` hook이 자동 압축을 대체한 뒤 턴이 끝날 때까지 스피너가 "Running SessionStart hooks…"에 머물던 문제 수정 (anthropics/claude-code#106462)
+- 긴 명령이나 MCP 호출 실행 중 팀원 화면이 비던 문제 수정
+- 연결된 작업을 한꺼번에 많이 삭제하면 삭제된 작업이 되살아나던 문제 수정
+- 커스텀 헤더가 없는 서버에서, 백그라운드 subagent가 작업을 기다리는 중 세션을 백그라운드로 옮기면 원격 MCP 도구가 두 번 실행되던 문제 수정
+- 일부 "Always allow" 규칙을 설정 파일에 저장하지 못했을 때 데스크톱 앱과 다른 SDK 호스트에 알리지 않던 문제 수정
+- Google Cloud Agent Platform의 Claude Desktop 세션에 자격 증명이 없을 때 macOS가 로컬 네트워크 기기 찾기 권한을 묻던 문제 수정. `GCE_METADATA_HOST`에 지정한 서버는 계속 사용한다
+- 클라우드 세션에서 늦은 권한 응답으로 호출을 건너뛰었을 때 Claude가 읽기 전용 MCP 도구가 아무것도 반환하지 않았다고 보고하던 문제 수정
+- 매우 큰 이미지 여러 장을 동시에 읽을 때 메모리 사용이 높던 문제 수정
+- Claude 작업 중 입력한 프롬프트 대부분이 전송 전에 Claude Code가 종료되면 기록에서 사라지던 문제 수정
+- 실행 중인 워크플로 에이전트에 메시지를 보내면 워크플로 밖에서 두 번째 복사본이 시작되던 문제 수정
+- Windows: `/desktop`과 `claude --desktop`이 가끔 창을 보이지 않고 Claude Desktop을 시작하던 문제 수정
+- SendMessage가 에이전트 팀에 대해 Claude를 오도하던 문제 수정: 바쁜 팀원이나 리드는 턴이 끝날 때 메시지를 읽고, 팀원이 없는 리드에게는 `main`으로 보내야 한다
+- 세션 간 메시지 전송 시 일부 클라우드 세션이 오프라인 Remote Control 세션으로 나열되던 문제 수정
+- 짧은 서비스 중단 중 클라우드·Remote Control 세션으로 보낸 일부 메시지가 실패하던 문제 수정: 최대 1분 기다렸다 재시도한다
+- 일부 프록시 뒤에서 스트리밍 응답이 압축 해제 오류로 끝나던 문제 수정
+- 일부 보안 소프트웨어를 실행하는 Windows 기기에서 충돌하던 문제 수정
+- Google Cloud 자격 증명 실행 파일이 없거나 종료될 때 Google Cloud Agent Platform 요청이 멈추던 문제 수정
+- 새 artifact에 대한 질문에 답한 뒤 Claude가 어떤 디자인 시스템을 쓸지 같은 질문을 더 하던 문제 수정
+- 활성화한 플러그인 중 빠진 것이 없는데도 클라우드 세션이 플러그인 마켓플레이스를 가져오지 못했다고 경고하던 문제 수정
+- Read 거부 규칙이 설정된 상태에서 Grep이 많은 파일과 일치할 때 멈추던 문제 수정
+- 이미지나 PDF에 관한 gateway의 400 오류가 요청 전체를 인용할 때 멈추던 문제 수정
+- 로컬·SSH·WSL 세션에서 `/goal` 후 데스크톱 앱 Code 탭이 유휴 상태처럼 보이던 문제 수정
+- Claude가 유휴 상태일 때 백그라운드 명령이나 에이전트가 끝나면 새로고침 전까지 Claude Desktop Code 탭에 알림이 없던 문제 수정
+- git 요약이 플래그 값이나 구두점을 병합된 브랜치로 표기하던 문제, 이미 병합·종료된 PR을 병합·종료됐다고 보고하던 문제 수정
+- 프롬프트 제안, `/btw`, `/recap` 같은 백그라운드 요청이 Opus 4.8, Sonnet 5.5 이후 모델에서 가끔 advisor를 참조하던 문제 수정
+- Write, Edit, NotebookEdit가 연결된 폴더를 마운트 경로로 지정했을 때 클라우드 Cowork 세션이 저장된 파일을 보고하던 문제 수정
+- Linux에서 명령이 폴더를 삭제 후 재생성하면 Bash 편집 diff가 그 폴더의 변경을 놓치던 문제 수정
+- 클라우드 세션을 중지하라던 `/autofix-pr` 메시지 수정: 보관(archive)하라고 안내하고, 시작 중 Esc를 누르면 이미 시작됐을 수 있다고 알린다
+- Linux의 큰 git 저장소에서 명령이 폴더를 대량으로 삭제·이동·생성할 때 터미널이 멈추던 문제 수정
+- Linux의 큰 git 저장소에서 sandbox 명령 뒤 대기가 두 번 일어나던 문제 수정
+- 새 기기 첫 세션에서 `/reload-plugins`, `plugin marketplace add`, 대부분의 백그라운드 업데이트가 플러그인의 선택적 의존성 중 하나만 설치하던 문제 수정
+- 두 스킬 폴더가 같은 이름을 가질 때 플러그인 스킬 이름이 세션마다 다른 스킬을 실행하던 문제 수정, 해당 폴더를 알려 주는 `/plugin` 경고 추가
+- 모드나 설정 변경 후 모델에 보내는 도구 설명(Bash의 auto 모드 문구 등)이 갱신되지 않던 문제 수정. 메인 대화 압축 시와 `/clear` 시 갱신한다
+- Code Mode 코드가 큰 MCP 결과나 명령 출력과 함께 많은 호출을 할 때 실행 중과 종료 후 메모리 사용이 높던 문제 수정
+- 백그라운드 명령 여러 개가 있는 상태의 재시작 후, 실패한 턴 후, Remote Control로 스킬이 시작될 때 앱에 내부 텍스트가 보이던 문제 수정
+- `aws login`으로 로그인한 Bedrock 세션이 토큰 갱신 후 `awsAuthRefresh`를 다시 실행하거나 세션 만료를 보고하던 문제 수정
+- Self-hosted runner: 장기 실행 프로세스에서 세션 토큰 갱신 후 `git fetch`·`git push`가 실패하던 문제 수정. wrapper는 복사본이나 단일 파일 마운트가 아니라 토큰 파일의 폴더를 노출해야 한다
+- `/code-review`나 다른 이름 있는 subagent 실행 후 `@`만 입력하면 파일 제안이 숨겨지던 문제 수정. 첫 글자를 입력하면 subagent 이름이 완성된다
+- ctrl+r 기록 검색이 macOS 파일 이름 같은 분해형 악센트·가나·한글 텍스트를 놓치던 문제 수정
+- 상세 출력을 끈 뒤처럼 긴 도구 결과 여러 개가 한꺼번에 접힐 때 전체 화면 모드에서 충돌하던 문제 수정
+- 패널이 여러 개 열려 있을 때 ctrl+x tab이 화면의 패널 대신 숨은 패널로 전환되던 문제 수정
+- 세션이 다른 세션이나 스크립트의 메시지를 보류·해제·폐기할 때 `claude remote-control` 터미널에 아무것도 표시되지 않던 문제 수정
+- 호스트 자체 ConfigChange hook이 같은 설정 파일의 새 편집을 허용했을 때 SDK 호스트의 설정 저장이 그 편집을 덮어쓰던 문제 수정
+- 설정 파일이 Nix·home-manager의 `/nix/store`처럼 매우 크고 바쁜 폴더로 링크될 때 유휴 세션의 CPU 사용이 높던 문제 수정
+- macOS·Linux에서 시작 파일에 갇힌 셸이 Claude Code 종료 후에도 남아, 흔히 CPU 코어 하나를 다 쓰던 문제 수정
+- 끝난 작업으로 깨어난 유휴 백그라운드 세션이 은퇴하지 않아 프로세스가 며칠씩 남던 문제 수정
+- 변화가 없는데도 `claude remote-control`이 매초 상태 블록 전체를 로그 파일이나 systemd journal에 쓰던 문제 수정
+- mod가 긴 텍스트나 다른 `Code` 블록 옆 행에 `Code` 블록을 그릴 때 충돌하거나 멈추던 문제 수정
+- mod가 제때(100 ms, 프롬프트 텍스트는 16 ms) 그리고 응답할 때의 깜빡임 수정: 빈 행, 스피너나 턴 요약, 끝난 도구 행이 실행 중으로 표시, 색 없이 표시되는 프롬프트 텍스트
+- 포그라운드에 머무는 `$BROWSER`가 10분 후나 Claude Code 종료 시 닫히던 문제 수정
+- 답변에 코드 펜스 뒤 블록이 더 있을 때 mod의 `CodeBlock` 그림이 스크롤백으로 사라지거나 보낸 프롬프트가 숨겨진 채 남던 문제 수정
+- mod `$.agent.spawn`의 `cwd`가 무시되던 문제 수정: subagent가 그 폴더에서 실행되거나, 이유와 함께 생성이 거부된다
+- 매우 큰 git 저장소에서 Bash 명령이 Bash 편집 diff를 기다리는 시간 개선. 빠른 성공 없이 8회 실패하면 그 세션 동안 그곳에서 시도를 멈춘다
+- macOS가 `sandbox_apply: Operation not permitted`로 Claude Code sandbox 시작을 거부할 때의 오류 개선: 다른 sandbox라는 유력한 원인을 알려 준다
+- 터미널 세션, mod를 로드한 세션, 최근 세션이 많은 기기의 `/usage`에서 메모리 사용 개선
+- 스크린리더 모드와 구문 강조를 끈 상태에서 매우 긴 diff 표시 개선. 몇 초씩 멈추고 메모리를 많이 쓸 수 있었다
+- Windows: 느린 기기에서 PowerShell 명령 실행 전 대기와 Git Bash에서 대부분의 명령 hook 시작 속도 개선
+- hook이 많이 설정된 긴 세션에서 도구 호출 중 입력 반응성 개선
+- Windows: 이미지 붙여넣기 속도 개선
+- 백그라운드 세션 시작 실패 개선: macOS·Linux에서 `daemon.log`가 오류 시작 부분을 보여 주고, macOS 폴더 거부 시 개인정보 보호 및 보안을 안내한다
+- auto 모드를 포함해, 파일을 많이 쓰는 Bash 명령의 권한을 검사하는 동안 느린 디스크에서 키·Esc·Ctrl+C 응답 속도 개선
+- 파일 diff 계산 속도 개선, 특히 큰 재작성에서
+- API가 크기 때문에 이미지를 거부하고 목록을 줄 때 복구 개선: 해당 이미지만 제거하고 이후 턴에서도 제거된 상태로 둔다
+- Windows: git 플러그인 마켓플레이스 추가·업데이트 개선: 다른 프로그램이 새로 내려받은 파일을 쓰고 있으면 재시도한다
+- Artifact 도구 자산 업로드 한도를 20 MiB에서 32 MiB로 개선
+- Amazon Bedrock "model identifier is invalid" 오류 개선: `eu.` 같은 리전 접두어를 확인할 수 없으면 그렇다고 말하고 해결 방법을 알려 준다
+- `claude plugin validate`가 mod의 `$.command.register`, `$.tool.register`, `$.agent.register` 호출에 적힌 이름을 나열하도록 개선
+- `/diff`의 질문 버튼이 파일을 첨부하지 않을 때 알려 주도록 개선
+- mod 로드 시 속도 개선: matcher가 일치하지 않는 hook이 해당하지 않는 호출·행·요청을 느리게 하지 않는다
+- mod 로드 시 타이핑 속도 개선: matcher가 일치하지 않는 `prompt.edit`·`prompt.autocomplete` hook이 해당하지 않는 키를 느리게 하지 않는다
+- 시작 시와 `claude plugin validate`에서 mod 로드 속도 개선
+- `tool.call` matcher가 많은 mod의 타입 검사 속도 개선, `claude plugin validate`와 편집기에서
+- `claude plugin validate` 개선: `ui.key` hook이 프롬프트 박스의 Enter를 가져갈 수 있는 mod를 나열한다
+- mod의 `$.session.authorize()` 개선: 저장된 claude.ai 로그인 핸들이 로그인 갱신 후에도 계속 동작한다
+- `ui.offer` 개선: mod가 "Your issue has been closed" 알림도 거절할 수 있다
+- SDK 세션이 호스트가 사라지고 실행 중인 subagent가 없으면 백그라운드 명령·모니터·깨우기를 끝내도록 변경. `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`으로 끈다. stream-json에 `keep_alive` 줄이 추가된다
+- `--allowedTools`와 `--tools`가 여러 값으로 준 일부 목록에서 실행을 멈추도록 변경. `--allowedTools "Read,Edit,Write"`처럼 목록을 값 하나에 넣는다
+- 압축 후 업로드 파일·다운로드·저장된 도구 결과를 다시 첨부하지 않도록 변경. 필요하면 Claude가 다시 읽을 수 있다
+- OpenTelemetry tracing이 켜진 세션에서도 Code Mode를 쓸 수 있도록 변경. 코드가 하는 도구 호출마다 자체 span이 생긴다
+- Team·Enterprise 플랜에서 `/team-onboarding`이 claude.ai 로그인 세션에서만 팀 공유를 제공하도록 변경
+- You should know 플러그인 변경: 이전 세션의 주제가 다른 말로 다시 나올 수 있다. 정확한 반복은 여전히 빠진다
+- Self-hosted runner: 일부 Linux 호스트에서 시간 제한을 넘긴 `SessionEnd` hook이 자신이 시작한 백그라운드 프로그램도 끝내도록 변경. 제때 끝내거나 post-session hook을 쓴다
+- macOS: Claude의 `find`·`grep`과 데스크톱 앱 Code 탭의 Grep·Glob이 상위에서 검색할 때 `~/Library/Containers`와 `~/Library/Group Containers`를 건너뛰도록 변경
+- WSL에서 `claude mcp add-from-claude-desktop`이 Windows 경로처럼 보이는 값이나 설정되지 않은 변수를 쓰는 서버를 건너뛰고 이름을 알려 주며, 어느 설정 파일에서 가져오는지 말하도록 변경
+- 이제 탭의 바쁨 상태를 따르는 터미널 진행 바, `/radio`, 스피너 팁, 탭 제목의 바쁨 표시를 `/plugin`에서 끌 수 있는 내장 플러그인으로 변경
+- `/stickers`, `/radio`, 기본 제공 스피너 팁·문구, 예시 프롬프트, 탭 제목 표시가 내장 플러그인 실행을 필요로 하도록 변경. `spinnerTipsOverride` 팁과 `spinnerVerbs`는 계속 표시된다
+- 내장 플러그인이 꺼졌거나 실행 중이 아닌 명령의 메시지가 `/plugin`에 나열된 플러그인 이름을 알려 주도록 변경
+- `/compact`가 출력하는 내용이 `compaction` door로 `session.append`에 도달하도록 변경. `command` door에서 `/compact` 출력을 매칭하던 mod는 깨진다
+- `prompt.attachment` hook 변경: 이어받기 시 새 mod가 hook하거나 `$.ui.invalidate('prompt.attachment')`를 호출하지 않으면 첨부 파일의 재작성·제외를 다시 묻지 않고 재사용한다
+- 스피너와 턴 종료 문구를 `/plugin`에서 끌 수 있는 내장 mod로 변경
+- 내장 verbs mod가 `-p`, SDK, Desktop, IDE 확장에서도 실행되도록 변경. 끄면 VS Code에서 내보낸 대화에도 적용된다
+- 명령 답변이 그것을 작성한 플러그인 이름만 표시하도록 변경
+- [VSCode] 패널의 새 디자인을 써 보는 `claudeCode.newLook` 설정 추가. 새로고침 후 적용된다
+- [VSCode] fallback 모델이 답하면 대화에 알림 추가
+- [VSCode] 편집기가 표시할 수 없는 파일을 Claude가 덮어쓸 때 diff 탭과 권한 프롬프트에 알림 추가
+- [VSCode] 패널이 표시할 수 없는 입력을 MCP 서버가 요청할 때 알림 추가. 전에는 조용히 거절됐다
+- [VSCode] 다른 세션의 보류 메시지에 Deny, Deliver, Always deliver 버튼 추가
+- [VSCode] Claude 앱 gateway가 세션을 더 이상 받지 않을 때 표시되는 오류에 Sign in 링크 추가
+- [VSCode] "Resolve in Terminal" 수정: 스크린리더 사용자는 키보드가 터미널에 있는 스크린리더 모드로 Claude Code가 열리고, 열린 알림이 선택지를 가리지 않는다
+- [VSCode] 로그아웃이 진행 중일 때 "Sign in again"이 로그인 화면을 열어 새 로그인이 지워질 수 있던 문제 수정
+- [VSCode] 에이전트 transcript 파일이 없을 때 아무것도 표시하지 않던 문제, 에이전트가 한 답변에서 여러 호출을 했을 때 도구 호출·결과를 잃던 문제 수정
+- [VSCode] 패널 첫 로딩 중 편집기를 닫으면 패널이 스타일 없이 남던 문제 수정
+- [VSCode] 대화상자 옆 클릭이 입력 텍스트를 버리던 문제, diff 대화상자의 찾기 상자나 메뉴에서 Escape가 전부 닫던 문제, 대부분의 대화상자 뒤 메시지 초안을 붙여넣기나 입력 전 실행 취소가 바꾸던 문제 수정
+- [VSCode] `Bash(*)` 같은 직접 작성한 권한 규칙을 제거할 때 "rule not found"가 나던 문제 수정
+- [VSCode] Claude 시작 직후 연 MCP 서버 대화상자에서 claude.ai 커넥터가 빠지던 문제, 느린 로딩 후 편집기의 키보드를 가져가던 문제 수정
+- [VSCode] 사용자·hook·플러그인이 실행 전 호출을 바꿨을 때 명령 행에 표시가 없던 문제 수정
+- [VSCode] Account & Usage가 auth token에 대해 "Anthropic Console"을 표시하던 문제 수정
+- [VSCode] Claude가 계획을 쓰지 않았는데 계획 카드가 "Accept this plan?"을 묻던 문제 수정
+- [VSCode] 세션을 되감거나 포크하면 북마크가 사라지던 문제 수정
+- [VSCode] 원격 창에서 백그라운드 터미널의 `@terminal` 멘션이 출력을 보내지 않던 문제 수정
+- [VSCode] 열린 브라우저 없이 Claude in Chrome을 켰을 때 브라우저 배너가 "Browser connected"라고 표시하던 문제 수정
+- [VSCode] 확대, 메뉴 열기, No 답변, 접힌 도구 호출 열기 후 대화가 이동하거나 메시지 박스·권한 프롬프트 뒤에서 끝까지 가지 못하던 문제 수정
+- [VSCode] 전송 실패 시 피드백 보고가 사라지던 문제, 저장 실패 시 sandbox 패턴이 지워지던 문제 수정
+- [VSCode] 로그인 화면의 시작 오류가 깜빡이고 두 번 표시되며 로그인 후에도 남던 문제 수정, 오류를 스크린리더가 읽도록 개선
+- [VSCode] `/focus`가 사용할 수 없다고 답하던 문제, 슬래시 명령 목록이 내부 명령을 표시하고 `/usage-credits`를 `/usage`보다 앞에 두던 문제 수정
+- [VSCode] 창 새로고침 후 대기 중 편집의 diff 탭이 오류 페이지로 남던 문제 수정
+- [VSCode] 잘못된 타입 입력의 도구 호출이 실패 행 대신 "Something went wrong"을 표시하고 에이전트 카드에서 패널을 충돌시키던 문제 수정
+- [VSCode] 플러그인 패널·팝업 수정: 업데이트마다 상태 줄 위치가 바뀌던 문제, 누른 컨트롤이 사라진 패널 뒤에 새 패널이 열리던 문제, 높은 팝업이 제목 위로 넘어 열리던 문제
+- [VSCode] 메시지 박스 수정: 마이크 버튼이 Enter·Space를 무시, Tab 후 명령 인자 힌트가 사라짐, 빈 파일이 알림 없이 빠짐
+- [VSCode] Linux의 Orca 스크린리더가 1,000자 넘는 답변과 오류에 침묵하던 문제 수정
+- [VSCode] 에이전트 맵 수정: 카드가 이전 실행의 보고를 중지 이유·raw JSON·raw 태그로 표시, 열린 상태에서 행 순서 변경. sub-agent 보고에 Claude Code의 메모 추가
+- [VSCode] VS Code에서 연 클라우드 세션이 이전 API 오류를 Claude 자신의 답변으로 반복하던 문제 수정
+- [VSCode] 원격 창에서 Claude 탭으로 돌아온 뒤 메시지 박스가 키보드 포커스를 받지 않던 문제 수정
+- [VSCode] 느린 연결에서 창을 열면 로그아웃되던 원인 하나 수정: 로그인 갱신에 최대 25초를 준다
+- [VSCode] auto 모드에서 백그라운드 에이전트 메시지가 보고 대신 Claude용 텍스트로 시작하던 문제 수정
+- [VSCode] 편집기 응답이 10~30초 걸릴 때 편집 권한 프롬프트의 Yes가 diff 탭에서 한 변경을 버리던 문제 수정
+- [VSCode] 창이 열린 상태로 세션이 멈추거나 재시작되면 간격 없는 `/loop`가 조용히 끝나던 문제 수정: 채팅이 이를 알리고 다시 시작하는 방법을 안내한다
+- [VSCode] 언어 표시 없는 코드 블록에서 svn·diff -u 패치를 복사하면 마지막 줄바꿈이 빠져 git apply가 거부하던 문제 수정
+- [VSCode] Use Terminal 설정이 이미 켜져 있는데 터미널 전환을 제안하는 배너가 보이던 문제 수정
+- [VSCode] `args` 필드가 비어 있는 Accept·Reject Proposed Changes 키 바인딩이 동작하지 않던 문제 수정
+- [VSCode] 채팅 행이 잘못된 문구를 표시하던 문제 수정: Grep·Glob 개수, 중지 후 "Thinking...", 다시 열 때 "No response requested.", Windows의 전체 경로, 슬래시 명령 출력의 색 코드
+- [VSCode] settings.json의 `model`이 문자열이 아니면 패널이 "Something went wrong"을 표시하던 문제 수정
+- [VSCode] 서버가 약 1분 안에 연결되거나 실패할 때 MCP 서버 대화상자가 다시 열 때까지 "Connecting…"에 머물던 문제 수정
+- [VSCode] `/plugin`이 Manage plugins를 여는 대신 `/plugin-authoring` 스킬을 실행하던 문제 수정
+- [VSCode] 좁거나 낮은 패널에서 Modes 메뉴와 auto 모드 카드가 잘리던 문제, Claude의 긴 질문이 첫 줄을 지나 스크롤된 채 열리던 문제 수정
+- [VSCode] 정확한 이름의 파일이 있는데 채팅 링크가 비슷한 이름의 파일을 열던 문제, CRLF 줄끝 파일에서 여러 줄 편집 링크가 파일 맨 위를 열던 문제 수정
+- [VSCode] 대부분의 채팅에서 큰 편집마다 채팅 패널이 약 5초 멈추던 문제 수정. 매우 큰 diff는 줄 전체를 변경으로 표시할 수 있다
+- [VSCode] Claude 시작 중 모델 두 개를 연달아 고르면 첫 메시지가 첫 번째 모델로 실행되던 문제 수정
+- [VSCode] VS Code 창이 백그라운드에 있을 때 끝난 답변에 읽지 않음 표시가 없던 문제 수정
+- [VSCode] Claude Desktop이나 터미널에서 시작한 세션이 창 새로고침 전까지 세션 목록에서 빠지던 문제 수정
+- [VSCode] 채팅 제목이 같은 Claude 탭이 Restart Extensions 후 다시 열리지 않던 문제 수정. 다음 업데이트부터 동작한다
+- [VSCode] 패널에서 로그인한 뒤 Learn Claude Code 체크리스트가 사라지던 문제, 좁은 사이드바에서 팝업이 잘리던 문제, 일부 단계가 창 새로고침 후에만 체크되던 문제 수정
+- [VSCode] Option+Enter(Alt+Enter)가 새 줄 대신 메시지를 보내던 문제 수정
+- [VSCode] teleport 세션 수정: 취소한 teleport가 브랜치를 제공하지 않음, checkout이나 수동 전환 후 브랜치 알림 재등장, 제목 유실, 파일 링크가 로컬 파일을 열지 않음
+- [VSCode] Claude in Chrome이 연결되지 않거나 설치 알림에 응답하지 않으면 `@browser`가 포함된 메시지가 사라지던 문제 수정
+- [VSCode] 플러그인 옵션을 저장하고 Manage plugins를 닫으면 재시작 알림이 사라지던 문제 수정
+- [VSCode] GitHub Copilot Chat이 켜지고 OpenTelemetry 내보내기가 꺼진 상태, 또는 확장이 변수를 같은 값으로 설정할 때 새 채팅에서 Claude Code가 재시작하고 SessionStart hook을 다시 실행하던 문제 수정
+- [VSCode] 새로 연 일부 패널이 권한 프롬프트의 초기 클릭을 무시하고 1초에 한 번만 업데이트되던 문제 수정
+- [VSCode] Claude 작업 중 `/model`이 아무 말 없이 모델 선택기를 닫던 문제 수정
+- [VSCode] 반복 클릭이 무언가를 교체·제거하던 문제 수정: 두 번째 플러그인 제거, MCP 서버 비활성화, 코드 되감기·제거 확인, 스타일 파일 교체
+- [VSCode] 답변 중 모델을 바꾸면 모델 버튼이 이전 모델을 다시 표시하던 문제 수정
+- [VSCode] 제안된 diff를 바로 저장하면 커서 4개 이상에서 마지막 글자나 붙여넣기가 사라지던 문제 수정
+- [VSCode] 채팅에서 Select All과 Copy가 아무것도 복사하지 않던 문제 수정
+- [VSCode] Send나 Stop 버튼 클릭 후 입력이 사라지거나 실행 중 턴이 멈추던 문제 수정
+- [VSCode] 음성 받아쓰기 오류가 입력·전송 후에도 메시지 박스 위에 남고 스크린리더가 읽지 않던 문제 수정
+- [VSCode] 셸 출력과 도구 오류가 페르시아어, 우르두어, 힌디어, 벵골어, 싱할라어, 크메르어, 라오어 등이 글자 모양을 잡거나 단어를 나누는 데 필요한 보이지 않는 문자를 풀어 쓰던 문제 수정
+- [VSCode] 채팅 로딩 중 보낸 프롬프트가 채팅에서 사라지던 문제 수정
+- [VSCode] Claude가 답변 중일 때 패널을 옮기거나 탭을 새 창으로 옮기거나 Reload Webviews를 실행하면 답변 일부가 채팅에서 빠지던 문제 수정
+- [VSCode] 스킬과 명령이 많이 설치됐을 때 슬래시 명령 필터의 타이핑 속도 개선
+- [VSCode] 플러그인이 많을 때 Manage plugins 열기·검색 속도 개선
+- [VSCode] 플러그인이 다시 그리는 동안 긴 대화 성능 개선
+- [VSCode] 수식이 포함된 긴 대화 복사 속도 개선
+- [VSCode] 패널 전반의 스크린리더 지원 개선: 권한 카드, 세션 목록, 첨부 파일, 플러그인, 에이전트 맵, 대화상자, 메뉴에 이름·제목·알림 추가
+- [VSCode] Cloud 탭에서 세션 열기 개선: Remote Control 세션에 라벨 표시, 거부된 열기는 이유 표시, 실패한 열기는 claude.ai 링크 제공
+- [VSCode] 느린 셸 프로필이 최근 채팅을 지연시키던 경우 첫 채팅 열기 시간 개선: Claude를 열지 않아도 창 시작 시 프로필을 실행한다
+- [VSCode] 속도·메모리 개선: git 저장소에서 다시 연 세션이 더 빨리 응답하고, 채팅 여러 개가 열려도 입력·선택이 매끄럽고, 닫은 diff가 해제된다
+- [VSCode] 압축이 많은 매우 긴 세션 복원 시 메모리 사용 개선. 확장 호스트 메모리가 부족해질 수 있었다
+- [VSCode] 새로 teleport한 세션의 로컬 사본이 있는 동안 Cloud 세션 목록이 계속 숨기도록 변경
+- [VSCode] `vscode://anthropic.claude-code/open` 링크가 5,000자 넘는 프롬프트를 거부하도록 변경
+- [VSCode] 출력 로그가 시작 이후 Claude Code 디버그 줄을 로그 수준 Debug에서만 표시하도록 변경

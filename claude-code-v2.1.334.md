@@ -1,0 +1,343 @@
+# Claude Code v2.1.334
+
+> 배포일: 2026-12-02
+> 작성일: 2026-12-03
+
+---
+
+# 요약본
+
+## 신기능 (13건)
+- **`/model` 검색창** — 모델이 25개를 넘으면 검색창이 생긴다. 이름과 모델 ID로 찾는다. ↓ 키를 누르면 `s` 와 숫자 키를 쓸 수 있다.
+- **Windows Arm 에서 `/desktop` 지원** — Arm 컴퓨터에서 `/desktop`, `claude --desktop` 을 쓸 수 있다.
+- **`/config` 에 Auto-compact window 행 추가** — `/autocompact` 가 정하는 크기를 `/config` 에서 보고 바꾼다.
+- **셀프 호스팅 러너 `--health-host 127.0.0.1`** — orchestrator 의 상태 페이지와 지표 페이지를 로컬 주소에만 연다.
+- **mod 전체 화면 창** — `placement: "full"` 과 `Client` `autoFocus` 가 추가됐다. 전체 화면 모드에서 mod 창이 터미널을 가득 채우고, Esc 를 누를 때까지 처음부터 키 입력을 받는다.
+- **가격 설정 키 세분화** — `modelPricing` 에 `cacheWrite5m`, `cacheWrite1h`, Haiku 5.5 전용 `longPrompt` 가 추가됐다. 게이트웨이 `pricing.overrides` 에는 `cache_write_5m`, `cache_write_1h`, `long_prompt` 가 추가됐다. 기존 키도 그대로 쓸 수 있다.
+- **`/code-review` 폴더 단위 REVIEW.md** — 커밋된 변경의 상위 폴더에 있는 REVIEW.md 도 로컬 리뷰 기준으로 따른다.
+- **게이트웨이 설정 점검 명령** — `claude gateway --config <file> --check config` 로 서버를 띄우지 않고 설정 파일만 점검한다. 시작할 때도 Postgres 에 연결하기 전에 잘못된 관리 정책을 먼저 알린다.
+- **[VSCode] 새 화면 기능 묶음** — 아래 기능이 새 화면에 들어왔다.
+  - 대기 중인 메시지 삭제·수정·즉시 전송
+  - 실패한 응답 아래 다시 시도 버튼
+  - 선택한 텍스트 인용, 곁가지 질문
+  - 맨 아래로 이동 버튼, Mermaid 다이어그램 표시
+  - 입력을 기다리는 세션 표시
+- **[VSCode] 세션 변경 한 번에 보기** — 채팅 머리글에 바뀐 줄 수가 나온다. "Review Session Changes" 명령은 세션에서 고친 파일을 diff 탭 하나에 모아 연다.
+- **[웹] Git providers 설정** — Team·Enterprise Owner 가 조직에 연결할 수 있는 GitHub 조직과 개인 계정을 제한한다. 기본값은 꺼짐이다.
+- **[웹] 예약 작업 실행 주기 추가** — 실행 주기에 One-time 과 Custom 이 추가됐다. 클라우드 작업을 한 번만 돌리거나 cron 일정으로 돌릴 수 있다.
+- **[Claude Tag] 설정 복사** — "Copy settings to…" 로 접근 묶음 설정을 다른 워크스페이스와 채널에 나눠 준다.
+
+## 개선/수정 (16건)
+- **auto-compact 기준 변경** — 1M 컨텍스트 모델 대부분에서 자동 정리 기준이 약 400K 로 바뀐다. `-p` 와 SDK 실행도 같다. 단계적으로 적용된다.
+- **thinking 끄기 요청 실패 수정** — thinking 끄기를 받지 않는 모델에서는 그 설정을 빼고 다시 보낸다. 그래서 이 요청에서는 모델이 thinking 을 할 수 있다.
+- **mTLS 인증서 교체 오류 수정** — 일시적인 HTTP 400 인증서 오류 한 번으로 만료되거나 쓸 수 없는 인증서 파일로 바꾸지 않는다.
+- **worktree 오류 수정** — 엉뚱한 브랜치에서 시작하던 문제를 고쳤다. 변경 없는 worktree 를 이어 열 때 push 안 한 커밋이 사라지던 문제도 고쳤다.
+- **API 오류를 바꿔 쓰는 게이트웨이 대응** — 알 수 없는 400·422 오류가 오면 조용히 다시 보낸다. 그래도 안 되면 앞선 thinking 을 빼고 보낸다. `CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE=1` 로 끈다.
+- **플러그인 로딩 수정** — 늦게 로드된 플러그인의 SessionStart 훅이 빠지던 문제를 고쳤다. 새 기기의 두 번째 실행에서 플러그인이 로드되지 않던 문제도 고쳤다.
+- **Code Mode 다수 수정** — 아래 문제를 고쳤다.
+  - 빈 행 표시와 스크립트 오류 숨김
+  - 조기 compaction
+  - 터미널 멈춤
+  - 10분 넘게 도는 스크립트에서 서브에이전트 "Agent stalled" 실패
+- **MCP 자원 사용 수정** — CPU 를 많이 쓰던 문제와 다시 연결할 때마다 메모리가 늘던 문제를 고쳤다.
+- **Vim 모드 수정** — 편집할 때 이미지나 붙여넣은 텍스트 자리표시가 깨지던 문제를 고쳤다. 실제 Vim 과 다르게 움직이던 키도 고쳤다.
+- **Glob·Grep 패턴 수정** — `./` 로 시작하는 패턴과 `*.{ts,tsx},*.js` 같은 중괄호 목록이 결과를 찾지 못하던 문제를 고쳤다.
+- **Read offset 0 수정** — offset 0 으로 읽을 때 줄 번호가 0부터 매겨지던 문제를 고쳤다.
+- **Grep 무시 파일 축소** — 일부 세션에서 적용하는 무시 파일(ignore 파일)이 줄어 전에 숨던 파일이 보일 수 있다.
+- **관리형 `PostToolUse` 훅 동작 변경** — 도구가 고쳐 쓴 결과를 쓸 수 없으면 Claude 가 그 이유가 담긴 오류를 받는다.
+- **계정 이메일 검사 강화** — git 이메일을 클라이언트 신원으로 쓰는 것도 막는다. API key, Bedrock, Agent Platform 에서도 동작한다.
+- **`/design-sync` 개선** — 첫 프롬프트로 실행하면 연결을 최대 10초 기다린다. 파일 한도는 1,024개에서 4,080개로 늘었다. 게시할 수 없으면 이유를 알린다.
+- **BOM 파일 오독 수정** — UTF-8 BOM(파일 맨 앞에 붙는 표시 바이트)으로 시작하는 `.mcp.json`, 테마, `.lsp.json`, 게이트웨이 관리 설정을 바르게 읽는다.
+
+## 이번 버전의 핵심 키워드
+**"대규모 안정화 릴리스"** — 신기능은 소수다. Code Mode·worktree·플러그인·게이트웨이·VSCode 새 화면 전반의 버그를 대량으로 고쳤다.
+
+---
+
+# 원문 (한글 번역본)
+
+> 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
+
+- 모델이 25개를 넘을 때 `/model` 에 검색창 추가. 이름과 모델 ID 로 찾음. `s` 와 숫자 키는 ↓ 를 누른 뒤 사용 (anthropics/claude-code#99239) (anthropics/claude-code#107237)
+- Windows: Arm 컴퓨터에서 `/desktop` 과 `claude --desktop` 추가
+- `/autocompact` 가 정하는 크기를 보고 바꿀 수 있도록 `/config` 에 Auto-compact window 행 추가
+- Self-hosted runner: orchestrator 의 상태 및 지표 페이지용 `--health-host 127.0.0.1` 추가
+- `placement: "full"` 과 `Client` `autoFocus` 추가. 전체 화면 모드에서 Esc 를 누를 때까지 mod 창이 터미널을 가득 채우고, `Client` 가 처음부터 키 입력을 받음
+- `modelPricing` 에 `cacheWrite5m`, `cacheWrite1h`, Haiku 5.5 용 `longPrompt` 추가. 게이트웨이 `pricing.overrides` 에 `cache_write_5m`, `cache_write_1h`, `long_prompt` 추가. 기존 키도 계속 동작
+- `/code-review` 에 폴더 단위 REVIEW.md 지원 추가: 로컬 리뷰가 커밋된 변경의 상위 폴더에 있는 REVIEW.md 파일도 따름
+- Gateway: 서버를 띄우지 않고 설정 파일을 점검하는 `claude gateway --config <file> --check config` 추가. 시작 시 Postgres 연결 전에 잘못된 관리 정책을 보고함
+- thinking 끄기를 받지 않는 모델에서 thinking 을 끈 요청이 실패하던 문제 수정: 그 설정 없이 다시 보내므로 해당 요청에서 모델이 thinking 할 수 있음
+- mTLS 클라이언트 인증서를 쓰는 세션이 일시적인 HTTP 400 인증서 오류 한 번에 디스크의 만료되거나 쓸 수 없는 인증서 파일로 바꾸던 문제 수정
+- Claude 가 다른 저장소로 이동한 뒤 worktree 가 엉뚱한 브랜치나 로컬 HEAD 에서 시작하던 문제와, 기본 브랜치가 `main` 이 아닌 일부 bare 저장소에서 `--worktree` 가 같은 문제를 보이던 것 수정
+- 변경 없는 worktree 를 이어 열 때 그 브랜치에만 남아 있던 push 안 한 커밋이 사라지던 문제 수정
+- 세션 시작 뒤 플러그인 로드가 끝나면 터미널·백그라운드 세션에서 플러그인 SessionStart 훅이 건너뛰어지던 문제 수정. 이 이벤트의 mod 는 두 번 받을 수 있음
+- `--settings` 나 사용자 설정으로 켠 플러그인이 새 기기의 두 번째 실행(이어 열기·백그라운드 세션 포함)에서 로드되지 않던 문제 수정
+- API 오류를 바꿔 쓰는 게이트웨이 뒤에서 세션이 멈추던 문제 수정: 알 수 없는 400·422 는 조용히 재전송하고, 이후 앞선 thinking 없이 보냄. `CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE=1` 로 끔
+- 응답이 텍스트를 쓰기 전에 출력 토큰 한도에 닿은 뒤 불필요한 auto-compaction 이나 잘못된 "Prompt is too long" 오류가 나던 문제 수정
+- Claude 가 객체가 아닌 입력으로 도구를 호출한 뒤 세션의 모든 요청이 실패하던 문제 수정
+- 표시할 수 없는 메시지를 가진 세션에서 Claude Code 가 종료되던 대부분의 경우 수정: 해당 메시지는 자리표시로 보임
+- auto-compact 가 꺼져 있을 때 `/context` 가 compact 버퍼를 사용 공간으로 그리던 문제 수정
+- `ps` 가 없는 Linux 호스트에서 `/ide` 와 자동 연결이 에디터를 찾지 못하던 문제 수정
+- computer use 권한 패널 수정: 권한을 줄 때마다 갱신되고, 터미널 이름을 표시하며, Accessibility 용 창을 하나만 엶
+- 조직 기본 디자인 시스템을 본인에게 끈 뒤 deck 이나 디자인마다 어떤 디자인 시스템을 쓸지 묻던 문제 수정
+- macOS: 회사 CA 를 keychain 이나 `NODE_EXTRA_CA_CERTS` 로 신뢰할 때 샌드박스 명령에서 `git` 인증서 검사가 실패하던 문제 수정
+- /compact 와 auto-compact 가 대화 요약 앞에 모델의 초안 메모를 남기던 문제 수정
+- Self-hosted runner: 끝나지 않는 호출에서 runner 나 orchestrator 가 영원히 멈추던 문제와 멈춘 runner 가 살아 있던 문제 수정: 각 호출은 기본 60초 뒤 끝남
+- 플러그인 업데이트 뒤 이어 열 때 `prompt.attachment` 훅을 다시 묻지 않던 문제 수정
+- Claude apps 게이트웨이에서 텔레메트리 수집기나 신호 하나가 실패하면 다른 수집기·신호로 내보내기가 빠지고 모델 요청이 반복 지연되던 문제 수정
+- 플러그인이 마켓플레이스 저장소의 폴더일 때 npm·bun 패키지 설치 실패를 `claude plugin update` 가 알리지 않던 문제 수정
+- Claude Desktop 세션의 OTLP/HTTP 내보내기가 토큰 갱신 뒤에도 만료된 로그인 토큰을 보내던 문제 수정
+- CSF factories(`preview.meta`, `meta.story`)를 쓰는 Storybook 에서 `/design-sync` 가 컴포넌트 미리보기를 보여주지 않던 문제 수정
+- Remote Control: 로그인 실패 표시 중 `/config` 에서 끈 뒤 저절로 다시 켜지던 문제 수정
+- PowerShell 을 시작할 수 없을 때 PowerShell 권한 프롬프트가 인코딩된 텍스트 수천 자를 보여주던 문제 수정
+- 같은 기기에서 이 버전 이상의 Claude Code 가 API key 로 실행된 뒤 로그인 세션에서 `/design-sync` 가 실행을 거부하던 문제 수정
+- 호스트 메시지가 두 조각으로 도착할 때 Remote Control 과 self-hosted runner 세션이 종료되던 문제 수정
+- 이름에 "agent-" 가 들어간 에이전트를 메뉴에서 고른 @-멘션이 에이전트를 찾지 못하던 문제 수정
+- worktree 에 들어갔다 나온 뒤 `/cd` 가 새 폴더의 CLAUDE.md 를 로드하지 않던 문제 수정
+- 세션 제목에 콜론이 있으면 `claude -p --resume` 이 메시지 없이 실패하던 문제 수정
+- history 파일이 symlink 일 때 `claude purge` 가 성공으로 보고하던 문제 수정: 해당 항목을 삭제 안 됨으로 보고하고 프롬프트를 지울 위치를 알려줌
+- mod 가 assistant 메시지를 그릴 때 서브에이전트 실행 뒤 `/export` 가 끝나지 않던 문제 수정
+- 갱신된 자격 증명을 기다리는 클라우드 세션에서 Stop 이 최대 1분간 무시되던 문제 수정
+- 세션이 다른 폴더나 worktree 로 옮긴 뒤 실행 중인 workflow 진행 상황이 저장되지 않던 문제 수정
+- 슬래시 명령만 있는 세션에서 `--continue` 가 권한 모드와 worktree 를 복원하지 않던 문제 수정
+- `--agent` 상태에서 `/branch` 로 만든 브랜치를 이어 열 때 에이전트가 사라지던 문제 수정
+- 스크린 리더 모드에서 `/model` 이 effort 수준을 말하지 않던 문제 수정
+- 플러그인 옵션 저장 시 건드리지 않은 목록 옵션이 문자열 하나로 바뀌던 문제 수정
+- 플러그인 설치 기록 수정: 설치 중 목록 읽기 실패가 다른 플러그인 기록을 지우지 않고, shell `cd` 뒤 project·local 설치가 실행 폴더 기준으로 기록됨
+- "Transcribing…" 표시 중 Space 를 다시 누르거나 누르고 있으면 hold-to-talk 음성 받아쓰기가 마지막 말을 잃던 문제 수정
+- 첫 프롬프트(`claude /design-sync`)로 실행 시 `/design-sync` 가 "still connecting" 으로 멈추던 문제 수정: 연결을 최대 10초 기다림
+- `/design-sync` 가 큰 디자인 시스템 게시를 거부하던 문제 수정: 1,024개에서 4,080개 파일까지 받음
+- `.worktreeinclude` 가 ASCII 가 아닌 이름의 파일을 건너뛰던 문제 수정
+- mod 가 도구 결과를 추가하거나 다시 쓸 때 Code Mode 가 도구 호출을 빈 행으로 그리고, 스크립트 오류를 숨기고, 이어 열기 뒤 끝난 스크립트를 유실로 표시하던 문제 수정
+- Code Mode 가 스크립트의 도구 호출을 컨텍스트 크기에 포함해 조기 compaction 이 나던 문제와, API 가 거부한 이미지·PDF 를 다시 보내던 문제 수정
+- Code Mode 가 다수 파일의 `rm` 을 검사하며 터미널을 멈추고, 훅이 허용한 MCP skill 을 거부하고, 권한 프롬프트에서 Esc 를 누른 MCP 호출을 호출됨으로 표시하던 문제 수정
+- 2.1.333 에서 Code Mode 서브에이전트가 10분 넘게 도는 스크립트에서 다시 "Agent stalled" 로 실패하고 명령을 잃던 문제 수정
+- `/compact` 뒤 Code Mode 스크립트가 외부에서 고친 파일을 덮어쓰던 일부 경우 수정
+- Claude Code 가 감시를 시작하는 순간 파일이 교체되면 설정 변경을 놓치던 문제 수정
+- 재시도 지연 0 을 요청하고 이벤트 스트림을 계속 닫는 MCP 서버가 CPU 를 많이 쓰던 문제와, 연결이 끊겼다 다시 붙을 때마다 메모리가 늘던 문제 수정
+- Windows: 다른 프로그램이 파일을 잠시 잡고 있으면 공식 플러그인 마켓플레이스 업데이트가 실패하던 문제 수정
+- 전체 화면 모드에서 한 줄 JSON 도구 출력이 클릭해도 펼쳐지지 않던 문제 수정
+- 한 응답 안의 여러 Skill 호출이 각각 에이전트 목록과 MCP 서버 지시를 다시 보내던 문제 수정
+- Vim 모드의 `p`, `x`, `s`, `r`, `~`, 텍스트 객체, Visual 모드 편집이 이미지나 붙여넣은 텍스트 자리표시를 깨뜨려 내용이 프롬프트에서 빠지던 문제 수정
+- Vim 과 다르게 동작하던 Vim 모드 키 수정: `b` 가 빈 줄을 건너뜀, `db` 가 줄을 합침, `dF` 가 한 글자 더 가져감, 이스케이프된 따옴표에서의 `ci"`, `t` 뒤 `;`, `r`·`f` 뒤 방향키
+- 셀에 탭, 전각 공백, no-break space 가 있을 때 Markdown 표 테두리가 어긋나던 문제와, 키에 넓은 문자가 있는 MCP 도구 결과가 어긋나던 문제 수정
+- 전각 공백으로 시작하는 줄바꿈된 프롬프트 줄에서 커서가 한 글자 어긋나던 문제 수정
+- MCP 폼이 올바른 선택 뒤 Accept 를 막던 문제, "tomorrow" 같은 붙여넣은 날짜가 계속 잘못됨으로 표시되던 문제, 입력한 날짜가 이전 답으로 바뀌던 문제 수정
+- Agent SDK `PreCompact` 콜백 훅이 compaction 을 막을 때 이유가 빠지던 문제 수정
+- 저장소 경로에 공백이 있을 때 `claude plugin tag` 가 출력하는 git 명령이 실패하던 문제 수정
+- `plugin.json` 이 파일로 지정한 에이전트를 `claude plugin details` 가 나열하지 않던 문제 수정 (anthropics/claude-code#99999)
+- `CLAUDE_CONFIG_DIR` 이 다른 곳을 가리킬 때 `/memory` 가 `~/.claude/CLAUDE.md` 를 표시하던 문제 수정 (anthropics/claude-code#113013)
+- 제목, 인용, 목록, 코드 블록으로 시작하는 작업 목록 항목에 체크박스가 빠지던 문제 수정
+- Grep 도구 설명이 없는 `include` 파라미터를 언급하던 문제 수정 (anthropics/claude-code#112938)
+- LSP 도구가 ASCII 가 아닌 이름의 git-ignored 파일 결과를 보여주던 문제와, 드라이브 콜론을 `%3A` 로 인코딩하는 서버에서 Windows 경로가 틀리던 문제 수정. 그곳의 ignored 파일도 이제 제외
+- 서머타임으로 자정이 건너뛰어질 때 `/stats` 가 오늘을 빠뜨리던 문제와, 스크롤 중 날짜 범위를 바꾸면 모델이 안 보이던 문제 수정
+- UTF-8 BOM 으로 시작하는 파일을 잘못 읽던 문제 수정: `/team-onboarding` 의 `.mcp.json`, 사용자 테마, 플러그인 `.lsp.json`, `claude gateway` 관리 설정
+- 명령 출력에서 색(일부 256색·true color, 밑줄과 함께 보낸 색)이 사라지던 문제와, 콜론 표기 색이 여러 줄 상태 표시줄의 뒷줄에서 사라지던 문제 수정
+- 다른 마켓플레이스의 같은 이름 플러그인이 실패하면 `/plugin list` 가 정상 플러그인을 "couldn't load" 로 표시하던 문제와, 꺼진 즐겨찾기가 Installed 탭에 두 번 나오던 문제 수정
+- 플러그인 훅에 해당 이벤트가 받지 않는 matcher 가 있으면 `/hooks` 가 그 이벤트의 훅을 보여주지 않던 문제 수정
+- `agent-*`, `file-*`, `mcp-resource-*`, `mcp-template*` 이름의 명령에서 `/` 메뉴에 엉뚱한 아이콘과 어긋난 행이 나오던 문제 수정 (anthropics/claude-code#73911)
+- 설정을 저장하지 못했을 때 `/remote-env` 가 성공으로 보고하던 문제 수정
+- 프롬프트와 `/add-dir` 대화상자의 경로 제안이 최근 입력 대신 이전 텍스트의 결과를 보여주던 문제 수정
+- stream-json 입력 수정: `uuid` 가 null 인 사용자 메시지를 uuid 없는 메시지로 처리
+- cron 간격이 59분이나 23시간을 넘는 예약 작업이 실제와 다른 간격으로 나열되던 문제 수정
+- 로그인 페이지를 띄울 수 없을 때 로그인이 영원히 기다리던 문제 수정
+- 언어가 노르웨이어 Bokmål 이나 Nynorsk 일 때 음성 받아쓰기가 영어로 돌아가던 문제 수정
+- 미리보기가 있는 질문에서 전각 숫자로 선택지를 고르지 못하던 문제 수정
+- Claude Desktop 에서 MCP 서버를 가져올 때 두 서버가 같은 이름을 받던 문제 수정
+- content type 이 대문자로 적힌 페이지를 WebFetch 가 변환하지 못하던 문제와, 주소가 여러 개인 호스트에 연결하지 못하면 "Command failed with no output" 을 보고하던 문제 수정
+- `claude auth status` 가 히브리어·아랍어 폴더 이름을 뒤집어 VS Code 세션 기록이 비던 문제 수정 (anthropics/claude-code#99816)
+- 이전 대화를 로드하지 못하면 `claude -p --continue` 가 메시지 없이 종료되던 문제 수정
+- `LC_ALL=C grep` 처럼 앞에 변수를 둔 grep, rg, diff, git diff 가 일치 없음일 때 Bash 가 실패로 보고하던 문제 수정 (`&&` 뒤는 제외)
+- `CwdChanged`·`FileChanged` 훅 수정: HTTP 훅의 `watchPaths` 가 무시되던 문제와, 이전 `cd` 의 느린 훅이 나중 훅의 경로를 덮어쓰던 문제
+- cmux 에서 agent team 메시지의 pane ID 가 "[invalid id]" 로 나오던 문제 수정 (anthropics/claude-code#112605)
+- 저장된 세션에 이름 없는 도구 호출이 있으면 `/insights` 가 실패하던 문제 수정 (anthropics/claude-code#101933)
+- offset 0 으로 호출하면 Read 가 줄 번호를 0부터 매기던 문제 수정
+- `cwd` 가 없을 때 Agent SDK 가 libc 불일치를 원인으로 지목하던 문제 수정 (anthropics/claude-code#97275)
+- `./` 로 시작하는 패턴에서 Glob·Grep 이 아무것도 못 찾던 문제와, `*.{ts,tsx},*.js` 같은 중괄호 목록에서 Grep 이 못 찾던 문제 수정
+- 읽은 파일이 디스크에서 바뀌었을 때 Claude 에게 주는 스니펫에서 첫 변경 뒤 줄 번호가 틀리던 문제 수정
+- 사용자의 `hash` 나 `typeset` shell alias 가 모든 Bash 명령에서 실행되던 문제 수정 (anthropics/claude-code#101498)
+- claude.ai 호스팅 마켓플레이스의 플러그인이 켜져 있는 다른 프로젝트에서 업데이트나 재다운로드를 거부하던 문제 수정
+- Bedrock 설정의 프로필 선택기가 `~/.aws/config` 의 `[services …]` 등 프로필이 아닌 섹션을 나열하던 문제 수정
+- 규칙·skill 의 `paths` 에 있는 중첩 중괄호(`src/{a,b/{c,d}}/*.ts` 등)가 잘못 펼쳐져 일부 파일이 매칭되지 않던 문제 수정
+- NotebookEdit 가 훅과 SDK 호스트에 markdown 셀을 code 셀로 보고하던 문제 수정
+- 노트북 출력 이미지의 바이트가 저장된 형식과 다를 때 Read 가 잘못된 형식으로 보내던 문제 수정
+- 플러그인 skill·agent 의 `${user_config.KEY}` 가 옵션의 선언된 기본값을 쓰지 않던 문제 수정
+- 질문에 답하는 중 제안 답장이 저장되면 agents 보기 행이 "needs input" 으로 돌아가던 문제 수정
+- 뒷 단계가 실패하면 worktree 종료 질문 뒤 Claude Code 가 멈추던 문제 수정
+- LSP 도구가 심볼 이름 대신 annotation 이나 주석 줄을 알려주던 문제 수정
+- 그룹을 접었다 다시 열면 /resume 이 엉뚱한 세션의 이름을 바꾸거나 미리보던 문제 수정
+- `--` 뒤나 다른 플래그 값으로 쓴 `--tmux`·`--worktree` 를 플래그로 읽던 문제 수정 (anthropics/claude-code#111498)
+- 같은 순간 저장된 `/clear` 나 `/cd` 가 백그라운드 세션 상태를 되돌리던 문제 수정
+- 같은 업데이트에서 작업 제목이나 설명이 바뀔 때 teammate 와 TaskCompleted 훅이 예전 값을 받던 문제 수정
+- Ctrl+X 같은 키 조합이 두 번째 키를 기다리는 중 붙여넣은 텍스트가 사라지던 문제 수정
+- `Cd(...)` deny 규칙에 잘못된 "matches no known tool" 경고가 나던 문제 수정 (anthropics/claude-code#104546)
+- IDE 응답에 잘못된 항목이 있으면 한 턴 동안 IDE 진단이 사라지던 문제 수정
+- 같은 턴의 앞선 도구 호출이 먼저 응답되면 agent team teammate 가 리더 승인 대기 상태를 더 이상 보여주지 않던 문제 수정
+- 플러그인 재로드 중 LSP 도구가 파일에 서버가 없다고 잘못 보고하던 문제와, `.R` 같은 대문자 확장자를 나열한 플러그인 언어 서버가 문서를 plain text 로 받던 문제 수정
+- 바꿀 텍스트가 `\u2019` 식 이스케이프로 주어졌을 때 Edit 가 코드에 둥근 따옴표를 쓰던 문제 수정
+- 매우 깊게 중첩된 JSON 도구 출력 뒤 transcript 를 열 때 멈추던 문제 수정
+- 폴더가 `.git` 디렉터리 아래 있을 때 skill 이 다시 로드되지 않던 문제 수정
+- 로그인 갱신 직후 /teleport, /autofix-pr, 클라우드 에이전트가 로그인을 요구하던 문제 수정
+- 세션이 보관(archive)되면 클라우드 세션 worker 가 SessionEnd 훅을 건너뛰던 문제 수정
+- 턴 도중 클라우드 세션이 새 컨테이너로 옮기면 작업 중이던 메시지에 첨부된 이미지 외 파일이 사라지던 문제 수정
+- skill 이 4,096개를 넘는 세션이 이어 열 때마다 skill 목록을 다시 보내 prompt cache 를 잃던 문제 수정
+- 일부 플러그인 설치가 필요보다 훨씬 많은 디스크를 쓰던 문제 수정: 한도를 넘으면 오류와 함께 거부
+- 개발자 도구가 없는 Mac 에서 mod 가 git 을 실행하면 macOS 개발자 도구 설치 대화상자가 열리던 문제 수정
+- Claude apps 게이트웨이 로그 개선: Postgres 나 upstream 이 다운일 때 경고 감소, 응답 시작 전 클라이언트 연결 종료 시 경고 없음, 일부 거부된 요청의 감사 행에 모델 표시
+- 계정 이메일 검사 개선: git 이메일을 클라이언트 신원으로 쓰는 것도 거부하고, API key·Bedrock·Google Cloud Agent Platform 에서도 동작. Privacy 플러그인을 끄면 중지
+- 관리형 MCP 서버에 Claude Code 가 그대로 보낼 `${...}` 자리표시가 있으면 Claude apps 게이트웨이가 시작 시 경고하도록 개선
+- 클라우드 예약 작업에 GitHub 이벤트 추가 개선: Claude 가 요청의 필드와 이벤트를 알아 실패가 줄어듦
+- 대부분의 현재 1M 모델에서 auto-compact 의 모델별 자동 설정을 약 400K 로 변경, `-p` 와 SDK 실행도 포함 (단계적 적용, 서드파티 provider 나 텔레메트리 off 에서는 지금 적용). `/autocompact` 참고
+- 일부 세션에서 Grep 이 적용하는 ignore 파일을 줄이도록 변경, 전에 숨던 파일이 보일 수 있음
+- 관리형 `PostToolUse` 훅 변경: 도구가 다시 쓴 결과를 쓸 수 없으면 Claude 가 그렇다고 말하는 오류를 받음. 다시 쓴 결과를 유지하려면 도구 고유의 출력 형태를 반환
+- Bedrock, Agent Platform, Foundry, 게이트웨이, 또는 실험 beta off 상태에서 `--system-prompt` 에 `__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__` 줄이 있으면 그 위 텍스트가 별도 cache breakpoint 를 갖도록 변경
+- 세션 transcript 공유 설문 질문 변경: Yes 는 이제 y 다음 Tab
+- 세션이 디자인 시스템을 Claude 에 게시할 수 없을 때 `/design-sync` 가 이유를 말하고, 텔레메트리 off 에서도 게시하도록 변경
+- [VSCode] 세션 목록에서 연 채팅의 편집·쓰기 권한 카드에 "Open diff" 링크 추가 (새 화면 제외)
+- [VSCode] 새 화면에서 대기 중인 메시지에 Remove, Edit, Send now 추가
+- [VSCode] 새 화면에서 서버 오류, 과부하, 연결 끊김으로 실패한 응답 아래 Try again 버튼 추가
+- [VSCode] 새 화면에서 응답 중 선택한 텍스트에 Quote 와 Side question 을 버튼, 우클릭 메뉴, Command Palette 로 추가
+- [VSCode] 새 화면에서 위로 스크롤한 뒤 대화 맨 아래로 돌아가는 버튼 추가
+- [VSCode] 채팅 머리글에 바뀐 줄 수와, 세션에서 Claude 가 고친 파일을 diff 탭 하나로 여는 "Review Session Changes" 명령 추가
+- [VSCode] 새 화면에서 Claude 응답에 Mermaid 다이어그램 추가, Show source 로 텍스트를 보고 버튼으로 에디터 탭에서 엶
+- [VSCode] 새 화면에서 예약 작업 회차마다 시작 부분에 시간과 프롬프트를 담은 박스 추가
+- [VSCode] 새 화면 명령 메뉴에 "Turn off new look…" 추가
+- [VSCode] 클릭을 요구하던 권한 프롬프트의 "allow more" 답에 Ctrl+Shift+Enter (macOS 는 Cmd+Shift+Enter) 추가, 무시된 키 안내가 VoiceOver 에 더 빨리 전달되도록 함
+- [VSCode] 새 화면에서 Claude 가 아직 파일, 편집, 명령을 쓰고 있을 때 보이는 행 추가
+- [VSCode] 새 화면에서 전환해 떠난 세션이 입력을 기다리면 Session history 버튼에 점과 기록에 "Needs input" 라벨 추가
+- [VSCode] 설정 변경 뒤 정상 로그인 위에 로그인 화면이 잠깐 나타나던 문제 수정
+- [VSCode] 새 화면 표시 수정: 짧은 패널과 넓은 탭에서 플러그인 바와 그림이 잘림, 플러그인 행 아래로 채팅이 튐, 긴 채팅이 여는 동안 비어 보임
+- [VSCode] 제안된 편집의 diff 탭이 에디터 탭의 채팅 위에 열리던 문제 수정
+- [VSCode] 세션 목록에서 이름을 바꾸는 중 자동 제목이 입력 중인 이름을 덮어쓰던 문제 수정
+- [VSCode] auto 모드에서 에이전트 transcript 가 서브에이전트 보고 주변에 Claude 용 텍스트를 보여주던 문제 수정
+- [VSCode] 플러그인 그림 수정: 다시 그릴 때마다 링크가 키보드 포커스와 클릭을 잃음, 새 화면에서 `/compact` 출력이나 취소된 compaction 에 그림이 안 보임
+- [VSCode] 새 화면에서 플러그인 질문 뒤에 대기 중인 메시지가 전송된 것처럼 보이던 문제 수정: 대기 중으로 표시되고 수정·삭제 가능
+- [VSCode] 확장의 백그라운드 도우미 프로세스가 `claude_code.session.count` 지표와 관리자 사용 분석에서 세션으로 집계되던 문제 수정
+- [VSCode] 갱신된 약관을 보여줄 때 "Open Claude in Terminal" 에 스크린 리더 모드가 빠지던 문제와, 새 화면 배너의 구분 점에서 스크린 리더가 멈추던 문제 수정
+- [VSCode] 일시정지된 응답에서 "Edit prompt and retry" 가 메시지 박스 텍스트를 덮어쓰던 문제 수정
+- [VSCode] 창이 둘 이상일 때 Command Palette 의 Accept·Reject Proposed Changes 가 동작하지 않던 문제 수정
+- [VSCode] 세션을 fork 하거나 rewind 한 뒤 프롬프트에 `<pasted_content>` 태그가 그대로 보이던 문제 수정
+- [VSCode] 새 화면에서 느린 시작 중 모드 버튼이 "Manual" 이라고 했다가 세션이 다른 모드로 돌던 문제 수정
+- [VSCode] 느린 컴퓨터에서 긴 세션을 열 때 차트가 1분간 숨어 있던 문제와, 차트가 그려진 직후 Select All 뒤 Shift+클릭이나 드래그 선택이 실패하던 문제 수정
+- [VSCode] 새 화면에서 마우스를 움직이기 전까지 권한 요청의 Yes 가 클릭을 무시하던 문제 수정
+- [VSCode] Welcome 페이지, 빈 창, 로그아웃 상태에서 Cmd/Ctrl+Esc 가 동작하지 않던 문제 수정
+- [VSCode] 추가 사용량 요청에 늦게 답이 오면 입력이 끊기던 문제 수정
+- [VSCode] 새 화면에서 응답과 계획의 Windows 경로가 `.claude` 나 `__tests__` 같은 폴더 앞 백슬래시를 잃던 문제 수정
+- [VSCode] 창을 다시 로드한 뒤 세션 목록이 닫히던 문제 수정
+- [VSCode] 떠 있는 에디터 창이 느리게 다시 열리면 확장이 시작되지 않던 문제 수정
+- [VSCode] 새 화면 diff 수정: 처음에 비어 있고 두 번째 클릭에 닫힘, 일부 테마에서 삭제 줄이 흐림, docstring 아래 문자열 색, `->` 나 `--force` 안에서 코드 줄바꿈
+- [VSCode] 새 화면에서 사용자 settings.json 의 `chat.editor.fontSize` 값 12, 14 가 무시되던 문제 수정
+- [VSCode] Pro·Enterprise 플랜에서 패널의 한도 도달 배너가 주간 한도를 "weekly Sonnet limit" 로 부르던 문제 수정
+- [VSCode] 새 화면에서 파일 편집에 Yes 를 누르면 읽기 전용 diff 탭에서 Replace All 이나 다른 확장이 만든 변경이 빠지던 문제 수정
+- [VSCode] 새 화면에서 `head` 나 `tail` 같은 명령으로 파이프한 테스트, 빌드, 타입 검사, 린터 실패가 통과로 보이던 문제 수정
+- [VSCode] GitHub Copilot Chat 이 켜져 있고 OpenTelemetry 내보내기가 꺼진 상태로 Claude Code 채팅 창이 다시 열리면 셸의 `OTEL_EXPORTER_OTLP_ENDPOINT` 를 잃던 문제 수정
+- [VSCode] 답하지 않은 Consumer Terms 가 충돌로 보이던 문제 수정: 패널이 해야 할 일과 답하는 방법을 알려줌
+- [VSCode] Learn Claude Code 체크리스트가 Auto 모드 사용자에게 Edit automatically 로 바꾸라고 하던 문제 수정, 해당 단계 이름 변경
+- [VSCode] 새 화면에서 사용량 한도 배너가 리셋 뒤에도 한도 도달이라고 하던 문제 수정, 사용량 크레딧이 켜져 있으면 경고에 안내 추가
+- [VSCode] 새 화면 실패 표시 개선: 실패한 슬래시 명령, 편집, 읽기, MCP 호출, 차단된 도구 호출, 충돌이 무엇이 잘못됐는지 분명히 말하고, 실행되지 않은 단계도 그렇다고 표시
+- [VSCode] 새 화면 작업 줄 개선: 경과 시간을 보여주고 Claude 가 thinking 중, Claude Code 시작 중, 느린 Stop 훅 실행 중, 서버 과부하·무응답 상태를 알려줌
+- [VSCode] 새 화면 에이전트 개선: 행에 에이전트와 작업 이름 표시, 에이전트 맵이 작업 중인 에이전트의 최신 단계를 보여주고 이전 단계는 접음, 끝난 에이전트 카드에 보고 표시
+- [VSCode] 새 화면 명령 권한 카드 개선: 다수가 명령을 검사할 수 없거나 주의가 필요한 이유를 말함
+- [VSCode] Bedrock 에서 새 화면 모델 메뉴 개선: application inference profile ARN 을 모델 계열이나 짧은 ID 로 보여주고 전체 ARN 은 툴팁에 표시
+- [VSCode] mod 가 설치되지 않은 Pro·Max 플랜의 원격 창(SSH, WSL, 컨테이너)에서 긴 대화 로딩 속도 개선
+- [VSCode] 새 화면 권한 카드 개선: 위 행이 공간을 덜 차지해 Claude 의 이유가 더 많이 보임
+- [VSCode] 새 화면 가독성 개선: `/` 메뉴가 각 명령의 기능을 보여주고, 링크가 목적지를 보여주고, 메시지와 Claude 질문 안의 코드가 코드로 보임
+- [VSCode] 새 화면 MCP 결과 개선: 그림이 한두 장이면 긴 텍스트 뒤가 아니라 먼저 보임
+- [VSCode] 새 화면 도구 행 개선: 레코드 JSON 목록은 표로, 계획은 제목으로 보이고, Claude in Chrome 단계는 한 줄, `git diff` 는 변경 줄을 줄바꿈
+- [VSCode] 새 화면에서 매우 긴 턴을 가진 채팅 열기, 코드 블록·표·수식이 많은 응답, 다크 테마의 긴 채팅 복사 속도 개선
+- [VSCode] 새 화면 사용자 메시지 개선: 깊게 중첩된 @-멘션 파일은 이름으로 보이고, 플러그인·`/loop`·예약 작업의 프롬프트에 보낸 쪽 이름 표시
+- [VSCode] 새 화면 명령 행 개선: `git status` 의 변경 파일, Python traceback 의 실패 줄, PowerShell 목록의 파일 이름, 인라인 스크립트 뒤 명령이 화면에 남음
+- [VSCode] 새 화면 명령 응답 개선: `/code-review` 지적 사항마다 파일 링크가 있는 행 하나, 단순 확인은 메모로, `/skill-doctor` 열 정렬 유지
+- [VSCode] 새 화면 목록 개선: 오래된 모델은 "More models" 아래로 접고, 연결한 적 없는 claude.ai 커넥터는 한 행 뒤로 접고, 낮고 넓은 패널과 질문에서 행을 더 보여줌
+- [VSCode] 모드 메뉴의 Manual, Edit automatically, Auto 설명 개선
+- [VSCode] 새 화면 백그라운드 작업 개선: Show output 링크가 실시간 출력과 Stop 을 열고, 행에 명령 이름 표시, monitor 이벤트가 잡은 줄 표시
+- [VSCode] 프로젝트당 그룹 세션 한도를 1,000 에서 10,000 으로 변경, 그룹 추가가 한도를 넘으면 안내 추가
+- [VSCode] Claude 가 폭 800 px 이상인 로컬 창에 혼자 있으면 diff 를 대화 옆에 열도록 변경, 요청을 가리지 않음
+- [VSCode] 시간 형식 설정이 기본값이면 사용량 리셋 시간이 VS Code 표시 언어를 따르도록 변경
+- [VSCode] 연결 실패한 서버에 대해 MCP 서버 대화상자가 Authenticate 보다 Reconnect 를 먼저 보여주도록 변경
+- [VSCode] 메뉴, 대화상자, 알림에서 "conversation"·"chat" 대신 "session" 으로 표기, "New Conversation" 명령을 "New Session" 으로 변경
+- [VSCode] VS Code 시작·재로드 직후 클릭하지 않아도 열린 파일 경로가 다음 메시지와 함께 가도록 변경. `claudeCode.attachOpenFile` 로 끔
+- [Claude Code on the web] Team·Enterprise Owner 가 조직에 연결할 수 있는 GitHub 조직과 개인 계정을 제한하는 Git providers 설정 추가 (기본 꺼짐)
+- [Claude Code on the web] New scheduled task 대화상자의 빈도 메뉴에 One-time 과 Custom 추가, 클라우드 Claude Code 작업을 한 번 또는 cron 일정으로 실행
+- [Claude Code on the web] Undo 가 없는 클라우드 세션에서 Rewind 전에 확인 추가, "Don't show again" 옵션 포함
+- [Claude Code on the web] self-hosted 환경 세션의 `/status` 에 환경·기기 이름과 ID 추가, ID 마다 복사 버튼
+- [Claude Code on the web] 예약 작업 API 토큰 재생성·삭제 전 확인 추가
+- [Claude Code on the web] 일부 runner 가 모델에 비해 너무 오래됐으면 self-hosted 환경 관리 상세에 경고 추가, 모델과 최소 Claude Code 버전 표시
+- [Claude Code on the web] 실행 중인 클라우드 세션이 검색에 제때 답하지 않으면 Files 창이 "No matching files" 라고 하던 문제 수정: 검색 실패를 알리고 Try again 제공
+- [Claude Code on the web] 첫 메시지 입력을 시작한 뒤 저장한 환경 변수나 설정 스크립트 없이 새 클라우드 세션이 시작되던 문제 수정
+- [Claude Code on the web] 일회성 예약 작업의 새 날짜를 입력할 때 연도를 치기 시작하면 날짜 전체가 지워지던 문제 수정
+- [Claude Code on the web] 저장된 GitHub 토큰이 실행 시점에 만료되면 예약 작업이 실행을 건너뛰던 문제 수정: 토큰을 갱신하고 다시 확인
+- [Claude Code on the web] network secret 을 쓰는 API 호출이 응답 시작까지 30초를 넘으면 502 오류로 실패하던 문제 수정: 최대 5분까지 기다림
+- [Claude Code on the web] COLOR=#fff 처럼 따옴표 없는 # 이 들어간 클라우드 환경 변수 값이 저장 시 조용히 잘리던 문제 수정: Save 가 멈추고 고칠 줄을 알려줌
+- [Claude Code on the web] 새 클라우드 세션 브랜치 목록 수정: Enter 가 입력한 값이나 유일한 일치를 고르고, 한 저장소의 Anthropic 호스팅 환경들 사이에서 선택이 유지됨
+- [Claude Code on the web] Archived 탭이 방금 보관한 클라우드 세션만 보여주고 이전 보관 세션이 빠지던 문제 수정
+- [Claude Code on the web] 예약 작업 페이지에서 작업을 삭제한 뒤 브라우저 뒤로가기가 not-found 페이지를 열던 문제 수정
+- [Claude Code on the web] 브라우저 뒤로가기가 예약 작업 대화상자의 저장 안 한 변경을 묻지 않고 버리던 문제 수정: Claude Code 작업은 먼저 물음
+- [Claude Code on the web] 다른 기기에서 모델을 바꾼 뒤 열린 클라우드·Remote Control 세션이 그곳에서 고른 모델로 돌아가던 대부분의 경우 수정
+- [Claude Code on the web] 이미지, 매우 큰 diff, 이름만 바뀐 파일이 클라우드 세션 Changes 창에서 빠지던 문제 수정: diff 없이 나열됨
+- [Claude Code on the web] 브라우저에 열린 일시정지된 self-hosted 세션이 메시지 박스를 클릭하거나 입력해도 재개되지 않던 문제와, 일부에서 Rewind to here 가 실패하던 문제 수정
+- [Claude Code on the web] 다른 탭 등에서 이미 공유를 멈춘 세션에 Private 을 고르면 오류가 나던 문제 수정
+- [Claude Code on the web] 예약 작업 수정: GitHub 필터 이름 입력 중 Save 비활성, 실행 후 일회성 작업의 이름·지시가 저장되지 않음, 일부 알림이 Home 을 엶
+- [Claude Code on the web] 업로드가 실패했는데 클라우드 세션 메시지가 첨부 파일 없이 전송되던 문제 수정: 메시지와 파일이 박스에 남아 다시 시도 가능
+- [Claude Code on the web] 클라우드 세션에서 github.com 저장소 목록(이슈 등)의 첫 페이지 뒤 `gh api --paginate` 가 실패하던 문제 수정
+- [Claude Code on the web] 조직의 기본 self-hosted 환경이 삭제된 뒤 새 세션 페이지가 Anthropic 호스팅 환경으로 바뀌던 문제 수정: 선택을 요청함
+- [Claude Code on the web] self-hosted 환경의 일부 충돌과 시작 실패가 API·로그인 오류로 보이던 문제 수정: 카드가 Claude Code 가 멈췄거나 시작하지 못했다고 표시
+- [Claude Code on the web] 환경 메뉴에서 클라우드 환경 행의 설정 버튼이 스크린 리더에 숨던 문제 수정
+- [Claude Code on the web] 일회성 예약 작업을 매일·매주 반복으로 바꾸면 시간이 오전 9:00 으로 초기화되던 문제 수정: 폼이 저장된 시간에서 시작
+- [Claude Code on the web] 다른 기기에서 메시지를 보낸 뒤 열린 클라우드 세션이 Stop 버튼 없이 유휴로 보이거나, 자리를 비운 사이 읽음으로 표시되던 문제 수정
+- [Claude Code on the web] GitHub 이 연결되지 않았을 때 클라우드 세션의 Add repository 가 저장소가 없다고 하던 문제 수정: GitHub 연결을 요청함
+- [Claude Code on the web] 업로드한 로컬 저장소로 시작한 일부 클라우드 세션이 다른 저장소 추가 뒤 그 밖에서 재개되던 문제 수정: 업로드한 저장소에서 재개
+- [Claude Code on the web] 리뷰어가 요약 없이 인라인 댓글을 남기면 GitHub PR 을 지켜보는 클라우드 세션이 새 내용 없는 두 번째 업데이트를 받던 문제 수정
+- [Claude Code on the web] 일부 오래된 클라우드 세션을 다시 열면 커넥터 연결이 실패하던 문제 수정
+- [Claude Code on the web] 원격 브랜치에 더 새로운 커밋이 있어 git 이 push 를 거부할 때 클라우드 세션에 잘못된 HTTP 403 오류가 나던 문제 수정
+- [Claude Code on the web] 세션에서 입력 중 Enable notifications 프롬프트가 열려 일부 입력이 사라지던 문제 수정: 메시지 박스가 비고 입력이 멈출 때까지 기다림
+- [Claude Code on the web] 빈 필터 조건으로 저장하면 예약 작업이 방금 추가한 GitHub 트리거를 잃던 문제 수정: Save 가 빈 조건에서 멈춤
+- [Claude Code on the web] PR 병합 뒤 push 한 커밋에 대해 일부 클라우드 세션이 Create PR 을 제공하지 않던 문제 수정
+- [Claude Code on the web] 세션이 runner 를 잃은 뒤 self-hosted 세션의 일부 백그라운드 작업이 계속 실행 중으로 집계되던 문제 수정: 대부분 "Not connected" 로 표시
+- [Claude Code on the web] 마지막으로 고른 브랜치가 GitHub 에서 삭제돼 일부 새 클라우드 세션이 시작에 실패하던 문제 수정: 저장소 기본 브랜치에서 시작
+- [Claude Code on the web] 메시지 박스에 초안이 있을 때 클라우드 세션의 대기 메시지에서 X 나 Edit 클릭이 거부되던 문제 수정: 메시지 텍스트가 대개 초안에 합쳐짐
+- [Claude Code on the web] 링크로 공유된 세션을 열 때 Free 계정이 웹의 플랜 페이지로 보내지던 문제 수정: 대개 읽을 수 있음
+- [Claude Code on the web] 클라우드 세션 보관 시 백그라운드 작업이 묻지 않고 멈추던 문제 수정: 실행 중인 작업이 있으면 Archive 가 대개 먼저 물음
+- [Claude Code on the web] 예약 작업 상태 개선: 목록이 클라우드 작업의 마지막 실행 실패, 미실행, 입력 필요를 표시하고 History 가 실패 이유를 표시
+- [Claude Code on the web] 클라우드 환경 설정의 Allowed domains 박스 개선: 몇 줄 뒤 스크롤하지 않고 커져서 목록을 더 보여줌
+- [Claude Code on the web] self-hosted 환경 관리 상세 개선: 세션 행을 열면 ID 와 runner 가 보이고, runner ID 가 잘리지 않고 줄바꿈
+- [Claude Code on the web] 관리 설정에서 self-hosted 세션·runner 토큰 폐기 개선: 토큰이 폐기됐다는 메시지 표시
+- [Claude Code on the web] 관리 설정의 Default environment 목록 개선: Anthropic-hosted 와 Self-hosted 제목 아래로 묶음
+- [Claude Code on the web] 저장소가 여럿인 클라우드 세션 개선: Changes 창이 저장소 이름을 표시하고 전환 가능, diff 댓글이 대개 Claude 에게 어느 저장소인지 알려줌
+- [Claude Code on the web] 예약 작업 대화상자 개선: Scheduled tasks 페이지의 템플릿이 대개 채워진 상태로 열리고, 저장소가 Advanced settings 가 아닌 Trigger 아래에 위치
+- [Claude Code on the web] 예약 작업 개선: 대부분의 클라우드 실행이 작업으로 다시 연결되고, 작업 페이지가 연결이 필요하거나 제거된 커넥터를 표시
+- [Claude Code on the web] 클라우드 세션에서 추가할 수 있는 저장소를 Claude 에게 묻기 개선: 계정을 연결하면 GitHub Enterprise Server 저장소도 포함
+- [Claude Code on the web] 실행 중이 아닌 클라우드 세션에서 파일 열기 개선: 채팅의 파일 링크와 Changes 창의 Open file 이 세션을 시작한 뒤 파일을 엶
+- [Claude Code on the web] GitHub 계정 연결 해제가 해당 저장소의 멤버 개인 예약 작업을 더 이상 끄지 않도록 변경. Claude 에이전트 신원으로 도는 작업은 여전히 꺼짐
+- [Claude Code on the web] 예약 작업의 클라우드 실행 이름을 바꾸면 그 실행만 바뀌도록 변경. 전에는 예약 작업 이름까지 바뀔 수 있었음
+- [Claude Code on the web] claude.ai/code 에서 저장소 없이 직접 만든 클라우드 예약 작업 변경: 새 작업 대부분이 Chat 작업이 아닌, 그곳에서 열리는 Claude Code 작업이 됨
+- [Claude Code on the web] 저장소의 새 클라우드 세션이 설명적인 브랜치 이름을 기다리지 않고 시작하도록 변경. 준비된 이름이 없으면 무작위 단어 이름을 붙임
+- [Remote Control] `claude remote-control`(v2.1.321 이상)로 시작한 세션에서 대기 메시지의 Send now 가 백그라운드 서브에이전트를 끝내던 문제 수정: 계속 실행됨
+- [Remote Control] Claude 응답 중 claude.ai/code 에서 Stop 을 누른 뒤 일부 세션에서 실행 중인 것이 없는데 Stop 버튼이 다시 나타나던 문제 수정
+- [Remote Control] Claude Code 를 하위 폴더에서 시작하면 세션 Changes 창의 일부 파일이 열리지 않거나 엉뚱한 파일이 열리던 문제 수정. Claude Code v2.1.292 이상 필요
+- [Remote Control] main 이 아닌 기본 브랜치의 일부 세션이 main 과 비교돼 세션이 만들지 않은 변경을 나열하고 Create PR 을 제공하던 문제 수정
+- [Remote Control] 작업 중이고 연결된 세션을 메뉴에서 보관할 때 먼저 묻도록 변경. 세션이 컴퓨터에서 계속 실행될 수 있다고 안내
+- [Claude Tag] Slack 채널 Configure 페이지에 목록을 편집할 수 없는 사람용 읽기 전용 GitHub 저장소 목록 추가
+- [Claude Tag] Claude Tag 관리 설정 맨 위에 Slack 연결을 보여주는 Connected apps 섹션과 관리 버튼 추가
+- [Claude Tag] Claude Tag 관리 설정의 Slack 워크스페이스·채널 페이지 메뉴에 "Copy settings to…" 추가, 연결된 접근 묶음을 다른 워크스페이스·채널과 공유
+- [Claude Tag] 워크스페이스나 Slack 페이지가 다른 값을 정해도 채널·워크스페이스의 Environment 설정이 조직 기본값을 표시하던 문제 수정: 어디서 상속됐는지 표시
+- [Claude Tag] 다른 묶음이 이미 채널에 연결돼 있으면 Configure 페이지가 채널 관리자에게 채널 고유 접근 묶음 생성 방법을 제공하지 않던 문제 수정
+- [Claude Tag] 클라우드 환경 변수에 설정한 `MCP_TOOL_TIMEOUT` 이 Anthropic 호스팅 세션 거의 전부에서 무시되던 문제 수정
+- [Claude Tag] 호스트를 바꾼 뒤 Claude Tag 관리 설정의 사용자 지정 커넥터 페이지가 "This connector isn't connected any more" 라고 하던 문제 수정: 새 호스트로 열림
+- [Claude Tag] Add a channel rule 과 Auto-join channels 의 묶음 요약이 커넥터와 도메인을 빠뜨리던 문제 수정: 묶음의 커넥터, 저장소, 허용 도메인 수를 셈
+- [Claude Tag] Claude Tag Activity 페이지 Network events 탭의 Hour 필드에 날짜를 입력할 때 키 입력마다 다시 써져 날짜가 틀어질 수 있던 문제 수정
+- [Claude Tag] Claude Tag 지출 한도 페이지의 한도 박스가 입력한 쉼표를 버려 62,50 이 6250 이 되던 문제 수정: 62,50 은 오류를 보이고 저장되지 않음
+- [Claude Tag] Claude 가 나중에 메시지를 편집하면 Claude 의 Slack 메시지 제목이 일반 텍스트로 바뀌던 문제 수정
+- [Claude Tag] Claude 가 아직 시작 중일 때 Slack 채널 스레드에서 Stop 을 누르면 채널의 다른 작업까지 멈추던 문제 수정
+- [Claude Tag] 편집 유실 수정: 저장 안 한 조직 전체·기본 한도가 있는 상태로 지출 한도 페이지를 떠나면 먼저 묻고, Backspace 를 눌러 텍스트를 지워도 저장된 Blocked channel 패턴이 유지됨
+- [Claude Tag] 채널에서 시작한 작업이 시작 직후 실패하면 Slack 스레드가 조용하던 문제 수정: Claude 가 실패 알림을 게시
+- [Claude Tag] self-hosted runner 실패 뒤 세션이 재시작하는 동안 채널 스레드의 태그 없는 답장이 Claude 에게 닿지 않던 문제 수정: 다음 runner 로 전달됨
+- [Claude Tag] 환경을 쓸 수 없다는 Claude 의 Slack 알림이 해당 설정이 없는 페이지로 연결되던 문제 수정: Claude Tag 설정으로 연결
+- [Claude Tag] 스레드 첫 메시지 삭제 뒤 Slack 에 "Working…" 과 Stop 이 남던 문제와, Home 탭 모델 메뉴가 일부 모델을 원시 ID 로 나열하던 문제 수정
+- [Claude Tag] provider 토큰 응답이 토큰 수명을 숫자가 아닌 텍스트로 줄 때 OAuth client-credentials·JWT-bearer 연결이 실패하던 문제 수정
+- [Claude Tag] 관리 설정에서 Slack 채널·워크스페이스에 플러그인과 skill 추가 개선: Owner 와 일부 관리자가 조직의 나머지 라이브러리를 검색 가능
+- [Claude Tag] Slack 의 "Your Claude connection expired" 메시지 개선: 링크 만료 뒤 Reconnect Claude account 를 누르면 새 링크를 담은 비공개 답장을 받을 수 있음
+- [Claude Tag] Claude Tag 관리 설정의 Personal connectors 를 Edit 대화상자가 있는 행에서 Claude's access 아래 별도 탭으로 변경
+- [Claude Tag] Claude Tag 에 연결되지 않은 워크스페이스(Pro·Max 계정 포함)에서 이전 Claude in Slack 앱의 남은 응답 제거. 대부분 대신 안내를 받음
+- [Code Review] GitHub 이름에 대문자가 있으면 Code Review 의 Add a repository 대화상자에서 이미 목록에 있는 저장소를 고를 수 있던 문제 수정: 체크되고 회색으로 표시
+- [Code Review] Code Review 설정의 Repositories 표 개선: GitHub 조직을 통해 리뷰되는 저장소의 리뷰 수준을 보여주고, 추가한 저장소 위치로 열림
