@@ -131,6 +131,42 @@ async function downloadDateZip(date, btn) {
   }
 }
 
+// 여러 글을 zip 하나로. 폴더 = 제품/분류 (예: codex/desktop/)
+async function zipEntries(items, name, btn) {
+  const label = btn.textContent;
+  btn.disabled = true;
+  try {
+    const zip = new JSZip();
+    let n = 0;
+    for (const v of items) {
+      btn.textContent = `묶는 중 ${++n}/${items.length}`;
+      zip.file(`${v.product}/${v.channel}/${v.file}`, await fetchText(`./md/${v.file}`));
+    }
+    saveBlob(await zip.generateAsync({ type: 'blob' }), name);
+  } catch (e) {
+    btn.title = '실패: ' + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+}
+
+function renderBulk() {
+  const dates = [...new Set(versions.map(v => v.date).filter(Boolean))].sort().reverse();
+  const sel = $('#bulkDate');
+  sel.innerHTML = dates.map(d => {
+    const n = versions.filter(v => v.date === d).length;
+    return `<option value="${esc(d)}">${esc(d)} (${n}개)</option>`;
+  }).join('');
+  $('#bulkDateBtn').addEventListener('click', e => {
+    const d = sel.value;
+    if (d) zipEntries(versions.filter(v => v.date === d), `all-${d}.zip`, e.currentTarget);
+  });
+  $('#bulkAllBtn').addEventListener('click', e => {
+    zipEntries(versions, `all-${dates[0] || 'updates'}.zip`, e.currentTarget);
+  });
+}
+
 function groupByDate(list) {
   const map = new Map();
   for (const v of list) {
@@ -199,6 +235,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('.product-tab').forEach(b => {
       b.addEventListener('click', () => switchView(b.dataset.product));
     });
+    renderBulk();
     switchView('claude', 'cli');
   } catch (e) {
     $('#versionList').textContent = '오류: ' + e.message;
