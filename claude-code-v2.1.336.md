@@ -1,0 +1,233 @@
+# Claude Code v2.1.336
+
+> 배포일: 2026-12-04
+> 작성일: 2026-12-04
+
+---
+
+# 요약본
+
+## 신기능 (10건)
+- **Enterprise Admin Console 조직 설정 확장** — 관리 콘솔이 내려주는 설정에 hooks와 status line이 추가됐다. 콘솔에 이미 저장된 hooks도 적용된다.
+  - Amazon Bedrock, Mantle, Google Cloud Agent Platform, Microsoft Foundry 연결에 base URL을 지정할 수 있다.
+  - Amazon Bedrock proxy에 조직 인증 서비스(IdP)로 로그인할 수 있다. 관리자가 `/gateway-sign-in/callback` 주소를 등록한 뒤 `/login`을 실행한다.
+  - `/status`에 조직이 고른 AWS profile과, 조직 로그인과 내 `ANTHROPIC_BASE_URL`의 관계가 표시된다.
+- **`allowedAdminConsoleOrgUUIDs` 관리 설정** — 로그인 뒤 해당 Admin Console 조직 설정을 적용한다. `forceLoginOrgUUID`와 달리 API key와 token을 계속 허용한다.
+- **Remote Control에서 팀원 권한 요청 응답** — 같은 프로세스에서 도는 agent 팀원의 권한 요청에 Remote Control로 답할 수 있다.
+- **`/help` 명령 목록 검색** — 명령 목록에 검색이 생겼다. 검색 입력란은 상자 대신 한 줄로 바뀌었다.
+- **Desktop 터미널 링크** — Claude Code Desktop 터미널(macOS, Linux)에서 파일 이름과 이름 붙은 링크를 클릭할 수 있다.
+- **mod용 API 추가** — 오래 실행되는 자식 프로세스를 유지하는 `$.process.open`, 전체 화면 대화 기록이 맨 아래에서 벗어났는지 알려주는 `view.isScrolledBack`이 추가됐다.
+- **플러그인 `bin/` 경고** — `bin/` 폴더에 파일이 있는 플러그인은 claude.ai가 거부한다. `claude plugin validate`가 이를 경고하고, `--strict`에서는 실패 처리한다.
+- **새 환경변수 2종**
+  - `CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS`: 무인 재시도 모드에서 subagent가 사용량 한도에 걸렸을 때 초기화까지 잠들지 않고 대기를 끝낼 수 있다.
+  - `BASH_DEFAULT_BACKGROUND_TIMEOUT_MS`: Agent SDK와 클라우드 세션에서 백그라운드 셸 명령의 기본 시간 제한을 늘린다. 포그라운드 시간 제한은 그대로 둔다.
+- **자동 compaction 포기 표시 · Artifact 최근 열람 시각** — 자동 compaction이 포기하면 한 줄로 알린다. Artifact 도구 목록에 각 artifact를 마지막으로 연 시각이 붙는다.
+- **[VSCode] 복구 버튼 추가** — 로그인 화면 오류 상자에 "Try again", 조직 로그인 만료 오류에 "Sign in again", MCP 도구 행에 요청 내용을 보여주는 "Request", 이미지 미리보기에 "Open in editor"가 추가됐다.
+
+## 개선/수정 (14건)
+- **대용량 수정 시 멈춤 해결** — 수천 줄을 바꾸는 수정에서 멈추던 문제를 고쳤다. 긴 diff는 줄 수만 보여주고, ctrl+o로 전체를 볼 수 있다.
+- **느린 git 대기 해결** — git이 느릴 때 worktree 종료가 최대 10분 걸리던 문제, subagent와 `/clear`가 첫 요청 전에 30초씩 기다리던 문제를 고쳤다.
+- **HTTP MCP 도구 지연 해결** — 변경 알림 스트림이 확인되지 않는 서버에서 도구가 뜨기까지 최대 25초 걸리던 문제를 고쳤다.
+- **백그라운드 세션 작업 반복 해결** — 재시작 뒤 Esc로 멈춘 turn, 회수한 프롬프트, 의도적으로 끝난 turn을 다시 실행하던 문제를 고쳤다.
+- **Remote Control · 클라우드 안정화** — 느린 연결에서 큰 메시지가 전달되지 않던 문제, 업로드가 거부되면 메시지가 빠지던 문제(이제 작게 나눠 다시 보낸다), `/btw` 응답 지연을 고쳤다.
+- **Windows 수정** — Bash 명령을 멈춘 뒤에도 스크립트와 하위 프로그램이 계속 돌던 문제를 고쳤다. `%LOCALAPPDATA%\Temp\claude`가 junction이나 symlink일 때 Desktop에서 메모리가 가득 차던 무한 루프도 고쳤다.
+- **플러그인 수정** — `claude plugin update`는 SSH가 없으면 HTTPS로 받는다. MCP 서버 파일 로드 실패를 `/plugin`이 표시한다. `/reload-plugins` 뒤 hooks가 사라지던 문제를 고쳤다.
+- **status line 사용률 기준 변경** — `used_percentage`, `remaining_percentage`를 `/context`처럼 auto-compact 구간 기준으로 계산한다. 전체 구간은 `total_input_tokens / context_window_size`로 구한다.
+- **회귀 수정** — 2.1.335에서 세션이 오류 표시 없이 응답을 멈추던 문제를 고쳤다.
+- **메모리 · 속도 개선** — 재개 세션, MCP 서버가 많은 세션, 긴 `claude -p`와 SDK 세션에서 메모리 사용이 줄었다. Glob은 `src/**/*.ts`처럼 폴더를 지정하면 그 폴더만 검색한다.
+- **WebFetch 대기 단축** — 사이트에서 30초간 데이터가 없으면 포기한다. `CLAUDE_CODE_WEBFETCH_SILENCE_MS`로 바꾸고, 0으로 끈다.
+- **동작 변경** — auto mode가 더 많은 Bash·PowerShell 명령을 검토한다. `/model`은 지금 쓰는 모델을 빼고 퇴역 모델을 숨긴다. `--add-dir` 신뢰 확인에서 No를 고르면 대부분 종료하지 않고 그 폴더 없이 시작한다.
+- **sandbox 승인 요청 정리** — managed settings가 sandbox의 네트워크를 막았을 때 `npm install`처럼 어차피 실패할 명령의 승인을 자주 묻던 문제를 고쳤다.
+- **[VSCode] 대규모 안정화** — Windows에서 다시 불러오기나 탭 닫기 뒤 명령이 계속 돌거나 두 번 실행되던 문제, new look 패널 충돌, 로그인 풀림, 입력 유실 등 다수 버그를 고쳤다. new look의 권한 카드, 도구 행, 대화 상자, 스트리밍 표시, CPU 사용량, 시작 속도도 개선됐다.
+
+## 이번 버전의 핵심 키워드
+**"조직 관리 확장과 대규모 안정화"** — Enterprise Admin Console 조직 지원을 넓히고, 멈춤·지연·유실 문제를 CLI와 VSCode 전반에서 대거 고친 버전이다.
+
+---
+
+# 원문 (한글 번역본)
+
+> 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
+
+- Anthropic Enterprise Admin Console에서 관리하는 조직이 Claude Code에 적용하는 설정에 hooks와 status line이 추가됐다. 콘솔에 이미 저장된 hooks도 포함한다.
+- Anthropic Enterprise Admin Console이 관리하는 조직에서 Amazon Bedrock, Mantle, Google Cloud Agent Platform, Microsoft Foundry 연결에 base URL을 지원한다.
+- Enterprise Admin Console 조직에서 Amazon Bedrock proxy에 조직 인증 서비스(identity provider) 로그인을 추가했다. 관리자가 `/gateway-sign-in/callback` 주소를 등록한 뒤 `/login`을 실행한다.
+- Anthropic Enterprise Admin Console이 관리하는 조직용 행을 `/status`에 추가했다. 조직이 고른 AWS profile과, 조직 로그인이 내 `ANTHROPIC_BASE_URL`과 어떤 관계인지 보여준다.
+- 같은 프로세스에서 도는 agent 팀원의 권한 요청에 Remote Control로 답할 수 있게 했다.
+- `/help`의 명령 목록에 검색을 추가했다. 검색 입력란은 상자 대신 한 줄로 바꿨다.
+- Claude Code Desktop 터미널(macOS, Linux)에서 클릭 가능한 파일 이름과 이름 붙은 링크를 추가했다.
+- mod용으로 오래 유지되는 자식 프로세스를 잡아두는 `$.process.open`, 전체 화면 대화 기록이 맨 아래에서 스크롤로 벗어났는지 알려주는 `view.isScrolledBack`을 추가했다.
+- `bin/` 폴더에 파일이 있는 플러그인에 대해 `claude plugin validate` 경고를 추가했다. claude.ai는 이런 플러그인을 거부한다. 이제 `--strict`에서는 실패한다.
+- 자동 compaction이 포기할 때 알리는 줄을 추가했다.
+- Artifact 도구 목록에 각 artifact를 마지막으로 연 시각을 추가했다. Claude가 최근 연 것을 찾을 수 있다.
+- `CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS`를 추가했다. 무인 재시도 모드가 일부 사용량 한도에서 초기화까지 잠들지 않고 subagent의 대기를 끝낼 수 있다.
+- `BASH_DEFAULT_BACKGROUND_TIMEOUT_MS`를 추가했다. Agent SDK와 클라우드 세션에서 백그라운드 셸 명령의 기본 시간 제한을 늘린다. 포그라운드 시간 제한은 건드리지 않는다.
+- `allowedAdminConsoleOrgUUIDs` 관리 설정을 추가했다. 로그인 뒤 Enterprise Admin Console 조직의 설정을 적용하며, `forceLoginOrgUUID`와 달리 API key와 token을 계속 허용한다.
+- 수정이나 덮어쓰기가 수천 줄을 바꿀 때 멈추던 문제를 고쳤다. 매우 긴 diff는 줄 수를 보여주고, ctrl+o로 전체 diff를 볼 수 있다.
+- git이 느리거나 멈췄을 때 worktree 세션 종료가 빈 프롬프트에서 최대 10분 걸리던 문제를 고쳤다.
+- `git status`가 매우 느린 폴더에서 subagent와 `/clear`가 첫 요청 전에 각각 30초씩 기다리던 문제를 고쳤다.
+- 변경 알림 스트림이 끝내 확인되지 않는 HTTP MCP 서버에서 도구가 나타나기까지 최대 25초 지연되던 문제를 고쳤다 (anthropics/claude-code#91414).
+- 재시작 뒤 백그라운드 세션이 작업을 반복하던 문제를 고쳤다. Esc로 멈춘 turn, Esc로 회수한 프롬프트, Stop-hook 한도에 이른 `/goal`처럼 의도적으로 끝난 turn이 해당한다.
+- Windows: Bash 명령을 멈춘 뒤에도 스크립트와 그것이 실행한 프로그램(실행 중인 `rm` 등)이 계속 돌던 문제를 고쳤다.
+- 느린 연결에서 Remote Control이 사진이 든 메시지처럼 큰 메시지와 그 뒤로 보낸 모든 것을 받지 못하던 문제를 고쳤다.
+- 프록시가 도메인 안전성 검사에 자체 페이지로 응답했을 때 WebFetch가 도메인을 차단됨으로 보고하던 문제를 고쳤다.
+- Claude가 artifact 데이터베이스 문서 수백 개를 파일로 저장할 때 몇 초씩 멈추던 문제를 고쳤다.
+- 플러그인의 MCP 서버 파일을 불러올 수 없거나(예: byte-order mark가 붙은 파일) 서버 항목 하나가 잘못됐을 때 `/plugin`이 오류를 보여주지 않던 문제를 고쳤다.
+- SSH가 설정되지 않은 GitHub 플러그인에서 `claude plugin update`가 실패하던 문제를 고쳤다. 이제 HTTPS로 대체한다 (anthropics/claude-code#103638).
+- Claude Code 종료 시 유휴 Remote Control 세션이 방금 쓴 것처럼 세션 목록 맨 위로 올라가던 문제를 고쳤다.
+- 보낸 직후 멈춘 메시지가 클라우드와 SDK 세션에서 가끔 사라지던 문제를 고쳤다.
+- Remote Control: 새 `claude remote-control` 세션에서 `SessionStart` hook 제목이 claude.ai와 모바일에 표시되지 않던 문제를 고쳤다.
+- Anthropic Enterprise Admin Console 관리 조직에서 오류, `/voice`, 프롬프트 옆 안내, `claude agents`가 `/login`을 잘못 권하던 문제를 고쳤다.
+- `AWS_BEARER_TOKEN_BEDROCK`가 설정됐지만 비어 있을 때 `/setup-bedrock`이 profile이나 키 쌍 검증에 실패하던 문제를 고쳤다.
+- `/clear` 뒤, 그리고 전체 화면이 아닐 때 compaction 뒤에 오래된 도구 결과가 메모리에 남던 문제를 고쳤다.
+- Anthropic Enterprise Admin Console 관리 조직에 `claude auth login`한 뒤 첫 실행 설정이 로그인을 다시 요구하던 문제를 고쳤다.
+- Anthropic Enterprise Admin Console이 telemetry collector를 설정할 때 managed settings의 OpenTelemetry metric temporality가 무시되던 문제를 고쳤다.
+- 같은 프로세스 팀원이 멈춘 뒤에도 그 팀원의 권한 요청 창이 열려 있던 문제를 고쳤다.
+- Remote Control이나 클라우드 세션에서 다시 첨부한 파일이 Claude가 수정한 사본을 덮어쓰던 문제를 고쳤다.
+- feature flag가 로드되지 않은 Anthropic API 세션(telemetry를 끈 경우 등)에서 충돌이나 강제 종료 뒤 재개한 대화에 마지막 메시지가 가끔 빠지던 문제를 고쳤다.
+- Windows: `%LOCALAPPDATA%\Temp\claude`가 junction이나 symlink일 때 Claude Desktop의 Code 세션이 무한 루프로 몇 시간 안에 메모리를 채우던 문제를 고쳤다 (anthropics/claude-code#95489).
+- Remote Control: `--resume`이나 `/clear` 뒤처럼, 연결된 앱의 `/btw` 곁질문이 turn이 끝날 때까지 답을 못 받던 문제를 고쳤다.
+- 조직 인증 서비스로 로그인할 때 인증서 오류가 네트워크 문제로 보고되던 문제를 고쳤다.
+- `claude plugin eval`이 managed settings가 요구하는 플러그인을 로드하지 않고 채점하던 문제를 고쳤다. 이제 플러그인을 로드하거나, 해당 케이스가 오류로 실패한다.
+- 업데이트 뒤 macOS 백그라운드 세션이 폴더 접근 권한을 잃던 원인 하나를 고쳤다.
+- fork된 subagent가 `claude-api` 스킬을 로드한 뒤 웹 페이지를 읽지 못하던 문제를 고쳤다.
+- Team과 Enterprise 멤버가 월 지출 한도에 가까워져도 터미널에서 경고를 받지 못하던 문제를 고쳤다.
+- 세션이 한도에 걸린 상태에서 백그라운드 agent나 workflow가 끝날 때마다 사용량 한도 메시지가 반복되던 문제를 고쳤다.
+- `/schedule`로 만든 새 클라우드 예약 작업이 일광 절약 시간 시작·종료 때 한 시간 밀리던 문제를 고쳤다.
+- 기록이 매우 긴 클라우드 세션이 재개 중 반복해서 재시작되던 문제를 고쳤다.
+- macOS에서 재개한 세션의 scratchpad 파일이 사라지던 경우를 고쳤다.
+- 줄인 명령 출력이 `[38;2;105;120` 같은 색상 코드 일부로 끝나 텍스트로 보이던 문제를 고쳤다.
+- vim mode의 ciw, ciW가 빈 프롬프트에서 아무 일도 하지 않아, 다음에 입력한 텍스트가 vim 명령으로 실행되던 문제를 고쳤다.
+- `CLAUDE_CODE_DISABLE_TERMINAL_TITLE`이 설정돼 있어도 agents view에서 세션을 열면 터미널 제목이 바뀌던 문제를 고쳤다.
+- 세션이 오류 없이 프롬프트에 응답을 멈추던 드문 경우를 고쳤다 (2.1.335 회귀).
+- status line의 `used_percentage`와 `remaining_percentage`를 `/context`처럼 auto-compact 구간 기준으로 계산하도록 고쳤다. 전체 구간은 `total_input_tokens / context_window_size`를 쓴다.
+- `/install-github-app`이 커밋 메시지에 따옴표를 붙이던 문제를 고쳤다.
+- Windows: 드라이브 문자가 없는 볼륨을 가리키는 junction 폴더에서 셸 명령이 거부되던 문제를 고쳤다.
+- Claude가 일부 내장 스킬을 아직 로드하는 동안 Stop이 turn을 끝내지 못하던 문제를 고쳤다.
+- Windows에서 큰 worktree를, macOS에서 매우 큰 폴더가 있는 worktree를 제거할 때 Claude Code가 멈추던 문제를 고쳤다.
+- mod의 도구가 짧은 도구 호출을 연달아 많이 할 때 클라우드 세션이 turn 중간에 멈추던 경우 대부분을 고쳤다.
+- `/passes`와 게스트 패스 안내가 사용·잔여 패스 수를 잘못 보여주고, 남은 패스가 없는데 안내가 뜨던 문제를 고쳤다.
+- marketplace를 새로 고칠 수 없을 때 `claude plugin update`가 플러그인이 최신 버전이라고 말하던 문제를 고쳤다.
+- Desktop, 클라우드, Remote Control 세션 안에서 시작한 일회성 `claude -p` 실행이 끝나기 전에 백그라운드 상태 요청을 기다리던 문제를 고쳤다.
+- 신뢰하지 않은 VS Code 폴더에서 쿼리가 붙은 marketplace URL의 내 mod가 로드되지 않던 문제를 고쳤다.
+- 플러그인의 npm registry가 연결을 거부하거나 주소를 찾을 수 없을 때 `claude -p`가 종료 시 최대 30초 기다리던 문제를 고쳤다.
+- Claude 데스크톱 앱이 시작한 일부 세션에서 관리 설정 `OTEL_RESOURCE_INCLUDE_HOST=0`이 무시되던 문제를 고쳤다.
+- `~/.claude.json`이 읽기 전용이거나 실행 사이에 초기화될 때 일회성 auto-compact 안내가 실행마다 다시 뜨고, 여러 터미널을 함께 시작하면 터미널마다 답해야 하던 문제를 고쳤다.
+- 데스크톱 앱의 computer use가 Claude가 앱 사용을 요청하기 전에 단계를 하나 더 거치던 경우가 잦던 문제를 고쳤다.
+- 파일에 저장된 세션 이름이 텍스트가 아닐 때 `claude -p --resume`과 `--continue`가 실패하던 문제를 고쳤다.
+- 기록이 5 MB를 넘는 세션에서 권한 응답이 반복되면 이미 끝난 도구 호출이 다시 실행되던 문제를 고쳤다.
+- Claude가 수정한 파일이 느린 드라이브나 네트워크 드라이브에 있거나, 크고 Claude Code 밖에서 바뀌었을 때 메시지 시작이 몇 초 지연되던 문제를 고쳤다.
+- Remote Control과 클라우드 세션에서 업로드가 거부되면 claude.ai와 모바일에서 메시지와 도구 결과가 빠지던 문제를 고쳤다. 이제 더 작은 조각으로 다시 보내고, 너무 큰 내용은 뺀다.
+- headless 세션에서 서버가 아직 연결 중일 때 입력한 `/mcp__server__prompt` 명령이 일반 텍스트로 나가던 문제를 고쳤다.
+- 컴퓨터의 managed settings가 Anthropic Enterprise Admin Console 조직 설정과 함께 일부 적용되는데도 `/status`가 건너뜀으로 표시하던 문제를 고쳤다.
+- Claude에게 다른 브라우저가 있는데도 computer use가 웹사이트용으로 Claude in Chrome 설치를 요청하던 문제를 고쳤다.
+- VS Code나 Desktop에서 재개 직후 `/btw`를 물은 뒤 다음 메시지가 CLAUDE.md 수정을 놓치던 문제를 고쳤다.
+- 플러그인 일부만 로드되지 않았을 때 `/plugin install`, `/plugin list`, `claude plugin list`가 플러그인을 로드할 수 없다고 말하던 문제를 고쳤다.
+- 전체 화면 모드에서 버튼과 mod가 그린 링크를 가끔 두 번 클릭해야 하던 문제를 고쳤다.
+- `/claude-api` 스킬이 기록 편집 검사에 실패한 요청은 400을 반환할 수도 안 할 수도 있다고 말하도록 고쳤다. 이전에는 계정 생성일과 연결지었다.
+- Send now 직후 Stop이나 Esc를 누르면 명령이 멈췄다고 보고된 뒤에도 백그라운드에서 계속 돌던 문제를 고쳤다.
+- 설정이 명령을 실행하는 Anthropic Enterprise Admin Console 관리 조직에서 sandbox된 Bash 도구의 `claude -p`가 거부되거나 지연되던 문제를 고쳤다.
+- `disable-model-invocation: true` 스킬을 Claude가 작업 중일 때 보낸 메시지로 요청하면 터미널에서 거부되던 문제를 고쳤다.
+- `/reload-plugins` 뒤 플러그인의 hooks가 가끔 빠지던 문제를 고쳤다.
+- managed settings가 sandbox에 네트워크 접근을 주지 않아 어차피 실패할 `npm install` 같은 명령의 승인을 Claude가 자주 요청하던 문제를 고쳤다.
+- 재개한 터미널 세션, MCP 서버가 많거나 Remote Control이 켜진 세션, 긴 `claude -p`와 Agent SDK 세션, compaction된 대화, `/usage`의 메모리 사용을 개선했다.
+- 큰 저장소에서 Glob 속도를 개선했다. `src/**/*.ts`처럼 폴더를 지정한 패턴은 이제 그 폴더만 검색한다.
+- 선택지가 하나뿐이고 이미 기본값인 플러그인 옵션에는 `/plugin`이 Configure 옵션을 더 이상 제시하지 않게 개선했다. 단 플러그인에 command hooks가 있으면 제시한다.
+- WebFetch가 사이트에서 30초간 데이터가 없으면 1분 이상 기다리지 않고 포기하도록 개선했다. `CLAUDE_CODE_WEBFETCH_SILENCE_MS`로 한도를 바꾼다(0이면 끈다).
+- 내장 dataviz 스킬을 업데이트했다. 지어낸 값으로 그린 차트는 차트 위에 simulated로 표시하고, 막대 끝 라벨은 숫자 하나로 제한한다.
+- macOS computer use를 새 안전 규칙으로 업데이트했다. 거부되는 클릭이 늘고, 일부 앱은 보기 전용이 된다.
+- Anthropic Enterprise Admin Console 관리 조직에서 base URL 없는 AWS GovCloud의 Amazon Bedrock 연결이 FIPS endpoint를 쓰도록 바꿨다.
+- managed hooks, managed MCP servers, credential helper가 Enterprise Admin Console 조직이 설정한 `ANTHROPIC_BASE_URL`을 더 이상 받지 않도록 바꿨다.
+- 비용이 들지 않은 실수에 대해 Claude가 작성한 피드백 제안을 덜 자주 하도록 바꿨다.
+- 시작 시 `--add-dir` 신뢰 확인에서 No를 고르면 대부분 종료하지 않고 그 폴더 없이 세션을 시작하도록 바꿨다. Esc는 여전히 종료한다.
+- auto mode가 더 많은 Bash와 PowerShell 명령을 검토하도록 바꿨다.
+- `/model`이 지금 쓰는 모델을 제외하고 퇴역한 모델을 빼도록 바꿨다.
+- Windows: 2.1.335의 긴 명령·경로 힌트·작업 폴더 Bash 수정이 Team, Enterprise, API key에도 적용되도록 바꿨다. `disableWindowsBashCommandSplit`로 명령 분할을 끈다.
+- [VSCode] 로그인 화면 오류 상자에 "Try again" 버튼을 추가했다. Claude Code가 시작되는지와 로그인한 사용자를 다시 확인한다.
+- [VSCode] new look의 MCP 도구 행에 Claude가 서버에 무엇을 요청했는지 보여주는 "Request" 컨트롤을 추가했다.
+- [VSCode] new look의 이미지 미리보기에 "Open in editor" 버튼을 추가했다. 스크린샷을 에디터 탭에서 원래 크기로 본다.
+- [VSCode] 조직 로그인이 만료된 뒤 표시되는 오류에 "Sign in again" 링크를 추가했다.
+- [VSCode] Windows에서 응답 도중 다시 불러오기, 확장 재시작, 종료, 탭 닫기를 하면 많은 명령이 계속 돌고 가끔 두 번 실행되던 문제를 고쳤다.
+- [VSCode] 자체 `ANTHROPIC_BASE_URL`을 쓰는 Enterprise Admin Console 조직에서 인증 정보가 없거나 거부되면 대부분 로그인 화면이 열리던 문제를 고쳤다.
+- [VSCode] plan 미리보기, new look의 Rewind Cancel 버튼, "Folder trusted" 알림에서 긴 URL과 경로가 잘리던 문제를 고쳤다. 이 알림은 홈 폴더에 영구 신뢰를 약속하던 문제도 있었다.
+- [VSCode] Claude가 notebook 코드를 실행하기 전 묻는 창이 다른 곳을 클릭하면 닫히며 실행을 거부하던 문제를 고쳤다.
+- [VSCode] 다시 불러온 뒤 첫 메시지가 `/clear`일 때 이전 대화의 저장된 권한 모드가 사라지던 문제를 고쳤다.
+- [VSCode] 여러 폴더를 열었을 때 Alt+K와 포커스 단축키가 파일을 첨부하지 않던 문제를 고쳤다.
+- [VSCode] 플러그인 업데이트 뒤 Manage plugins가 새로 추가된 MCP 서버를 로드 안 됨으로 표시하던 문제를 고쳤다.
+- [VSCode] 대기 중인 agent가 엉뚱한 권한 요청을 가리키던 문제를 고쳤다. 모두 한 요청을 가리키거나, agent map의 카드가 다른 요청을 가진 프롬프트를 가리키던 경우다.
+- [VSCode] Sandbox 대화 상자가 꺼져 있는데도 모든 명령이 sandbox에서 돈다고 말하고, Hooks 대화 상자가 hook 삭제 뒤 "Saved"라고 말하던 문제를 고쳤다.
+- [VSCode] plan을 거절한 뒤에도 plan 탭이 "Ready for review"라고 표시하고 댓글을 제안하던 문제를 고쳤다.
+- [VSCode] Focus view가 Claude가 그린 차트를 숨기던 문제를 고쳤다.
+- [VSCode] 대화 상자를 고쳤다. `/feedback`에 입력한 텍스트가 Escape나 X 뒤에 되살아나고, Export가 compaction된 turn이 빠진다고 알리며, Status가 확장 자체 MCP 서버를 더 이상 세지 않는다.
+- [VSCode] 신뢰하지 않은 폴더나 시작 실패 뒤처럼 전송되지 않은 메시지 다음 메시지에서 열린 파일이나 선택 영역이 빠지던 문제를 고쳤다.
+- [VSCode] 클라우드 세션 오류가 다른 세션 위에 남고, 클라우드 세션이 오류 없이 빈 탭을 열던 문제를 고쳤다.
+- [VSCode] new look에서 실행 중인 명령을 멈추면 출력이 대부분 사라지던 문제를 고쳤다.
+- [VSCode] usage credits가 꺼져 있을 때 닫은 5시간·주간 한도 경고가 새 세션마다 다시 뜨던 문제를 고쳤다.
+- [VSCode] 명령이나 agent가 코드를 바꿨는데 Rewind가 변경이 없다고 말하던 문제를 고쳤다. 경고에 파일이 삭제될 수 있다는 내용이 들어가고, 선택지 문구가 더 쉬워졌다.
+- [VSCode] Consumer Terms 알림이 닫은 뒤 저절로 다시 뜨고, 약관을 묻는 터미널 선택지 위에 겹치던 문제를 고쳤다.
+- [VSCode] 폴더 신뢰로 거부된 세션에서 대기 중인 메시지가 전송된 것처럼 보이고 상태 메시지가 빠지던 문제를 고쳤다.
+- [VSCode] 알 수 없는 세션을 가리키는 `vscode://anthropic.claude-code/open` 링크가 아무 안내 없이 빈 세션을 열던 문제를 고쳤다.
+- [VSCode] `/model`로 목록에 없는 모델 ID로 바꾼 뒤 모델 버튼과 메뉴가 이전 모델 이름을 표시하던 문제를 고쳤다.
+- [VSCode] 음성 받아쓰기 메시지를 고쳤다. Send 후 1초 안에 탭을 닫으면 메시지가 사라졌고, 마지막 말을 기다리는 동안 이후 에디터 선택 영역을 가져갈 수 있었으며 Escape로 멈출 수 없었다.
+- [VSCode] new look에서 권한이나 답을 기다리는 세션으로 돌아가면 패널이 충돌하던 문제를 고쳤다.
+- [VSCode] 확장 재시작 뒤 Claude 탭 문제를 고쳤다. 탭을 고른 뒤 몇 초간 메시지와 답이 사라졌고, 다시 열면 파일이나 터미널 입력이 끊겼다.
+- [VSCode] 워크스페이스에 폴더를 추가하거나 워크스페이스를 저장한 뒤 Claude 탭이 응답하지 않던 문제를 고쳤다. 보내지 않은 텍스트, 대기 메시지, 곁질문이 있는 탭은 여전히 다시 불러와야 한다.
+- [VSCode] 채팅이 탭에 있을 때 diff 탭이 키보드를 가져가던 문제를 고쳤다. Quick Open이나 터미널 토글 뒤 키 입력이 제안된 수정으로 들어갔고, 입력 중인 파일 위에 diff가 열렸다.
+- [VSCode] new look에서 모드·모델 메뉴를 닫은 직후 입력기로 친 단어가 모드나 모델을 바꾸거나 권한 요청에 답하던 문제를 고쳤다.
+- [VSCode] 두 번째 채팅이 같은 파일을 수정하면 첫 채팅의 요청을 거절하던 문제, 이전 diff에 입력한 상태로 다시 불러오면 새 수정이 옛 텍스트를 보여주던 문제를 고쳤다.
+- [VSCode] 선택지 없는 질문으로 끝나는 세션을 다시 열거나, Focus view에서 Claude가 잘못된 할 일 목록을 보내면 패널이 충돌하던 문제를 고쳤다.
+- [VSCode] Unicode 방향 표시가 있는 줄에서 그대로 승인한 수정을 사용자가 바꿨다고 Claude에게 전달되던 문제를 고쳤다.
+- [VSCode] 멈추기 전에 음성 서비스에 연결하지 못했을 때 일부 계정에서 음성 받아쓰기가 오류를 보여주지 않던 문제를 고쳤다.
+- [VSCode] 수정이 선택한 텍스트를 바꾼 뒤에도 에디터 탭의 채팅이 선택 영역을 유지하던 문제를 고쳤다.
+- [VSCode] VS Code를 브라우저에서 실행할 때의 여러 결함을 고쳤다. Safari 복사가 숨은 텍스트를 가져가고, new look에서 Safari가 테마 변경 시 멈추며, 카드의 명령 수정이 잘못되던 문제 등이다.
+- [VSCode] `/code-review` 등 sub-agent에서 도는 스킬의 결과가 다시 불러온 뒤 사라지던 문제, new look에서 다른 입력 명령의 답이 사라지던 문제를 고쳤다.
+- [VSCode] 탭 기록으로 나간 세션이 "still open somewhere else"로 막혀 열리던 문제를 고쳤다. 그 세션을 아직 실행 중인 유휴 탭이 있으면 그 탭으로 전환한다.
+- [VSCode] 시작에 실패한 채팅이 다시 로그인한 뒤에도 오류를 유지하던 문제를 고쳤다.
+- [VSCode] VS Code의 AI 기능이 꺼져 있을 때 새 프로필 첫 창에서 Claude Code 사이드바가 비어 있던 문제를 고쳤다.
+- [VSCode] 다시 연 세션이 아직 로딩 중일 때 보낸 메시지의 답이 채팅에서 사라지던 문제를 고쳤다.
+- [VSCode] 재개 뒤 `/btw`가 동의 전에 usage credits를 쓰던 문제를 고쳤다.
+- [VSCode] 한 세션에서 닫거나 답한 auto-compact 안내가 다른 열린 세션에 남던 문제를 고쳤다. 무시한 안내는 세 세션까지만 표시한다.
+- [VSCode] 수정의 diff가 plan 탭 위에 열릴 때 입력한 텍스트가 사라지던 문제를 고쳤다.
+- [VSCode] macOS와 Linux에서 로그인 갱신 중 창이나 탭을 다시 불러오거나 닫으면 로그아웃되던 경우 대부분을 고쳤다.
+- [VSCode] sandbox가 켜져 있지 않은데 명령 권한 카드가 "Run outside sandbox?"를 묻던 문제를 고쳤다.
+- [VSCode] 자체 gateway로 연결하는 Anthropic Enterprise Admin Console 관리 조직 멤버에게 패널이 로그인 화면에 머물던 문제를 고쳤다.
+- [VSCode] new look에서 수정으로 연 diff, Quote, Side question이 나타난 직후 클릭을 무시하던 문제를 고쳤다.
+- [VSCode] new look의 도구 행을 개선했다. Chrome과 GitHub 호출은 대상을 밝히고, 리뷰 결과는 목록으로 보이며, 길게 실패한 실행은 첫 실패를 보여주고, 수정은 더 많은 수치를 보여준다.
+- [VSCode] new look을 개선했다. 권한 카드는 쉬운 말로 묻고, 질문 카드는 답 수를 세며, 대화 상자는 중요한 것부터 보여주고, 필터 때문에 빈 세션 목록은 Clear filter를 제안한다.
+- [VSCode] agent를 개선했다. 플러그인이 도구 행을 그려도 agent map이 workflow와 MCP 작업 이름을 유지하고, 시계가 시간 단위까지 세며, new look에서 카드가 더 읽기 쉽고 권한 요청이 agent 이름을 밝힌다.
+- [VSCode] new look의 답변을 개선했다. 첫 문단이 들어올 때 굵은 글씨와 코드 표시의 깜빡임이 줄고, 서버 오류 뒤 재시도를 알리며, 다이어그램에서 화살표가 그룹 이름을 덜 가린다.
+- [VSCode] Manage plugins를 개선했다. 실패한 marketplace 추가는 소스를 보여주고, 로드 오류는 확인할 곳을 알려주며, new look에서 설치된 플러그인에 스위치와 메뉴 하나가 생기고 서버 실패를 알린다.
+- [VSCode] 메시지 입력란의 메뉴를 개선했다. @browser 목록은 탭을 찾는 중임을 알리고 `/chrome`을 안내하며, new look에서 메뉴가 힌트, 일치한 이름, 탭 제목을 보여준다.
+- [VSCode] MCP 대화 상자를 개선했다. Command에 붙여넣은 일반 명령줄을 분리하고, claude.ai connector 로그인이 어떻게 끝나는지 알리며, new look에서 서버 페이지가 scope와 주소를 보여준다.
+- [VSCode] 시작 실패 오류 배너를 개선했다. 실패가 더 쌓이면 Try again이 보이고, 오류가 없는 프로그램이나 wrapper의 해결 방법을 밝히며, 키보드 포커스가 메시지 입력란으로 돌아간다.
+- [VSCode] new look의 대화 상자를 개선했다. Rewind 목록이 줄바꿈되고, Memory가 스위치의 역할을 설명하며, Add server, Add hook과 hook 양식 버튼이 화면에 남는다.
+- [VSCode] Learn Claude Code 체크리스트를 개선했다. new look에서 오래된 그림을 없애고 좁은 패널에서 행을 줄였으며, CLAUDE.md 수정 뒤 올바른 메시지를 보여준다.
+- [VSCode] new look의 여러 알림과 오류 배너를 개선했다. 원인을 먼저 말하고, 거부된 시작에는 도움이 될 때 Try again을 제안하며, 시작 중 Stop을 누르면 단순 경고로 표시한다.
+- [VSCode] new look의 Slash commands 대화 상자를 개선했다. 각 명령이 하는 일을 설명하고, `/skills`는 스킬을 먼저 나열하며, `/help`가 이 대화 상자를 연다.
+- [VSCode] 화면 낭독기 지원을 개선했다. VoiceOver에서 "Ready for your input."이 Claude의 마지막 답을 끊지 않고, new look은 agent 상태를 두 번 말하지 않는다.
+- [VSCode] 세션 목록에서 연 채팅을 개선했다. 채팅 옆에 공간이 있으면 수정이 다시 diff 탭으로 열린다.
+- [VSCode] new look에서 매우 긴 turn이 있는 채팅을 여는 속도와, 매우 긴 명령의 권한 요청이 뜨는 속도를 개선했다.
+- [VSCode] 바쁜 Windows 컴퓨터와 느린 폴더나 네트워크 폴더에서 채팅 시작과 첫 답 속도를 개선했다. 모델 이름과 명령 목록이 Claude Code 시작을 덜 기다린다.
+- [VSCode] 긴 세션에서 Claude가 작업하는 동안, 그리고 old look에서 권한·질문 카드가 답을 기다리는 동안 패널의 CPU 사용을 개선했다.
+- [VSCode] 느린 컴퓨터에서 두 번째 Claude 프로세스를 덜 시작해 시작 속도를 개선했다. 다음 업데이트부터 macOS 14 이상에서 확장 업데이트 뒤 첫 시작도 빨라진다.
+- [VSCode] new look의 Grep과 Glob 행을 개선했다. 찾은 파일이 행 아래 링크로 열리고, 수치가 무엇을 세는지 밝힌다.
+- [VSCode] worktree 제거가 작업을 버리기 전에 권한 요청이 경고하도록 개선했다.
+- [VSCode] new look의 Open diff가 완료된 수정을 파일 전체와 함께 diff 에디터에 보여주도록 개선했다.
+- [VSCode] new look의 스트리밍을 개선했다. 긴 목록이 들어올 때 한꺼번에가 아니라 완성된 항목부터 보여준다.
+- [VSCode] new look의 좁은 패널을 개선했다. 긴 표 칸은 행 아래에 보이고, 권한 요청이 더 이상 깜빡이지 않는다.
+- [VSCode] Enterprise Admin Console 조직에 로그인한 뒤 열린 채팅이 백그라운드 작업을 기다리지 않고 재시작하도록 바꿨다. 멈춘 작업은 알림으로 알린다.
+- [VSCode] 패널이 Claude Code의 로그인 확인을 기다리도록 바꿨다. API key가 있으면 로그인 화면이 먼저 뜨지 않고, 로그아웃 상태면 확인 응답 전까지 채팅 화면이 보인다.
+- [VSCode] 보관된 로컬 세션에 메시지를 보내면 세션 목록으로 돌아오도록 바꿨다.
+- [VSCode] 권한 요청의 "allow all edits" 답이 삭제도 허용한다고 밝히도록 바꿨다.
+- [VSCode] 채팅 탭을 바꿨다. diff 안을 클릭한 뒤에도 Accept·Reject 아이콘과 명령이 작동하고, 채팅에서 Ctrl/Cmd+W가 채팅을 닫는다.
+- [VSCode] `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`이 설정되면 음성 받아쓰기를 쓸 수 없도록 바꿨다.
+- [VSCode] 클라우드 세션을 바꿨다. `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`이 설정되면 채팅 시작 뒤 거부될 수 있다. claude.ai/code에서 연다.
+- [VSCode] 제안된 diff의 변경마다 있던 휴지통 아이콘을 막대를 접는 chevron으로 바꿨다. gutter 아이콘으로 다시 펼친다.
+- [VSCode] new look에서 thinking 블록을 클릭하면 그 블록만 열리도록 바꿨다. Ctrl+O는 전체를 열고 닫는다.
+- [VSCode] Claude 버튼과 상태 표시줄 항목이 빈 탭을 새로 열지 않고 마지막 세션 탭으로 돌아가도록 바꿨다. Claude 탭에서 누르는 버튼은 새 세션을 시작한다.
+- [VSCode] new look의 plan 제목이 plan 탭을 다시 띄우도록 바꿨다. plan이 승인을 기다리는 동안 댓글도 함께 보인다.
+- [Claude Code on the web] 브랜치 이름에 #이 있으면 클라우드 세션의 Changes 창이 Claude의 수정만 보여주거나 오류를 내던 문제를 고쳤다. 이제 브랜치에 push된 변경을 보여준다.
+- [Claude Code on the web] Claude가 작업 중일 때 보낸 뒤 되감은 메시지가 클라우드 세션을 다시 불러오면 되살아나던 경우 대부분을 고쳤다.
+- [Claude Code on the web] Outputs를 개선했다. 긴 클라우드·Remote Control 세션에서 Show earlier files 버튼이 이전 파일을 찾고, 게시된 artifact가 파일보다 위에 보인다.
+- [Claude Code on the web] 클라우드·Remote Control 세션에서 "Some messages may be missing"이 뜰 때, 이제 대개 클릭 없이 계속 불러오기를 시도한다.
+- [Claude Code on the web] 예약 작업의 GitHub trigger 편집을 개선했다. 저장소 메뉴가 작업 자체의 저장소를 먼저 나열하고, 아래에 뜨던 두 번째 메뉴를 대체한다.

@@ -1,0 +1,562 @@
+# Codex CLI v0.174.0
+
+> 배포일: 2026-12-04
+> 작성일: 2026-12-04
+
+---
+
+# 요약본
+
+## 신기능 (6건)
+- **Cloud 채팅 시작·재개** — `codex --cloud` 로 Cloud 채팅을 새로 시작하고, `codex resume --cloud` 로 다시 연다.
+  - 새 채팅에서는 `--env <ENV_ID>` 로 실행 환경을 고른다.
+  - 터미널은 프로젝트마다 마지막으로 고른 환경을 기억한다.
+- **Agent Command Center 통합 목록** — 로컬 작업과 연결된 Cloud 작업을 한 목록에서 본다.
+  - `features.tui_workspace` 를 켜면 넓은 터미널에서 작업 목록을 전체 화면 대화 옆에 붙이고 크기를 조절할 수 있다.
+- **`/diff` 사이드 패널·파일 인용 강조** — `/diff` 를 채팅 옆 탭에서 본다. 파일 인용을 열면 인용된 줄 범위 전체가 강조된다.
+  - 지원 터미널에서는 응답 속 로컬 Markdown 이미지를 바로 미리 본다.
+- **추론 요약 방식 선택** — `/config` 의 **Sessions** 에서 새 채팅의 추론 요약을 Auto·Concise·Detailed·None 중에서 고른다. 터미널에서 OpenAI 모델의 기본값은 Auto다.
+- **Vertex AI·커스텀 게이트웨이 설정 안내** — 터미널 로그인에서 Google Cloud Vertex AI와 커스텀 게이트웨이 설정 마법사를 기본으로 제공한다.
+  - 호환되는 HTTPS 게이트웨이는 `/models` 엔드포인트에서 모델 목록을 받아 모델 선택기에 채운다.
+- **`/status` 탭형 리포트** — 실시간 사용량, 호출 한도(rate limit), 현재 채팅에서 서버가 확인한 권한을 탭으로 나눠 보여 준다. 항목 하나 또는 리포트 전체를 복사할 수 있다.
+
+## 개선/수정 (11건)
+- **Cloud 연결 끊김 복구** — 긴 채팅에서도 놓친 응답을 되찾는다. 작성 중이던 입력은 보존하고, 대기 중인 메시지는 대화 기록 동기화가 끝난 뒤 보낸다. 자동 재연결에 실패하면 `Ctrl+R` 로 다시 시도한다.
+- **읽기 전용·샌드박스 제한 유지** — 읽기 전용 채팅은 여러 번 다시 열어도 제한이 풀리지 않는다. Linux·Windows 샌드박스는 같은 디렉터리를 심볼릭 링크나 junction으로 우회해 접근해도 파일시스템 제한을 적용한다.
+- **`codex exec` 승인 정책 반영** — 새 채팅에서는 설정된 승인 정책을 따르고, resume·fork 할 때는 저장된 정책과 검토자를 이어받는다. 사람 검토자가 필요하면 경고하고, 대화형 승인이 필요한 요청은 거절한다.
+- **시작 중 중단 처리** — 턴이 시작되는 도중 중단해도 이미 받아들인 프롬프트는 기록에 남는다. 아직 시작 중이던 재개 가능한 셸 명령도 멈춘다.
+- **여러 줄 붙여넣기 보존** — 붙여넣은 텍스트를 키 입력으로 보내는 터미널에서도 줄바꿈과 들여쓰기를 지킨다. 붙여넣은 줄바꿈 때문에 프롬프트가 미리 전송되지 않는다.
+- **아랍어·히브리어 표시 순서** — 코드·URL·숫자가 섞인 아랍어·히브리어 텍스트가 대화 기록과 resume 미리보기에서 올바른 읽기 순서로 보인다. 복사하면 원문 그대로 복사된다.
+- **MCP 상태 표시줄 가이드 확장** — 함께 제공되는 MCP 상태 표시줄 가이드에 필드·배지 배치 방법과, 구형 클라이언트용 일반 텍스트 대체 표시 방법을 추가했다.
+- **CLI README 스크린샷 갱신** — 코드 변경 예시에 인라인 diff와 벤치마크 결과 나란히 보기 화면을 넣었다.
+- **원격 플러그인 서명 검증** — 원격 플러그인을 설치·업데이트할 때 서명된 압축 파일의 digest와 서명을 확인한 뒤 압축을 푼다.
+- **긴 채팅 복원 성능 개선** — 기록 페이지와 터미널 쓰기를 묶어서 처리해, 스크롤백이 반복해서 다시 그려지는 일을 줄였다.
+- **ripgrep 16.0.0 번들** — 파일 검색에 쓰는 ripgrep을 16.0.0으로 올렸다.
+
+## 이번 버전의 핵심 키워드
+**"터미널에서 Cloud로"** — `--cloud` 실행, 로컬·Cloud 작업 통합 목록, 끊김 복구를 넣어 터미널과 Cloud를 하나의 작업 공간으로 묶었다.
+
+---
+
+# 원문 (한글 번역본)
+
+> 원문 릴리스 노트를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
+
+## Codex v0.174.0 · 2026-12-04
+
+### 신기능
+
+- `codex --cloud` 로 Cloud 채팅을 시작하거나 `codex resume --cloud` 로 다시 연다. 새 채팅의 환경은 `--env <ENV_ID>` 로 고른다. 터미널은 프로젝트마다 고른 환경을 기억한다. (#65063, #65033)
+- Agent Command Center에서 로컬 작업과 연결된 Cloud 작업을 함께 본다. `features.tui_workspace` 를 켜면 넓은 터미널에서 작업 목록을 전체 화면 대화 옆에 붙이고 크기를 조절할 수 있다. (#64930, #62986, #62990)
+- `/diff` 를 채팅 옆에서 보고, 파일 인용을 열면 인용된 줄 범위 전체가 강조된다. 지원 터미널에서는 응답 속 로컬 Markdown 이미지를 바로 미리 본다. (#64258, #64211, #64254)
+- `/config` 의 **Sessions** 에서 새 채팅의 추론 요약을 Auto·Concise·Detailed·None 중에서 고른다. 터미널에서 OpenAI 모델의 기본값은 Auto다. (#62904, #62905)
+- 터미널 로그인에서 Google Cloud Vertex AI와 커스텀 게이트웨이 설정 안내를 기본으로 제공한다. 호환되는 HTTPS 게이트웨이는 `/models` 엔드포인트로 모델 선택기를 채울 수 있다. (#64795, #64791, #63807)
+- `/status` 가 실시간 사용량, 호출 한도(rate limit), 현재 채팅에서 확인된 권한을 탭으로 보여 준다. 항목 하나 또는 리포트 전체를 복사할 수 있다. (#64772, #64396)
+
+### 버그 수정
+
+- Cloud 연결이 끊긴 뒤 긴 채팅에서도 놓친 응답을 되찾고, 작성 중인 입력을 보존하며, 기록 동기화가 끝날 때까지 대기 중인 메시지를 보내지 않는다. 자동 재연결에 실패하면 `Ctrl+R` 을 누른다. (#64770, #64932, #63599)
+- 읽기 전용 채팅은 여러 번 다시 열어도 제한이 유지된다. Linux·Windows 샌드박스는 같은 디렉터리를 심볼릭 링크나 junction으로 접근해도 파일시스템 제한을 적용한다. (#64829, #64415, #64416)
+- `codex exec` 가 새 채팅에서 설정된 승인 정책을 따르고, resume·fork 시 저장된 정책과 검토자를 이어받는다. 사람 검토자가 필요하면 경고하고, 대화형 승인이 필요한 요청은 거절한다. (#63515)
+- 시작 중에 턴을 중단해도 받아들인 프롬프트가 기록에 남고, 아직 시작 중이던 재개 가능한 셸 명령도 멈춘다. (#63523, #64753)
+- 붙여넣은 텍스트를 키 입력으로 보내는 터미널에서도 여러 줄 붙여넣기의 줄바꿈과 들여쓰기를 유지한다. 붙여넣은 줄바꿈 때문에 프롬프트가 미리 전송되지 않는다. (#63785)
+- 코드·URL·숫자가 섞인 아랍어·히브리어 텍스트가 대화 기록과 resume 미리보기에서 올바른 읽기 순서로 표시된다. 복사하면 원문 그대로 복사된다. (#63844, #63845)
+
+### 문서
+
+- 함께 제공되는 MCP 상태 표시줄 가이드에 필드·배지 배치 방법과 구형 클라이언트용 일반 텍스트 대체 표시 방법을 넣었다. (#64814)
+- CLI README에 코드 변경 예시로 인라인 diff와 벤치마크 결과 나란히 보기 화면을 넣었다. (#63708)
+
+### 기타 작업
+
+- 원격 플러그인 설치·업데이트 시 서명된 압축 파일의 digest와 서명을 확인한 뒤 압축을 푼다. (#63487, #63489)
+- 긴 채팅을 복원할 때 기록 페이지와 터미널 쓰기를 묶어 처리해 스크롤백 반복 재그리기를 줄였다. (#64005, #64204)
+- CLI가 파일 검색용으로 ripgrep 16.0.0을 함께 제공한다. (#63811)
+
+### 변경 내역
+
+전체 변경 내역: https://github.com/openai/codex/compare/rust-v0.173.0...rust-v0.174.0
+
+- #62863 Responses API에 되돌려 보내는 도구 목록을 생략하도록 요청한다 @charliemarsh-oai
+- #62864 네이티브 도구를 끈 상태에서도 에이전트 동시 실행 안내를 유지한다 @rhan-oai
+- #62865 Windows 샌드박스 소유자 복원을 로그인 이후로 미룬다 @chess-oai
+- #62867 app-server 시작 시 configuration server OAuth를 켠다 @arnavpatidar-OAI
+- #62870 TUI WebRTC 호출에 runtime 인증을 쓴다 @cooper-oai
+- #62871 app-server 이미지 생성 항목에서 이미지별 메타데이터를 보존한다 @sidlak-oai
+- #62876 Cloud 카탈로그 갱신 중 MCP 서버를 미리 준비(prewarm)한다 @jaychen-openai
+- #62879 새 스레드가 Daybreak 전파를 거부할 수 있게 한다 @nedh-oai
+- #62882 여러 네트워크 설정 층의 관리 도메인 규칙을 합친다 @viyatb-oai
+- #62883 사용자 리포트에 최신 reasoning 제거 상태를 태그한다 @akira-oai
+- #62884 명시적 웹 검색 모드를 추적하고 SDK에 indexed를 노출한다 @winston-openai
+- #62888 실행된 도구 호출에 공용 `ToolCallId` 를 쓴다 @cassirer-openai
+- #62889 실행된 도구 호출 메타데이터 크기 계산 시 임시 JSON 버퍼를 만들지 않는다 @sebastian-oai
+- #62893 HTTP 기반 MCP 탐색의 레거시 대체 경로를 넓힌다 @tsarlandie-oai
+- #62894 선택형 indexed 웹 검색 기본값을 추가한다 @winston-openai
+- #62896 모델 카탈로그가 초기 협업 안내를 지정할 수 있게 한다 @dylan-hurd-oai
+- #62898 트레이스에서 대화 항목 ID와 Responses ID를 구분한다 @cassirer-openai
+- #62903 동시 추론 요약을 기본으로 켠다 @etraut-openai
+- #62904 TUI에서 자동 추론 요약을 기본으로 쓴다 @etraut-openai
+- #62905 `/config` 에 추론 요약 선택기를 추가한다 @etraut-openai
+- #62906 codex exec에서 HTTP MCP 시작 문제를 명확히 보고한다 @etraut-openai
+- #62931 TUI 클립보드 복사를 Rex 클라이언트로 전달한다 @etraut-openai
+- #62932 추론 요약 설정 조회와 요청 스냅샷을 고친다 @anp-oai
+- #62933 초기 컨텍스트에서 빈 권한 메시지를 건너뛴다 @rhan-oai
+- #62986 Agent Command Center를 대화 옆에 붙인다 @fcoury-oai
+- #62990 TUI workspace에서 Command Center 탐색을 쉽게 만든다 @fcoury-oai
+- #63013 Orca 통합 터미널을 지원한다 @etraut-openai
+- #63022 TUI의 클립보드 텍스트 대체 경로를 고치고 대기 중 붙여넣기를 보호한다 @etraut-openai
+- #63036 TUI 슬래시 명령의 이름 있는 설정을 자동 완성한다 @bc-openai
+- #63046 헬퍼 시그니처가 바뀌면 Code Mode exec 카탈로그를 갱신한다 @akira-oai
+- #63047 대화 기록에서 Markdown 블록을 선택·복사한다 @fcoury-oai
+- #63054 셸 모드에서 TUI 자동 완성 팝업을 숨긴다 @etraut-openai
+- #63056 TUI 대화 기록 선택 커서가 계속 보이게 한다 @etraut-openai
+- #63058 일시 실패 후에도 Cloud 응답 스트림 복구를 재시도 가능하게 유지한다 @bc-openai
+- #63069 생성된 서브에이전트에 비동기 사용자 메시지 선택 옵션을 추가한다 @won-openai
+- #63075 MCP 응답 POST가 대기 중 요청을 처리해 버리지 않게 막는다 @dylan-hurd-oai
+- #63077 환경 시작 오류의 잘라내기 로직을 공유한다 @anp-oai
+- #63085 TUI 대화 기록 복사 모드에서 펜스 코드 원문을 보존한다 @etraut-openai
+- #63088 루트 `.codex` 가 파일일 때 연결된 worktree의 훅 로딩을 고친다 @etraut-openai
+- #63089 런처가 블로킹 입력을 복원할 때 TUI 시작이 멈추지 않게 한다 @etraut-openai
+- #63102 resume 선택기가 시작되는 동안 로딩 표시를 보여 준다 @etraut-openai
+- #63145 agent command center에서 작업 상태를 계속 보이게 하고 페이지 넘김을 고친다 @fcoury-oai
+- #63146 붙여 둔 agent command center에 작업 로딩 진행을 표시한다 @fcoury-oai
+- #63151 TUI 기록 삽입 시 넓은 문자 줄바꿈을 셈에 넣는다 @etraut-openai
+- #63152 기본 TUI 세션에서 호스트 터미널의 커서 모양을 보존한다 @etraut-openai
+- #63169 48 kHz에서 Linux 음성 콜백 주기를 늘린다 @bc-openai
+- #63171 새 Cloud 세션의 계정 갱신을 고친다 @bc-openai
+- #63174 `url` 을 2.5.9, `form_urlencoded` 를 1.2.3으로 올린다 @etraut-openai
+- #63175 runtime 인증된 Responses WebSocket을 재사용한다 @cooper-oai
+- #63176 터미널 팁을 갱신하고 설정된 leader·에이전트 단축키를 보여 준다 @bc-openai
+- #63184 Codex가 터미널 사이드바에서 workspace 파일을 열 수 있게 한다 @fcoury-oai
+- #63188 TUI 사이드 대화 탐색 힌트를 분리한다 @fcoury-oai
+- #63189 TUI 사이드바 탭 닫기 영역을 넓힌다 @fcoury-oai
+- #63191 전경색 응답이 없을 때도 터미널 배경색을 유지한다 @etraut-openai
+- #63192 입력 중에는 번호 매긴 TUI 질문을 미룬다 @etraut-openai
+- #63193 프롬프트 되감기·fork 후 TUI 미리 입력(typeahead)을 버린다 @etraut-openai
+- #63194 알림이 끼어들어도 스트리밍 중인 TUI 답변을 온전히 유지한다 @etraut-openai
+- #63195 TUI가 alternate screen에 있을 때 tmux 마우스 변경을 따른다 @etraut-openai
+- #63196 인라인 기록이 다시 그려질 때까지 스트리밍 출력을 보이게 유지한다 @etraut-openai
+- #63208 Command Center 검색에 생성 시각 정렬을 추가한다 @bc-openai
+- #63211 TUI에서 끊긴 Cloud 대화를 자동으로 재개한다 @bc-openai
+- #63218 턴 diff 업데이트를 TUI 재생 버퍼에서 뺀다 @dob-oai
+- #63219 항목별 사용량 귀속을 기본으로 제외한다 @charliemarsh-oai
+- #63233 비워 낸 TUI 입력을 같은 프레임에 그린다 @bc-openai
+- #63235 로그 링 버퍼의 제거 로직을 단순화한다 @bc-openai
+- #63237 Cloud 대화 기록에서 멘션을 보존한다 @bc-openai
+- #63241 플러그인 시작 HTTP 응답 본문을 미리 복사하지 않는다 @charliemarsh-oai
+- #63258 연결이 끊긴 TUI에서 사용 가능한 슬래시 명령을 보여 준다 @apanasenko-oai
+- #63262 app server 연결이 끊기면 폴더 신뢰 프롬프트를 취소한다 @apanasenko-oai
+- #63266 지침·스킬 탐색의 파일시스템 메타데이터 확인을 묶어 처리한다 @dozaki-openai
+- #63278 TUI 명령 출력에서 터미널 진행 표시 재그리기를 렌더링한다 @etraut-openai
+- #63281 목표 생성 지표에 reasoning effort를 태그한다 @etraut-openai
+- #63312 저장된 에이전트 메시지로 유휴 루트 스레드를 깨운다 @jif-oai
+- #63317 Cargo·Bazel lockfile에서 `cookie` 를 0.18.1에서 0.18.3으로 올린다 @jif-oai
+- #63320 원격 압축(compaction) 중 구조화 출력 형식을 보존한다 @jif-oai
+- #63327 Guardian V3가 검토를 준비할 때 프로브 결과를 로그로 남긴다 @jif-oai
+- #63329 runtime 등록 future를 Box로 감싼다 @charliemarsh-oai
+- #63331 공용 SQLite 풀 열기 future를 Box로 감싼다 @charliemarsh-oai
+- #63332 ChatGPT 토큰 갱신 future의 타입을 지운다(type-erase) @charliemarsh-oai
+- #63333 세션 시작 정리 future를 Box로 감싼다 @charliemarsh-oai
+- #63336 설정 로딩 future의 poll 코드를 호출자 간에 공유한다 @charliemarsh-oai
+- #63343 skill creator 파일 입출력에 UTF-8을 쓴다 @charliemarsh-oai
+- #63344 MCP 세션 복구 future를 Box로 감싼다 @charliemarsh-oai
+- #63348 관리형 MCP 요구사항을 제자리에서 갱신한다 @ioanbudea-OAI
+- #63351 클라이언트가 해제되면 원격 app-server 워커를 중단한다 @jif-oai
+- #63352 `TuiKeymap::clone` 을 인라인하지 않는다 @charliemarsh-oai
+- #63353 WebSocket 연결 future 코드를 연결 경로 간에 공유한다 @charliemarsh-oai
+- #63354 분리된 message board 알림을 네이티브 에이전트에 전달한다 @jif-oai
+- #63356 MCP 전송 설정·초기화 재시도 future를 Box로 감싼다 @charliemarsh-oai
+- #63357 Guardian 구독 범위를 살아 있는 검토자로 한정한다 @felixxia-oai
+- #63361 루트 재로드 후에도 Guardian v3 증거 전달을 유지한다 @felixxia-oai
+- #63363 승인 검토 재시도 전에 Guardian v3 증거를 갱신한다 @felixxia-oai
+- #63364 Guardian 검토 증거에서 사용자 이미지 첨부를 제외한다 @felixxia-oai
+- #63365 명령 시작이 중단되면 네트워크 승인을 정리한다 @jif-oai
+- #63368 Guardian 검토 컨텍스트에 완료된 오디오 전사를 포함한다 @ioanbudea-OAI
+- #63376 `spawn_agent` 에서 서브에이전트별 service tier를 허용한다 @chess-oai
+- #63377 알 수 없는 설정 이후의 프로젝트 설정 진단을 고친다 @charliemarsh-oai
+- #63381 레거시 원격 압축에서 최종 답변 스키마를 생략한다 @jif-oai
+- #63382 `thread/fork` 에서 턴 기록을 복제하지 않는다 @charliemarsh-oai
+- #63386 원격 diff에서 기본 브랜치 이름의 슬래시를 보존한다 @charliemarsh-oai
+- #63388 TUI 사이드바 미리보기에서 파일 경로를 보여 주고 복사한다 @fcoury-oai
+- #63390 스레드 되돌리기 후 현재 승인 검토자 정책을 적용한다 @ioanbudea-OAI
+- #63392 비활성 앱 멘션 팝업 테스트를 제거한다 @jif-oai
+- #63393 Responses WebSocket 스트리밍 테스트 범위를 통합한다 @jif-oai
+- #63396 기본 협업 모드용 중복 TUI 테스트를 제거한다 @jif-oai
+- #63397 중복된 MCP HTTP 응답 크기 제한 테스트를 제거한다 @jif-oai
+- #63398 Responses WebSocket v2 이어받기 테스트를 통합한다 @jif-oai
+- #63400 로컬 `/diff` 에 세션 권한 프로필을 쓴다 @etraut-openai
+- #63401 빈 플러그인 목록 렌더링 테스트를 제거한다 @jif-oai
+- #63404 중복된 레거시 MCP HTTP 응답 크기 테스트를 제거한다 @jif-oai
+- #63406 단일 신호 내보내기용으로 블로킹 OTLP/HTTP provider를 특화한다 @charliemarsh-oai
+- #63408 app-server의 테스트 전용 스레드 요약 헬퍼를 제거한다 @jif-oai
+- #63409 중복된 Responses WebSocket v2 beta 헤더 테스트를 제거한다 @jif-oai
+- #63414 빈 미리보기 rollout 요약 테스트를 제거한다 @jif-oai
+- #63415 시작 중단 시 등록되지 않은 exec 프로세스를 종료한다 @jif-oai
+- #63419 TUI 연결 변경 후에도 슬래시 명령 선택을 유지한다 @apanasenko-oai
+- #63422 저장된 스레드 변환의 서브에이전트 메타데이터를 테스트한다 @jif-oai
+- #63423 TUI 되돌아가기에서 테스트 전용 에이전트 메시지 묶기를 제거한다 @jif-oai
+- #63427 Codex 테스트를 여러 환경에서 더 잘 돌게 만든다 @dkovalenko-oai
+- #63428 `/compact` 가 거절돼도 진행 중인 턴을 계속 실행한다 @ioanbudea-OAI
+- #63433 TUI의 테스트 전용 MCP 인벤토리 변환을 제거한다 @jif-oai
+- #63438 Statsig 요청을 Codex HTTP 클라이언트로 보낸다 @iceweasel-oai
+- #63440 도구 검색 인덱싱을 첫 검색 때까지 미룬다 @dkovalenko-oai
+- #63441 TUI 이벤트 수신자를 해당 스레드와 함께 둔다 @bc-openai
+- #63444 TUI 대화 기록에서 서브에이전트 별명을 해석한다 @etraut-openai
+- #63445 터미널 셀 크기가 달라도 TUI 로고 비율을 유지한다 @etraut-openai
+- #63446 로컬 스레드 변환에서 불필요한 복제를 없앤다 @charliemarsh-oai
+- #63448 Codex 백엔드 클라이언트에 Statsig 부트스트랩을 추가한다 @iceweasel-oai
+- #63454 code mode 세션 복구 테스트에서 TCP reset을 처리한다 @etraut-openai
+- #63456 NFS에서 페이지 단위 스레드 기록 업데이트를 미룬다 @dkovalenko-oai
+- #63458 실시간 대화 이벤트를 보내기 전에 복제하지 않는다 @charliemarsh-oai
+- #63460 패치 적용 시 불필요한 버퍼 복사를 없앤다 @charliemarsh-oai
+- #63461 예비 reasoning 암호문 생략을 요청한다 @charliemarsh-oai
+- #63462 원격 exec에서 모델·reasoning effort 덮어쓰기를 지원한다 @jgrodman-arch
+- #63468 전역 기본값이 없어도 명시적 플러그인 비활성화를 따른다 @mzeng-openai
+- #63471 컨트롤러가 활성일 때 remote control 재연결을 빠르게 한다 @apanasenko-oai
+- #63473 관리 정책 로딩 시 configuration server 탐색을 재사용한다 @vishnu-oai
+- #63474 MCP session-start 훅의 암호화된 컨텍스트를 지원한다 @jif-oai
+- #63475 Cloud 카탈로그 갱신 중 잠금 획득을 추적한다 @jaychen-openai
+- #63476 로컬 관리 요구사항에 게이트웨이 등록을 추가한다 @arnavpatidar-OAI
+- #63479 Responses 스트림 delta에서 시퀀스 번호를 기본으로 제외한다 @charliemarsh-oai
+- #63484 플러그인 압축 파일 검증 crate 뼈대를 만든다 @aionescu-oai
+- #63487 Plugin Service 압축 파일 서명 검증을 추가한다 @aionescu-oai
+- #63489 서명된 원격 플러그인 압축 파일을 풀기 전에 검증한다 @aionescu-oai
+- #63490 압축 파일 검증용 Plugin Service 서명 키를 캐시한다 @aionescu-oai
+- #63491 동시에 들어온 플러그인 서명 키 요청을 하나로 합친다 @aionescu-oai
+- #63497 Codex Desktop MCP를 Unix 소켓으로 연결한다 @btraut-openai
+- #63513 Guardian이 첫 판정 전에 사용자 지침을 읽게 한다 @felixxia-oai
+- #63514 자동 승인을 위해 Guardian v3 루트 검토자를 미리 준비한다 @felixxia-oai
+- #63515 `codex exec` 에서 설정·저장된 승인 정책을 따른다 @bc-openai
+- #63516 TUI 복구 진단 기록 실패 시 panic을 막는다 @etraut-openai
+- #63520 TUI 재개 전 전경 터미널 소유권을 기다린다 @etraut-openai
+- #63523 턴 설정이 중단돼도 받아들인 프롬프트를 보존한다 @etraut-openai
+- #63525 thread store가 세션 모델 ID 저장소를 제공하도록 요구한다 @anp-oai
+- #63527 원격 플러그인 압축 파일 검증을 처음부터 끝까지 테스트한다 @aionescu-oai
+- #63528 범위 지정 서명 키로 eval 플러그인 압축 파일을 검증한다 @aionescu-oai
+- #63532 확장이 MCP 서버에 요청별 인증을 제공할 수 있게 한다 @zeno-oai
+- #63533 Responses WebSocket 핸드셰이크에서 모델 카탈로그를 갱신한다 @kennyyi-oai
+- #63537 유휴 로컬 code-mode 호스트를 5초 뒤 회수한다 @charliemarsh-oai
+- #63540 Code Mode 출력에서 MCP 텍스트 대체 표시 중복을 없앤다 @charliemarsh-oai
+- #63544 헤드리스 Linux에서 keyring 잠금 해제 프롬프트를 피한다 @zm-oai
+- #63545 TUI 입력창 턴에 workspace 종류를 보고한다 @marksteinbrick-oai
+- #63553 TUI 모델 선택기에서 활성 스레드의 provider를 쓴다 @abhinav-oai
+- #63563 호출자가 버린 변경 없는 프롬프트 이미지 버퍼를 해제한다 @charliemarsh-oai
+- #63588 일부 capability 테스트에서 exec-server 포트 경합을 피한다 @dylan-hurd-oai
+- #63589 `resume --approve-for-me` 범위를 처음 대화로 한정한다 @etraut-openai
+- #63593 app server에서 레거시 스레드 요약 테스트 헬퍼를 제거한다 @jif-oai
+- #63594 code mode에 선택형 지연 이미지 생성을 추가한다 @verma-oai
+- #63599 실패한 TUI 재연결을 Ctrl+R로 다시 시도하게 한다 @apanasenko-oai
+- #63603 app-server rollout 경로로 스레드 미리보기를 테스트한다 @jif-oai
+- #63604 커스텀 MCP 도구 승인 우선순위 테스트를 제거한다 @jif-oai
+- #63605 테스트 전용 플러그인 안내 렌더러를 제거한다 @jif-oai
+- #63613 MCP 서버별 시작 소요 시간을 보고한다 @jonluca
+- #63614 플러그인 MCP 승인 정책 테스트를 단순화한다 @jif-oai
+- #63618 Linux 샌드박스의 `etherparse` 를 0.21.1로 올린다 @jif-oai
+- #63619 `/mcp` 비밀값 가림 TUI 스냅샷 테스트를 제거한다 @jif-oai
+- #63621 message board가 연결된 동안 유휴 자식 스레드를 내릴 수 있게 한다 @jif-oai
+- #63635 플러그인 캐시에서 플러그인 MCP 도구 승인 덮어쓰기를 테스트한다 @jif-oai
+- #63639 레거시 테스트 전용 `/mcp` 렌더러를 제거한다 @jif-oai
+- #63641 메모리 내 message board 알림을 app-server를 거쳐 보낸다 @jif-oai
+- #63647 MCP 연결 시도와 함께 시작 소요 시간을 반환한다 @jif-oai
+- #63648 사용하지 않는 agent extension crate를 제거한다 @jif-oai
+- #63649 대기 중 네이티브 에이전트 호출을 Guardian 승인 요청으로 구성한다 @jif-oai
+- #63652 rollout에서 사용하지 않는 SQLite 스레드 목록 헬퍼를 제거한다 @jif-oai
+- #63654 Guardian 검토 요청에서 명시적 도구 호출을 받는다 @swastik-oai
+- #63655 스레드 메타데이터·목표 업데이트에서 모델 조회를 피한다 @charliemarsh-oai
+- #63660 사용하지 않는 `codex-utils-readiness` crate를 제거한다 @jif-oai
+- #63661 TUI의 아무 일도 하지 않는 rate limit 폴링 훅을 제거한다 @jif-oai
+- #63664 unified exec 출력 종료를 경합에 안전하게 만든다 @jif-oai
+- #63666 스트리밍이 억제되면 응답 항목 파싱을 완료 시점까지 미룬다 @jif-oai
+- #63667 거절된 오디오 파일 ID를 프로토콜 이벤트에서 뺀다 @ioanbudea-OAI
+- #63668 원격 MCP 타임아웃 테스트가 탐색 중 만료되게 한다 @jif-oai
+- #63669 사용하지 않는 HTTP 클라이언트 API를 제거한다 @jif-oai
+- #63673 Guardian 검토 기록 잘라내기를 루트 스레드 단위로 묶는다 @felixxia-oai
+- #63675 Guardian v3 검토 전에 대기 중 기록 쓰기를 기다린다 @felixxia-oai
+- #63677 agent center의 Home·End 이동을 고친다 @fcoury-oai
+- #63678 에이전트 경로 기준의 사용하지 않는 생성 스레드 조회를 제거한다 @jif-oai
+- #63682 사용하지 않는 core 설정 로딩 래퍼를 제거한다 @jif-oai
+- #63683 샌드박스 재시도를 검토된 권한에 맞춘다 @jif-oai
+- #63692 사용하지 않는 독립 connector 목록 헬퍼를 제거한다 @jif-oai
+- #63693 호출자가 취소돼도 Guardian 검토 증거를 보존한다 @felixxia-oai
+- #63695 `exec_command` 의 초기 출력 수집 시간을 잰다 @jif-oai
+- #63701 TUI 확인 창에 URL elicitation 안내를 보여 준다 @etraut-openai
+- #63708 README의 Codex CLI 스크린샷을 갱신한다 @etraut-openai
+- #63710 SSH가 `COLORTERM` 을 빠뜨려도 Ghostty truecolor를 감지한다 @etraut-openai
+- #63711 샌드박스 CA 접근을 준비된 관리 proxy 경로에 묶는다 @viyatb-oai
+- #63719 fork 기록 준비와 spawn-edge 저장을 추적한다 @bromano-oai
+- #63727 이미지 생성 확장의 `codex-core` 의존성을 제거한다 @jif-oai
+- #63729 터미널 펫 애니메이션을 작업 상태에 맞춘다 @etraut-openai
+- #63730 code mode를 통한 비동기 사용자 메시지를 허용한다 @surajs-oai
+- #63735 메모리 내 모델 카탈로그 문자열 중복을 없앤다 @anp-oai
+- #63736 Stop 훅이 턴을 이어 가면 TUI Working 표시를 되살린다 @etraut-openai
+- #63740 VS Code dev container에서 터미널 클립보드 쓰기를 우선한다 @etraut-openai
+- #63741 터미널 배경을 알 수 없으면 입력창 테두리를 추가한다 @etraut-openai
+- #63742 호스팅 에이전트의 Guardian 검토에 루트 증거를 쓴다 @rhan-oai
+- #63743 읽기 거부가 적용되면 저장된 exec 권한 상승을 검토한다 @viyatb-oai
+- #63748 중첩 TUI 행의 빈 줄과 배경을 고친다 @joesavona
+- #63752 커스텀 상태 표시줄에 세로 레이아웃을 추가한다 @joesavona
+- #63755 커스텀 상태 표시줄에서 인라인 코드를 지원한다 @joesavona
+- #63757 상태 표시줄 텍스트에 공백 보존 기능을 추가한다 @joesavona
+- #63758 사용자 메시지에서 인라인 링크 라벨을 검색한다 @btraut-openai
+- #63762 Statsig 평가용 프로세스 전역 runtime을 추가한다 @iceweasel-oai
+- #63766 Code Mode에서 구조화된 동적 도구 결과를 지원한다 @bz-oai
+- #63767 code-mode panic·프로세스 지표 테스트를 안정화한다 @dylan-hurd-oai
+- #63769 대화 world state에서 추가 컨텍스트를 추적한다 @dylan-hurd-oai
+- #63770 기록된 Guardian 검토에 부모 증거를 포함한다 @rjmarsan
+- #63773 Bazel Rust 테스트를 여러 Linux 환경에서 돌게 만든다 @dkovalenko-oai
+- #63774 자동 목표 이어 가기에서도 Daybreak 선택을 유지한다 @eagle-oai
+- #63775 Linux 샌드박스 proxy bridge에 포트 허가를 요구한다 @viyatb-oai
+- #63780 Codex core에 선택형 Statsig 초기화를 추가한다 @iceweasel-oai
+- #63781 시작 시 읽기 작업 간에 configuration server OAuth 탐색을 재사용한다 @arnavpatidar-OAI
+- #63782 MCP 응답이 만료된 HTTP 세션에 닿으면 복구한다 @teddywyly-oai
+- #63784 steer가 받아들여진 뒤 실수로 TUI가 중단되지 않게 한다 @etraut-openai
+- #63785 bracketed paste 표시가 없어도 여러 줄 붙여넣기를 보존한다 @etraut-openai
+- #63786 TUI workspace 구분선에 크기 조절 커서를 보여 준다 @etraut-openai
+- #63788 전체 화면 대화 기록에서 턴 세부를 기본으로 접는다 @etraut-openai
+- #63789 TUI의 터미널 기능 정보를 통합한다 @etraut-openai
+- #63790 TUI 터미널 기능 판단을 한곳에 모은다 @etraut-openai
+- #63793 TUI의 터미널 호환성 정책을 한곳에 모은다 @etraut-openai
+- #63797 TUI 클립보드 판단을 터미널 기능 쪽으로 모은다 @etraut-openai
+- #63801 TUI 이미지 기능 확인을 한곳에 모은다 @etraut-openai
+- #63802 TUI 터미널 기능 확인을 한곳에 모은다 @etraut-openai
+- #63806 플러그인 마켓플레이스의 SSH 호스트 확인을 강화한다 @viyatb-oai
+- #63807 HTTPS 게이트웨이에서 모델 카탈로그를 찾는다 @smurching-oai
+- #63808 시작·갱신 시 API workload identity 인증을 고친다 @cooper-oai
+- #63809 실시간 목표 이어 가기에서 저장된 Daybreak 선택을 유지한다 @jamy-OAI
+- #63810 Codex 음성 채팅에 ChatGPT 계정 설정을 쓴다 @jacksonmoody-oai
+- #63811 함께 제공되는 ripgrep을 16.0.0으로 올린다 @charliemarsh-oai
+- #63821 공유 MCP REPL 서버의 고정 실행 디렉터리를 켠다 @charliemarsh-oai
+- #63832 지표 클라이언트가 없으면 shadow 스킬 선택을 건너뛴다 @charliemarsh-oai
+- #63834 동적 스킬 선택의 n-gram 할당을 줄인다 @charliemarsh-oai
+- #63837 Guardian 검토 분석에 루트 턴 ID를 기록한다 @eddie-openai
+- #63838 TUI rate limit 범위를 활성 스레드의 provider로 한정한다 @etraut-openai
+- #63843 값 하나당 추가 컨텍스트 한도를 10,000 토큰으로 올린다 @pakrym-oai
+- #63844 기본 정렬을 지원하지 않는 터미널에서 양방향 대화 기록 텍스트를 렌더링한다 @etraut-openai
+- #63845 전체 화면 대화 기록에서 양방향 텍스트를 렌더링한다 @etraut-openai
+- #63877 `/status` 에 quota 요금제를 보여 준다 @etraut-openai
+- #63886 프롬프트 wellbeing 결과를 답변 moderation까지 넘긴다 @psachdeva-oai
+- #63887 사이드바 선택을 켜기 전에 서브에이전트 대화 기록을 기다린다 @fcoury-oai
+- #63888 Windows에서 packed bitmap 이미지 붙여넣기를 고친다 @etraut-openai
+- #63889 원격 apply_patch 턴 diff 테스트에서 Git 탐색을 격리한다 @dylan-hurd-oai
+- #63894 PTY 연결 테스트에서 종료 시점까지 stdout을 비운다 @dylan-hurd-oai
+- #63896 프로세스 종료 상태와 종료 코드를 함께 게시한다 @jif-oai
+- #63897 플러그인 스킬 네임스페이스 해석을 스킬 로더로 옮긴다 @jif-oai
+- #63898 app-server 전송 계층의 운영 코드에서 `codex-core` 의존성을 뺀다 @jif-oai
+- #63922 MCP 훅의 컨텍스트 넘침 임계값을 설정 가능하게 한다 @dylan-hurd-oai
+- #63926 암호화된 서브에이전트 응답을 Guardian 검토 증거로 제시한다 @jif-oai
+- #63929 `codex-tools` 에서 connector 의존성을 제거한다 @jif-oai
+- #63937 샌드박스의 `codex-otel` 의존성을 Windows로 한정한다 @jif-oai
+- #63940 관련 없는 컨텍스트 업데이트에도 Guardian V3 판정을 유효하게 유지한다 @felixxia-oai
+- #63941 증거 전달 경로가 대기 중일 때도 Guardian V3가 작업을 검토하게 한다 @felixxia-oai
+- #63942 사용하지 않는 Guardian 증거 쓰기 확인 응답을 제거한다 @felixxia-oai
+- #63948 연결된 Guardian V3 검토에 reset 확인을 쓴다 @felixxia-oai
+- #63949 Guardian V3에 선택형 shadow intake를 추가한다 @felixxia-oai
+- #63986 proxy crate에서 공용 네트워크 정책 타입을 분리한다 @jif-oai
+- #63987 Guardian v2 호스팅 메시지 테스트를 강화한다 @dylan-hurd-oai
+- #63988 Auto Review가 재개되면 Guardian v3 shadow intake를 다시 시작한다 @felixxia-oai
+- #63989 결과가 늦게 와도 TUI 도구 그룹을 서로 독립적으로 유지한다 @fcoury-oai
+- #63990 app-server 스레드 메타데이터에 가벼운 설정을 쓴다 @charliemarsh-oai
+- #63992 모든 펫 이미지 조각에서 Kitty graphics 응답을 억제한다 @etraut-openai
+- #63993 shadow 스킬 순위 실험을 제거한다 @jif-oai
+- #63994 rollout 읽기 복구 중 스레드 메타데이터 복제를 피한다 @charliemarsh-oai
+- #63995 Guardian 정책이 승인 검토자를 바꾸면 확장에 알린다 @felixxia-oai
+- #63996 대화 기록 오버레이의 클립보드 알림을 고친다 @fcoury-oai
+- #63997 TUI workspace 구분선 끌기 반응을 빠르게 한다 @fcoury-oai
+- #63998 TUI 스레드 재생 중 reasoning effort 애니메이션을 건너뛴다 @fcoury-oai
+- #63999 터미널이 포커스를 얻을 때도 사이드바 클릭을 유지한다 @fcoury-oai
+- #64000 자식 스레드 종료 시 `SessionEnd` 훅을 건너뛴다 @jif-oai
+- #64001 Codex 실행 모드 전반에서 Statsig feature gate를 초기화한다 @iceweasel-oai
+- #64002 일시 중단이 시작과 경합할 때 초기 턴 입력을 보존한다 @jif-oai
+- #64003 호출자가 로그에서 인코딩된 JSON 요청 본문을 가릴 수 있게 한다 @jif-oai
+- #64004 TUI 스레드 재생 스냅샷에 입력창 테두리를 반영한다 @jif-oai
+- #64005 기록 다시 채우기 중 네이티브 스크롤백 재생을 묶어 처리한다 @etraut-openai
+- #64006 Bazel `zstd` 의존성을 1.6.0으로 올린다 @cayoub-oai
+- #64007 상태 표시줄 텍스트 블록에 `maxLines` 를 추가한다 @joesavona
+- #64008 커스텀 상태 표시줄에 방향을 가진 `box` 요소를 추가한다 @joesavona
+- #64009 커스텀 상태 표시줄 레이아웃에 유연한 spacer를 추가한다 @joesavona
+- #64010 커스텀 상태 표시줄에 인라인 배지를 추가한다 @joesavona
+- #64011 HTTP 복구 중 버려진 MCP 세션을 정리한다 @teddywyly-oai
+- #64012 환경 선택 테스트를 전용 파일로 옮긴다 @sayan-oai
+- #64013 Windows PowerShell 훅에서 네이티브 종료 코드를 보존한다 @etraut-openai
+- #64014 TUI에 세션 조회 오류를 드러낸다 @etraut-openai
+- #64015 TUI에 백그라운드 명령 실행과 늦게 온 결과를 보여 준다 @etraut-openai
+- #64016 릴리스 빌드에 Statsig 클라이언트 키를 넣는다 @iceweasel-oai
+- #64018 TUI 스트리밍 중에도 중단 안내를 계속 보여 준다 @etraut-openai
+- #64023 TUI에서 숫자형 MCP elicitation 필드를 지원한다 @etraut-openai
+- #64024 포커스된 창에 맞는 TUI 단축키 힌트를 보여 준다 @fcoury-oai
+- #64025 포커스와 입력에 맞는 Command Center 단축키를 보여 준다 @fcoury-oai
+- #64026 대상 없는 서브에이전트 대기의 상태를 TUI에 보여 준다 @etraut-openai
+- #64052 capability 탐색에서 executor별 플러그인 설정을 따른다 @TAFOYA-OAI
+- #64053 TUI 사이드바 입력 라우팅을 별도 모듈로 분리한다 @fcoury-oai
+- #64054 TUI 사이드바 선택기 입력 처리를 리팩터링한다 @fcoury-oai
+- #64055 TUI 사이드바를 숨기고 되살리는 마우스 조작을 추가한다 @fcoury-oai
+- #64058 Unicode 퍼지 매칭과 슬래시 팝업 활성화를 고친다 @etraut-openai
+- #64067 TUI 스트리밍 미리보기의 코드 펜스 추적을 고친다 @etraut-openai
+- #64069 tmux에서 Kitty 펫 애니메이션 깜빡임을 막는다 @etraut-openai
+- #64071 TUI 이미지 첨부 경로를 파일 검색 루트 기준으로 해석한다 @etraut-openai
+- #64128 roster 준비 전 호스팅 루트 턴 일시 중단을 테스트한다 @jif-oai
+- #64152 Statsig 시작 테스트 정리 중 자식 세션을 해제한다 @jif-oai
+- #64157 Guardian V3로 기록된 도구 호출을 평가한다 @swastik-oai
+- #64159 도구 executor 수명(lifetime)을 단순화한다 @jif-oai
+- #64160 Guardian 대화 기록에서 수동 승인 출처를 검증한다 @ioanbudea-OAI
+- #64164 workspace-write 프로필용 간결한 파일시스템 컨텍스트를 추가한다 @charliemarsh-oai
+- #64166 Guardian v3 shadow board에 저장하는 증거 양을 제한한다 @felixxia-oai
+- #64179 MCP message board 알림 전달을 테스트하고 문서화한다 @jif-oai
+- #64184 Statsig 업데이트·평가 지표를 추가한다 @iceweasel-oai
+- #64187 루트 스레드에서 Guardian V3 shadow 검토를 설정한다 @felixxia-oai
+- #64192 Wayland 세션에서 PRIMARY 선택 영역을 지원한다 @etraut-openai
+- #64193 숨겨진 reasoning을 사이에 두고도 TUI 도구 호출을 묶어 둔다 @fcoury-oai
+- #64195 Apple Terminal에서 다시 그려도 TUI 행 음영을 유지한다 @fcoury-oai
+- #64199 기록이 일부만 로드된 상태의 TUI 프롬프트 편집을 고친다 @etraut-openai
+- #64202 TUI reasoning 제목 사이 전환을 부드럽게 한다 @fcoury-oai
+- #64204 TUI 기록 삽입 시 터미널 쓰기를 묶어 처리한다 @etraut-openai
+- #64207 TUI 스크롤백 모드에서 사이드 채팅을 저장하고 순환한다 @fcoury-oai
+- #64211 TUI에서 파일 줄 범위를 열고 강조한다 @fcoury-oai
+- #64214 퍼지 파일 검색의 Unicode 강조를 고친다 @etraut-openai
+- #64219 빈 공간을 클릭하면 사이드바 선택기에 포커스를 준다 @fcoury-oai
+- #64221 MCP 시작 중 TUI가 작업 중으로 표시되지 않게 한다 @etraut-openai
+- #64230 일치하는 파일 링크 라벨을 TUI에서 한 번만 렌더링한다 @fcoury-oai
+- #64232 TUI 테스트를 통합하고 스냅샷을 정리한다 @etraut-openai
+- #64235 터미널 UI의 `fd` 검색 요약을 고친다 @etraut-openai
+- #64236 TUI 재개 시 오래된 턴·검토 상태를 지운다 @etraut-openai
+- #64253 workspace 단축키로 숨긴 사이드바를 되살린다 @fcoury-oai
+- #64254 TUI 응답에서 로컬 Markdown 이미지를 인라인으로 렌더링한다 @fcoury-oai
+- #64256 애니메이션을 꺼도 TUI 상태 타이머가 계속 돈다 @fcoury-oai
+- #64258 `/diff` 를 TUI 사이드바 탭에서 연다 @fcoury-oai
+- #64259 Command Center worktree 그룹을 백그라운드에서 해석한다 @etraut-openai
+- #64310 호스팅 서브에이전트의 lifecycle 훅 호출을 고친다 @jif-oai
+- #64324 요청을 만들기 전에 Responses WebSocket 개인정보 플래그를 계산한다 @jif-oai
+- #64341 승인이 거절되거나 실패해도 명령 완료를 저장한다 @jif-oai
+- #64345 호스팅 Guardian 테스트 헬퍼를 Windows 외 빌드로 한정한다 @fcoury-oai
+- #64346 세션 종료 전에 unified exec 실행 실패 이벤트를 비운다 @jif-oai
+- #64349 턴 중단 중에도 명령 승인 항목을 보존한다 @jif-oai
+- #64355 첫 시도와 재시도에서 도구 승인 로직을 공유한다 @jif-oai
+- #64367 시작 중단 후에도 승인된 원격 일회성 명령을 끝낸다 @jif-oai
+- #64368 승인이 취소되면 실행 중인 명령을 즉시 중단한다 @jif-oai
+- #64369 원격 플러그인 승인에서 샌드박스 읽기 제한을 따른다 @jif-oai
+- #64382 종료 시 사용하지 않은 TUI 이미지 붙여넣기 파일을 정리한다 @etraut-openai
+- #64384 대기 중인 시작 대화상자를 터미널 프로그램 상태로 보고한다 @etraut-openai
+- #64388 셸 스냅샷 재생 전에 Linux 샌드박스 경로를 바인딩한다 @viyatb-oai
+- #64391 TUI 훅 세부 정보의 흐린 스타일을 제거한다 @etraut-openai
+- #64393 TUI에서 서버가 확인한 스레드 권한을 추적한다 @etraut-openai
+- #64396 TUI 상태에 확인된 스레드 권한을 보여 준다 @etraut-openai
+- #64398 읽기 제한 Linux 샌드박스의 합성 마운트를 봉인한다 @viyatb-oai
+- #64400 인라인 코드 앞의 TUI Markdown 줄바꿈을 고친다 @fcoury-oai
+- #64411 Agent Command Center 그룹 헤더를 패널 크기에 맞춘다 @fcoury-oai
+- #64415 쓰기 가능한 심볼릭 링크 별칭에서도 Linux 샌드박스 제한을 유지한다 @viyatb-oai
+- #64416 Windows 샌드박스에서 선언된 파일시스템 권한을 따른다 @viyatb-oai
+- #64422 Bubblewrap 확인 전에 확정된 파일시스템 정책을 요구한다 @viyatb-oai
+- #64425 원격 테스트에서 MCP guardian elicitation fixture를 로컬로 유지한다 @dylan-hurd-oai
+- #64527 MCP 서버 상태 도구를 connector ID로 거른다 @charliemarsh-oai
+- #64540 Noise relay의 스트림별 버퍼링을 제한한다 @alishobeiri-oai
+- #64616 TUI Git diff의 추적되지 않는 파일 처리를 고친다 @etraut-openai
+- #64629 Ctrl+C로 시작 폴더 신뢰 프롬프트를 끝낸다 @etraut-openai
+- #64641 최종 설정 층으로 TUI 시작 환경설정을 만든다 @etraut-openai
+- #64643 로컬 TUI 설정을 시작 과정 내내 유지한다 @etraut-openai
+- #64645 설정 층에서 TUI 환경설정을 다시 불러온다 @etraut-openai
+- #64650 설정 층에서 TUI 클라이언트 환경설정을 불러온다 @etraut-openai
+- #64651 thread store에 메타데이터만 읽는 기능을 추가한다 @ioanbudea-OAI
+- #64653 Guardian 네트워크 승인을 mock origin으로 검증한다 @dylan-hurd-oai
+- #64659 Cargo advisory 검사에서 `RUSTSEC-2026-0620` 을 무시한다 @etraut-openai
+- #64672 로컬 MCP HTTP 헤더 헬퍼가 선택한 환경변수를 받게 한다 @smurching-oai
+- #64678 Code Mode 결과 기본값을 명확히 하고 Bazel 테스트 헬퍼 범위를 한정한다 @TAFOYA-OAI
+- #64680 주입된 에이전트 메일로 잠든 호스팅 루트를 깨운다 @rhan-oai
+- #64704 스레드 fork의 rollout 기록 처리를 간소화한다 @jif-oai
+- #64729 Guardian 검토에서 대기 중 네이티브 멀티에이전트 호출을 구성한다 @jif-oai
+- #64731 멀티에이전트 V2 runtime 확인을 한곳에 모은다 @jif-oai
+- #64735 V2 runtime에서 V3 멀티에이전트 선택기를 지원한다 @jif-oai
+- #64740 거절된 명령 승인을 기록하는 중에도 Stop을 따른다 @jif-oai
+- #64744 exec 승인을 거절한 뒤에도 턴이 활성인지 확인한다 @jif-oai
+- #64750 `send_message` 로 유휴 V3 워커를 재개한다 @jif-oai
+- #64752 터미널 포커스 변경 시 불필요한 TUI 재그리기를 피한다 @etraut-openai
+- #64753 재개 가능한 `exec_command` 시작 중에도 중단을 따른다 @jif-oai
+- #64765 TUI 대화 기록 렌더링과 입력 처리를 분리한다 @fcoury-oai
+- #64767 TUI 사이드 채팅에서 `/archive` 를 켠다 @bc-openai
+- #64770 유휴 상태 TUI 재연결 시 Cloud 대화 기록을 복구한다 @bc-openai
+- #64772 `/status` 를 대화형 TUI 모달로 연다 @fcoury-oai
+- #64773 커스텀 상태 표시줄에 목록 요소를 추가한다 @joesavona
+- #64774 커스텀 상태 표시줄에 이름 있는 아이콘을 추가한다 @joesavona
+- #64775 TUI flex 행의 빈 틈과 배경을 고친다 @joesavona
+- #64777 폴더 신뢰 프롬프트에서 Git 루트 대소문자를 보존한다 @etraut-openai
+- #64781 승인 결정 후에도 일회성 명령 타임아웃을 유지한다 @jif-oai
+- #64782 새 Guardian V2 승인을 Guardian V3로 shadow 실행한다 @felixxia-oai
+- #64783 Guardian v3 shadow 검토 결과와 지연 시간을 잰다 @felixxia-oai
+- #64784 intake가 멈추면 Guardian V3 shadow board를 폐기한다 @felixxia-oai
+- #64785 호스팅 에이전트 수정 사항을 대기 중 후속 작업 뒤에 둔다 @jif-oai
+- #64788 웹 검색 도구의 특수 지침을 제거한다 @fahad-OAI
+- #64790 TUI 온보딩에서 Amazon Bedrock Runtime provider를 선택한다 @alexsong-oai
+- #64791 게이트웨이 설정 마법사를 기본으로 켠다 @alexsong-oai
+- #64795 Google Cloud Vertex AI 설정 마법사를 기본으로 켠다 @alexsong-oai
+- #64796 호스팅 자식의 턴 도중 service tier 덮어쓰기를 거절한다 @jif-oai
+- #64797 TUI 테스트에 메모리 내 클립보드를 쓴다 @fcoury-oai
+- #64798 TUI 트리 요소·props에 위치 기반 배열을 거절한다 @joesavona
+- #64799 턴 텔레메트리에 샘플링 전 오버헤드를 기록한다 @bkotsopoulos
+- #64800 MCP runtime 갱신 경합을 추적한다 @bkotsopoulos
+- #64804 저장된 토큰 사용량에 모델 귀속을 기록한다 @sdcoffey
+- #64805 명시적 멘션에 지정된 스킬 설치를 따른다 @sayan-oai
+- #64807 agent center 도움말을 스크롤 가능하게, 상태 탭을 클릭 가능하게 만든다 @fcoury-oai
+- #64808 Agent command center에서 마우스 휠 스크롤을 켠다 @fcoury-oai
+- #64810 도구 입력이 다시 쓰이면 새 Guardian 검토를 요구한다 @Aismit
+- #64811 동기 Guardian 검토에 직접 MCP 스크린샷을 포함한다 @ioanbudea-OAI
+- #64812 승인 처리에서 Guardian 검토 평가를 분리한다 @felixxia-oai
+- #64813 중단 시 Guardian V3 shadow 검토를 취소한다 @felixxia-oai
+- #64814 함께 제공되는 MCP 상태 표시줄 작성 가이드를 확장한다 @joesavona
+- #64819 TUI 실행 시 모델 덮어쓰기를 서로 독립적으로 유지한다 @etraut-openai
+- #64820 시작·재개·fork 시 service tier 의도를 보존한다 @etraut-openai
+- #64821 새 TUI 세션에 대상 app-server 기본값을 쓴다 @etraut-openai
+- #64822 기존 대화 기록 내보내기 파일을 덮어쓰기 전에 묻는다 @etraut-openai
+- #64823 멀티 환경 MCP 테스트의 Notes 메타데이터에 `then_some` 을 쓴다 @ioanbudea-OAI
+- #64826 네트워크 proxy 별칭용 테스트 전용 JWT claim 공개를 추가한다 @viyatb-oai
+- #64827 원격 명령 승인 테스트에서 호스트 스킬 탐색을 건너뛴다 @btraut-openai
+- #64828 런처가 제공한 Unix 소켓으로 플러그인 MCP 서버를 연결한다 @charliemarsh-oai
+- #64829 스레드를 여러 번 재개해도 읽기 전용 권한을 유지한다 @jif-oai
+- #64833 unified exec 시작이 취소될 때의 정리를 고친다 @jif-oai
+- #64834 네트워크 proxy 테스트용 갱신 가능한 JWT bearer grant를 추가한다 @viyatb-oai
+- #64836 Guardian v3 shadow 판정이 v2보다 먼저 준비되는지 추적한다 @felixxia-oai
+- #64837 모델 카탈로그가 쓰기 가능 루트 문장을 생략할 수 있게 한다 @goodman-oai
+- #64839 저장되는 스레드의 사전 준비 생성을 지원한다 @owenlin0
+- #64882 대화 기록 레이아웃 캐시 크기를 화면 크기에 맞춘다 @fcoury-oai
+- #64891 플러그인 상세 설명의 줄바꿈을 보존한다 @joesavona
+- #64893 Windows에서 콜론이 들어간 플러그인 압축 파일 경로를 거절한다 @caseysilver-oai
+- #64894 Unix 외 플랫폼에서 unified exec 프로세스 테스트를 켠다 @won-openai
+- #64899 스킬 의존성 OAuth에 현재 MCP runtime 컨텍스트를 쓴다 @won-openai
+- #64915 spawn 게시 테스트의 span 검증을 안정화한다 @TAFOYA-OAI
+- #64917 capability 탐색과 Cloud 카탈로그 갱신을 추적한다 @wiltzius-openai
+- #64920 일회성 턴 milestone 감시용 crate를 추가한다 @akak-oai
+- #64923 Responses WebSocket이 HTTP로 대체되는 이유를 기록한다 @pakrym-oai
+- #64930 agents 개요에서 로컬·Cloud 작업을 함께 찾는다 @bc-openai
+- #64932 페이지 단위 TUI 기록으로 Cloud 세션을 복구한다 @bc-openai
+- #64935 턴 milestone의 핵심 경로 스냅샷을 추가한다 @akak-oai
+- #64939 Code Mode의 `ALL_TOOLS` 에 TypeScript 시그니처를 노출한다 @adaley-openai
+- #64942 JWT bearer grant를 HTTPS proxy 훅에 묶는다 @viyatb-oai
+- #64960 명령 승인을 여러 번 거절한 뒤의 Stop을 처리한다 @jif-oai
+- #64976 Linux 파일시스템 샌드박스의 상대 경로 `TMPDIR` 해석을 고친다 @jif-oai
+- #64993 유지 중인 명령 세션을 world state에서 항상 추적한다 @jif-oai
+- #65004 시작 테스트에서 Command Center 그룹 헤더를 기다린다 @dylan-hurd-oai
+- #65007 TUI 사이드바에서 큰 JPEG를 미리 본다 @fcoury-oai
+- #65008 V3 워커가 멈출 때 슬롯을 놓을 때까지 기다린다 @jif-oai
+- #65012 TUI job-control 테스트에서 연결된 스레드를 기다린다 @dylan-hurd-oai
+- #65017 출력이 닫힌 뒤 샌드박스 프로세스 종료를 지연시키지 않는다 @jif-oai
+- #65021 TUI 시작 테스트에서 PTY 입력이 모두 들어올 때까지 기다린다 @dylan-hurd-oai
+- #65022 너무 큰 원격 사이드바 파일 미리보기는 읽기 전에 거절한다 @fcoury-oai
+- #65025 V3 워커가 도구 호출을 마친 뒤 멈출 수 있게 한다 @jif-oai
+- #65027 Guardian V3 housekeeper 배치 크기를 설정 가능하게 한다 @felixxia-oai
+- #65028 Guardian v3 housekeeper에 메시지 수 기준 배치를 추가한다 @felixxia-oai
+- #65029 SQLite migration의 LF·CRLF checksum을 모두 받아들인다 @malsamiri-oai
+- #65030 `/cd` 이후 재개 시 세션 디렉터리를 따른다 @fcoury-oai
+- #65033 TUI의 Cloud 환경 선택을 프로젝트별로 기억한다 @bc-openai
+- #65034 TUI 슬래시 명령을 최근 사용 순으로 정렬한다 @bc-openai
+- #65035 페이지 단위 스레드 재개 시 압축 후 토큰 사용량을 복원한다 @etraut-openai
+- #65036 턴이 취소되면 대기 중 터미널 쓰기를 중단한다 @jif-oai
+- #65038 Windows에서 Ctrl+C를 다시 눌러도 종료 요약을 보존한다 @etraut-openai
+- #65040 입력창 반짝임 재그리기 중에도 Sixel 펫을 계속 보이게 한다 @etraut-openai
+- #65043 BusyBox `ps` 환경의 app-server daemon 시작을 고친다 @etraut-openai
+- #65046 `update --from-cli` 로 app-server daemon 패키지를 복구한다 @etraut-openai
+- #65049 daemon 시작 지표에 실패 단계와 OS 오류 종류를 추가한다 @etraut-openai
+- #65052 TUI 파일 인용의 웹 URL을 하이퍼링크로 렌더링한다 @fcoury-oai
+- #65054 호스트가 JWT bearer grant를 proxy 경로에 묶을 수 있게 한다 @viyatb-oai
+- #65057 Noise 핸드셰이크를 원격 환경 준비와 겹쳐 실행한다 @kchainani-oai
+- #65060 MCP 도구 목록의 페이지별 요청과 재시도를 추적한다 @wiltzius-openai
+- #65061 멀티에이전트 V3에 `stop_agent` 를 추가한다 @jif-oai
+- #65062 바인딩 캡처 중 서버별 MCP 시작 대기를 추적한다 @wiltzius-openai
+- #65063 대화형 Codex 세션을 Cloud에서 실행하는 `--cloud` 를 추가한다 @bc-openai
