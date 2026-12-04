@@ -11,7 +11,7 @@ https://sunro1994.github.io/claude-ver-doc/
 | 분류 | 파일 | 출처 |
 |---|---|---|
 | Claude Code | `claude-code-v*.md` | [CHANGELOG.md](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) |
-| Claude 앱 | `claude-app-*.md` | [Release notes](https://docs.claude.com/en/release-notes/claude-apps) |
+| Claude 앱 | `claude-app-*.md` | [Changelog](https://claude.com/changelog?product=claude) |
 | Codex CLI | `codex-v*.md` | [GitHub Releases](https://github.com/openai/codex/releases) |
 | Codex 데스크톱 · 모바일 | `codex-desktop-*.md`, `codex-mobile-*.md` | [ChatGPT & Codex changelog](https://developers.openai.com/codex/changelog) |
 | Antigravity CLI · 앱 | `agy-cli-*.md`, `agy-model-*.md`, `agy-app-*.md` | [Antigravity changelog](https://antigravity.google/docs/changelog/) |

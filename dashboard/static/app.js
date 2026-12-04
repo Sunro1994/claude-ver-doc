@@ -14,7 +14,7 @@ const PRODUCTS = {
     label: 'Claude',
     channels: {
       cli: { label: 'Claude Code', link: 'https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md' },
-      app: { label: 'Claude 앱', link: 'https://docs.claude.com/en/release-notes/claude-apps' },
+      app: { label: 'Claude 앱', link: 'https://claude.com/changelog?product=claude' },
     },
   },
   codex: {
@@ -66,7 +66,8 @@ function renderTabs() {
   const link = $('#changelogLink');
   if (link) {
     link.href = chans[channel].link;
-    link.textContent = `공식 출처: ${PRODUCTS[product].label} ${chans[channel].label} ↗`;
+    const p = PRODUCTS[product].label, c = chans[channel].label;
+    link.textContent = `공식 출처: ${c.startsWith(p) ? c : `${p} ${c}`} ↗`;
   }
 }
 
@@ -229,6 +230,84 @@ async function selectVersion(file) {
   }
 }
 
+// 접속 안내 — 칸 하나씩 밝게 감싸고 설명. '다시 보지 않기' 를 누른 브라우저에서만 다시 띄우지 않는다
+const GUIDE_KEY = 'guideSeen-v1';
+const GUIDE_STEPS = [
+  { targets: ['#productTabs', '#channelTabs'], place: 'right',
+    text: 'Claude, Codex, Antigravity 패치 내역을 확인할 수 있어요. 제품을 고른 뒤 아래에서 분류(CLI · 앱 등)를 고르세요.' },
+  { targets: ['#bulk'], place: 'below',
+    text: '날짜를 고른 뒤 "이 날짜 전체"로 그날 자료를 한 번에 받거나, "전체 받기"로 모든 자료를 받을 수 있어요.' },
+  { targets: ['#sidebar footer'], place: 'right',
+    text: '출처를 눌러서 어디서 가져왔는지 확인할 수 있어요.' },
+];
+
+function startGuide() {
+  try { if (localStorage.getItem(GUIDE_KEY)) return; } catch { /* 저장 불가면 매번 보여 줌 */ }
+  const box = document.createElement('div');
+  box.id = 'guide';
+  box.innerHTML = '<div id="guideSpot"></div><div id="guideTip" role="dialog" aria-live="polite"></div>';
+  document.body.appendChild(box);
+  let i = 0;
+
+  const close = () => {
+    box.remove();
+    window.removeEventListener('resize', draw);
+    document.removeEventListener('keydown', onKey);
+  };
+  const neverAgain = () => {
+    try { localStorage.setItem(GUIDE_KEY, '1'); } catch { /* 무시 */ }
+    close();
+  };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+
+  function draw() {
+    const step = GUIDE_STEPS[i];
+    const rects = step.targets.map(s => $(s)?.getBoundingClientRect()).filter(Boolean);
+    const pad = 6;
+    const r = {
+      left: Math.min(...rects.map(x => x.left)) - pad,
+      top: Math.min(...rects.map(x => x.top)) - pad,
+      right: Math.max(...rects.map(x => x.right)) + pad,
+      bottom: Math.max(...rects.map(x => x.bottom)) + pad,
+    };
+    Object.assign($('#guideSpot').style, {
+      left: `${r.left}px`, top: `${r.top}px`,
+      width: `${r.right - r.left}px`, height: `${r.bottom - r.top}px`,
+    });
+    const tip = $('#guideTip');
+    const last = i === GUIDE_STEPS.length - 1;
+    tip.innerHTML = `
+      <div class="guide-step">${i + 1} / ${GUIDE_STEPS.length}</div>
+      <div>${esc(step.text)}</div>
+      <div class="guide-actions">
+        <button type="button" class="link" data-act="never">다시 보지 않기</button>
+        <span>
+          <button type="button" data-act="skip">건너뛰기</button>
+          <button type="button" class="primary" data-act="next">${last ? '시작하기' : '다음'}</button>
+        </span>
+      </div>`;
+    tip.querySelector('[data-act=never]').onclick = neverAgain;
+    tip.querySelector('[data-act=skip]').onclick = close;
+    tip.querySelector('[data-act=next]').onclick = () => { if (last) close(); else { i++; draw(); } };
+    const w = tip.offsetWidth, h = tip.offsetHeight, gap = 14;
+    let left, top;
+    if (step.place === 'below') {
+      left = Math.min(r.right - w, window.innerWidth - w - 10);
+      top = r.bottom + gap;
+    } else {
+      left = r.right + gap;
+      top = Math.min(r.top, window.innerHeight - h - 10);
+    }
+    tip.style.left = `${Math.max(10, left)}px`;
+    tip.style.top = `${Math.max(10, top)}px`;
+    tip.querySelector('[data-act=next]').focus();
+  }
+
+  window.addEventListener('resize', draw);
+  document.addEventListener('keydown', onKey);
+  draw();
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     versions = await fetchJSON('./versions.json');
@@ -237,6 +316,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     renderBulk();
     switchView('claude', 'cli');
+    startGuide();
   } catch (e) {
     $('#versionList').textContent = '오류: ' + e.message;
   }
