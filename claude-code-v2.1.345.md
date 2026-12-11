@@ -1,0 +1,223 @@
+# Claude Code v2.1.345
+
+> 배포일: 2026-12-11
+> 작성일: 2026-12-11
+
+---
+
+# 요약본
+
+## 신기능 (16건)
+- **워크플로 재개** — 실패했거나 사용자가 멈춘 워크플로를 `/workflows`에서 `p`를 눌러 다시 이어서 실행한다. 이미 끝난 에이전트는 다시 돌지 않는다.
+- **전체 화면 모드에서 Shift-클릭으로 텍스트 선택** — 드래그하지 않고 시작점을 클릭한 뒤 끝점을 Shift-클릭해 선택한다. Shift-클릭을 Claude Code에 넘겨주는 터미널에서만 동작한다.
+- **fast mode 사용량 크레딧 안내** — 구독자에게 fast mode가 사용량 크레딧을 쓴다는 안내를 보여 준다. fast mode가 켜져 있으면 시작할 때 보여 주고, `/fast`에서도 보여 준다.
+- **암호 분석 메시지의 모델 자동 전환** — 안전장치가 암호 분석으로 표시한 메시지는 다른 모델로 자동 전환해 처리한다.
+  - Fable 5.2 → Fable 5.1, Opus 5.5 → Opus 5
+- **`/login`에 기업 인증 추가** — Anthropic Enterprise Admin Console에서 관리하는 조직은 Workforce Identity(Vertex AI)와 Microsoft Entra ID(Foundry)로 로그인한다. 이 방식이 gcloud·az 로그인을 대신한다.
+- **`permissions.webFetchAllowRulesSkipAsk` 관리 설정** — 허용한 사이트는 묻지 않고 가져온다. 다른 사이트 전체를 묻도록 하는 규칙이 있어도 마찬가지다.
+- **`sandbox.allowManagedExcludedCommandsOnly` 관리 설정** — 이 설정을 켜면 관리자만 명령을 sandbox에서 제외할 수 있다.
+- **hook 입력에 모델 정보 추가** — tool·permission·Stop hook이 `model`과 `context_window.context_window_size`를 받는다.
+- **OpenTelemetry 항목 추가** — 모든 공급자에서 모델을 같은 이름으로 부르는 `canonical_model`, 요청별 비용과 컨텍스트 창 크기, 플러그인 로드 실패 이벤트를 보낸다.
+- **Bedrock·Vertex 설정 경고** — 리전 설정이 모델과 맞지 않거나 모델 설정 중 일부에만 `[1m]`이 붙어 있으면 경고한다.
+- **Self-hosted runner 시작 단계 로그·지표** — 세션 시작 단계별 소요 시간과, 실패한 `PreToolUse` hook이 검사하지 못한 도구 호출을 로그와 지표로 남긴다.
+- **Self-hosted runner 경고 추가** — Anthropic이 세션용 runner 시작을 포기했을 때와 `--exec-path`가 실행할 수 없는 파일을 가리킬 때 경고한다.
+- **[VSCode] 터미널·탭 조회 도구** — Claude가 최근 터미널 명령과 출력, 열린 탭 목록을 본다. permission 규칙으로 도구마다 묻게 하거나 끌 수 있다.
+- **[Web] 실행 중인 subagent 패널에 메시지 입력창** — 대부분의 새 cloud·Remote Control 세션에서 쓸 수 있다. Remote Control은 v2.1.339 이상이 필요하다.
+- **[Web] "Retry on any runner" 옵션** — self-hosted 환경에서 대기 중인 세션이 이미 실패한 runner에 배정되지 않고 묶여 있으면 관리자가 아무 runner에서나 다시 시도하게 한다.
+- **[Remote Control] 모델 메뉴에 Fast mode 스위치** — claude.ai/code의 모델 메뉴에서 fast mode를 켜고 끈다. fast mode를 쓸 수 있는 세션에만 보이며 v2.1.340 이상이 필요하다.
+
+## 개선/수정 (32건)
+- **Node.js 18·20의 `npm install` 버전 오류 수정** — 6월 버전인 2.1.197이 설치되던 문제를 고쳤다. 이제 버전을 고정하지 않으면 최신 버전이 설치된다.
+- **MCP 수정** — MCP 도구가 요청 하나에 다 담기지 않을 만큼 크면 대화가 "Prompt is too long"에 계속 멈춰 있던 문제를 고쳤다.
+  - 설정을 고친 뒤에도 MCP 서버가 최대 15분 동안 건너뛰어지던 문제를 고쳤다.
+  - 컴퓨터가 절전에서 깨어날 때 로컬 MCP 서버의 긴 호출이 시간 초과되던 문제를 고쳤다.
+  - macOS·Linux에서 로컬 MCP 서버를 멈출 때 관계없는 프로그램이 함께 종료되던 문제를 고쳤다.
+- **플러그인 수정** — 마켓플레이스를 읽을 수 없을 때 이름이 바뀐 플러그인이 제거되던 문제를 고쳤다.
+  - 잘못된 `marketplace.json` 업데이트 뒤 플러그인이 로드되지 않던 문제를 고쳤다.
+  - Claude Code를 한 번도 연 적 없는 컴퓨터에서 공식 플러그인 설치가 실패하던 문제를 고쳤다.
+  - Bitbucket 마켓플레이스가 SSH로 연결되지 않던 문제를 고쳤다. 원인은 Bitbucket의 SSH 주소 이전이었다.
+- **`/model` 수정** — Bedrock·Vertex·Foundry에서 계정이 쓸 수 없는 모델에 머물고 같은 모델의 다른 버전이 숨던 문제를 고쳤다.
+  - 관리자가 기본 모델을 정한 Enterprise 멤버가 모델을 저장해 둔 경우 잘못된 기본 모델이 표시·실행되던 문제를 고쳤다.
+  - `ANTHROPIC_BASE_URL` 게이트웨이를 쓰는 세션을 재개하면 다른 모델 ID로 바뀌던 문제를 고쳤다.
+  - `modelPicker`의 `opusplan` 행이 표시되지 않던 문제를 고쳤다.
+- **rewind·첨부 수정** — Claude의 파일 수정이 거부된 뒤 rewind하면 사용자가 직접 고친 내용을 덮어쓰던 문제를 고쳤다. API가 사진·문서 하나를 거부하면 대화에서 예고 없이 사라지던 문제도 고쳤다.
+- **hook 수정** — 백그라운드 hook이 조용히 실패하던 문제를 고쳤다. 이제 실패를 표시하고, exit code 2로 끝난 `async` hook의 메시지를 Claude에 전달한다.
+  - `/cd` 뒤 프로젝트 설정 hook이 잘못된 `$CLAUDE_PROJECT_DIR`를 받던 문제를 고쳤다.
+  - `SessionStart` hook이 만든 CLAUDE.md를 읽지 않던 문제를 고쳤다.
+  - `~/.claude/rules` 안에 읽을 수 없는 링크가 있으면 규칙 전체가 무시되던 문제를 고쳤다.
+- **subagent·worktree 수정** — worktree 세션과 subagent가 반복문이나 `source` 같은 일반 Bash 명령을 거부하던 문제를 고쳤다.
+  - `git status`가 느린 저장소에서 병렬 subagent의 Bash 명령이 몇 분씩 기다리던 문제를 고쳤다.
+  - 예약 작업의 subagent가 작업 전체를 받아 혼자 다 하던 문제를 고쳤다.
+  - 작업이 끝난 subagent의 worktree가 잠긴 채 남거나 삭제되던 문제를 고쳤다.
+  - rewind·재시도·메시지 수정 뒤 이미 끝난 백그라운드 에이전트를 기다리던 문제를 고쳤다.
+- **백그라운드 세션 수정** — "Send now" 버튼이 백그라운드로 보낸 명령을 Stop과 Esc로 끝내지 못하던 문제를 고쳤다.
+  - `claude agents`에서 `/stop`을 입력하면 새 세션이 시작되던 문제를 고쳤다.
+  - 재시작 뒤 오래 실행되는 백그라운드 세션이 첫 턴에 멈추던 문제를 고쳤다.
+- **스킬·auto mode·메모리 수정** — 체크아웃하지 않은 브랜치나 커밋을 `/code-review`가 검토할 때 읽기마다 권한을 묻던 문제를 고쳤다.
+  - 방금 저장한 스킬을 호출하면 "Unknown skill" 오류가 나던 문제를 고쳤다.
+  - Claude Code가 끈 도구를 우회하는 것으로 오인해 auto mode가 일반 작업을 막던 문제를 고쳤다.
+  - auto-memory를 끈 뒤에도 열린 대화에서 메모리를 저장하던 문제를 고쳤다.
+- **`claude purge` 심볼릭 링크 수정** — 데이터 폴더가 심볼릭 링크면 데이터를 남긴 채 성공으로 보고하던 문제를 고쳤다. 이제 status 1로 끝내고 직접 지울 대상을 알려 준다.
+- **화면·성능 수정** — 아주 큰 파일을 편집하는 세션에서 프롬프트마다 메모리를 많이 쓰던 문제를 고쳤다.
+  - 좁은 창에서 선택 항목과 설정 이름이 가려지던 문제를 고쳤다.
+  - 전체 화면 모드에서 선택 중 스크롤하면 복사한 텍스트가 중복되거나 순서가 뒤바뀌던 문제를 고쳤다.
+  - 홈 폴더에서 시작할 때 macOS가 폴더 접근 권한을 묻던 문제를 고쳤다.
+- **Linux 수정** — 쓸 수 없는 폴더가 읽을 수 없는 폴더 안에 있으면 sandbox 명령이 시작되지 않던 문제를 고쳤다. `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` 때문에 Bash가 `~/.profile`을 읽지 못하던 문제도 고쳤다.
+- **기타 수정** — `/voice on`이 알 수 없는 모드로 거부되던 문제를 고쳤다. OpenTelemetry의 활성 시간에 응답 중 절전한 시간이 들어가던 문제도 고쳤다.
+- **cloud·Remote Control 수정** — permission 프롬프트에서 끝없이 기다리던 문제, 모델 전환을 무시하던 문제, 선택한 permission mode를 바꾸던 문제를 고쳤다.
+  - 시계가 빠른 컴퓨터에서 요청이 한 번 거부되면 세션이 끝나던 문제를 고쳤다.
+  - 로그 파일에 화면 제어 코드가 기록되던 문제를 고쳤다.
+  - 터미널이나 VS Code가 닫힌 사이에 바꾼 세션 이름이 반영되지 않던 문제를 고쳤다.
+- **Windows 수정** — 일본어·중국어·한국어 명령 출력이 깨지던 문제를 고쳤다. PowerShell의 다운로드와 zip 명령이 느리던 문제도 고쳤다.
+  - 절전에서 깨어날 때 subagent와 워크플로가 실패하던 문제를 고쳤다.
+- **시작 속도 개선** — 프롬프트가 최대 2초 빨리 뜬다.
+- **스크린 리더 모드 개선** — MCP 질문·양식, 탭, `/diff`에서 선택된 항목을 읽어 준다.
+  - permission 프롬프트에서 Ctrl+C로 입력창을 비운다.
+  - `/`·`@` 제안 목록을 위·아래 화살표로 이동한다.
+  - Enter는 화살표로 고르거나 전체 이름을 입력한 명령만 실행한다.
+- **세션 제목·비용 개선** — 자동 세션 제목이 작업 목표를 담는다. `ANTHROPIC_BASE_URL` 프록시 환경에서 subagent 상태 줄이 토큰을 훨씬 적게 쓴다.
+- **plan mode 변경** — Explore·Plan 에이전트를 쓸지 Claude가 판단한다. 접근 방식이 불분명할 때만 plan mode를 제안한다.
+- **질문 후 동작 변경** — Claude가 사용자에게 질문하면 같은 응답에서 계획했던 다른 동작은 실행하지 않는다. 답을 받은 뒤 다시 판단한다.
+- **auto memory 변경** — "커밋 후 항상 push" 같은 기억해 둔 허락은 다시 묻지 않고 실행한다.
+- **명령 이름 변경** — `/release-notes`가 `/changelog`로 바뀌었다. `/changelog`는 마지막 업데이트 이후 바뀐 내용을 보여 주고 검색도 된다. 옛 이름도 동작한다.
+  - `claude login`·`claude logout`은 세션을 시작하지 않고 `claude auth login`·`claude auth logout`을 안내한다.
+- **auto mode 승인 규칙 변경** — 스킬·명령·에이전트 hook의 승인을 무시한다. 설정과 플러그인 hook의 승인만 인정한다.
+  - sandbox 안의 Bash 명령도 다른 명령처럼 검사한다. 이제 `sandbox.autoAllowBashIfSandboxed`로 자동 승인되지 않는다.
+- **Bedrock·Vertex `/model` 목록 변경** — `ANTHROPIC_DEFAULT_OPUS_MODEL` 등으로 고정한 버전보다 오래된 버전도 목록에 보인다. 직접 목록을 정하려면 `modelPicker`를 쓴다.
+- **macOS·sandbox 동작 변경** — managed preferences 프로필의 `Settings` 안에 둔 `cleanupPeriodDays`·`desktopSessionCleanupPeriodDays`는 2.1.341 이전처럼 무시한다.
+  - computer use가 최근 24시간 안에 허용한 앱을 다시 쓴다.
+  - sandbox가 `@anthropic-ai/sandbox-runtime`을 PATH에서 찾는다.
+- **관리형 `sandbox` 잘못된 값 처리 변경(breaking)** — 잘못된 값을 더는 무시하지 않는다. 명령이 제한되거나 시작이 멈출 수 있다. `claude doctor`가 해당 값 대부분을 보여 준다.
+- **관리자 대상 변경** — Workforce Identity 관리자는 사용자가 업데이트하기 전에 `/gateway-sign-in/callback` redirect 주소를 등록해야 한다. 등록하지 않으면 사용자가 로그인하지 못한다.
+  - Claude Desktop에서 `allowedWorkspaceFolders`만으로 sandbox가 켜진 경우, sandbox 명령이 저장된 SSH·클라우드 로그인 정보를 다시 읽을 수 있다.
+- **Windows `claude purge` 변경** — 네트워크 공유에 연결된 `~/.claude` 등 일부 환경에서는 데이터를 지우지 않고 status 1로 끝낸다. 직접 지울 대상은 출력에 나온다.
+- **Self-hosted runner 수정·변경** — 느린 push 뒤 커밋이 유실되던 문제와 처리할 수 없는 출력에 runner가 종료되던 문제를 고쳤다.
+  - breaking 변경이 다수 있다: git 호출 방식, `--base-dir` 편집 권한, `--hooks-dir` 시간 제한, `--system-prompt` 동작, TLS 검사 프록시용 `GIT_SSL_CAINFO`.
+  - 종료 대기 시간(110초 이상), liveness probe 대기(2분 이상), 경보 대상 로그 문구가 바뀌었다.
+- **[VSCode] 수정·개선** — permission 프롬프트 아래에 입력한 뒤 Enter를 두 번 누르면 요청이 승인되던 문제를 고쳤다.
+  - 세션 목록이 창을 열 때마다 MCP 서버와 hook을 실행하던 문제, 큰 파일을 읽을 때 창이 멈추던 문제를 고쳤다.
+  - 모델 저장·선택 오류와 포커스를 빼앗던 문제를 고쳤다.
+  - 조직 로그인이 거부되던 문제와 MCP 서버의 로그인 페이지 다시 열기가 빈 페이지로 가던 문제를 고쳤다.
+  - CPU 사용량과 압축된 긴 세션을 여는 속도를 개선했다.
+  - 짧은 채팅 패널에서도 No·Submit 버튼이 덜 가려진다.
+- **[Web] 개선** — cloud 세션에 추가한 저장소가 사이드 패널에 바로 보인다.
+  - `/autocompact` 크기 설정이 같은 모델의 이후 세션에 유지된다.
+  - 예약 작업이 시작 중 일시 오류를 만나면 실패하지 않고 대부분 재시도한다.
+  - 저장소 접근 오류 카드에 저장소 이름이 나오고 GitHub 접근 점검으로 연결된다.
+  - GitHub 이메일이 미인증이면 GitHub 이메일 설정 링크를 보여 준다.
+- **[Claude Tag] 정식 출시** — Slack의 Claude Tag가 beta를 벗어나 Team·Enterprise 플랜에 정식 출시됐다.
+
+## 이번 버전의 핵심 키워드
+**"재개·관리·안정화"** — 워크플로 재개와 기업 관리 설정을 더하고, MCP·플러그인·subagent·Self-hosted runner의 오류를 대규모로 바로잡은 버전이다.
+
+---
+
+# 원문 (한글 번역본)
+
+> 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
+
+- 실패했거나 사용자가 멈춘 워크플로를 재개하는 방법 추가: `/workflows`에서 `p`를 누른다. 이미 끝난 에이전트는 다시 실행되지 않는다
+- 전체 화면 모드에서 드래그 없이 Shift-클릭으로 텍스트를 선택하는 기능 추가. 시작점을 클릭한 뒤 끝점을 Shift-클릭한다. Shift-클릭을 Claude Code에 전달하는 터미널에서 동작한다
+- 구독자에게 fast mode가 사용량 크레딧을 소모한다는 안내 추가: fast mode가 켜져 있으면 시작할 때, 그리고 `/fast`에서 보여 준다
+- 안전장치가 암호 분석으로 표시한 메시지에 대해 모델 자동 전환 추가: Fable 5.2는 Fable 5.1로, Opus 5.5는 Opus 5로 전환한다
+- Anthropic Enterprise Admin Console에서 관리하는 조직을 위해 `/login`에 Workforce Identity(Vertex AI)와 Microsoft Entra ID(Foundry) 로그인 추가. gcloud나 az를 대신한다
+- 관리 설정에 `permissions.webFetchAllowRulesSkipAsk` 추가: 다른 모든 사이트에 대해 묻게 하는 규칙이 있어도, 허용한 사이트는 묻지 않고 가져온다
+- 관리 설정 `sandbox.allowManagedExcludedCommandsOnly` 추가: 이 설정이 있으면 관리자만 명령을 sandbox에서 제외할 수 있다
+- tool·permission·Stop hook이 받는 데이터에 `model`과 `context_window.context_window_size` 추가
+- OpenTelemetry에 추가: 모든 공급자에서 모델을 같은 이름으로 부르는 `canonical_model`, 요청별 비용과 컨텍스트 창 크기, 로드되지 않은 플러그인에 대한 이벤트
+- Bedrock과 Vertex에서 리전 설정이 모델과 맞지 않거나, 모델 설정 중 일부에만 `[1m]`이 있을 때 경고 추가
+- Node.js 18·20에서 `npm install`이 6월 버전인 2.1.197을 설치하던 문제 수정: 버전을 고정하지 않으면 이제 최신 버전을 받는다
+- MCP 도구가 요청 하나에 담기에 너무 클 때 대화가 "Prompt is too long"에 멈춰 있던 문제 수정 (anthropics/claude-code#102389)
+- 설정을 고친 뒤에도 MCP 서버가 최대 15분 동안 건너뛰어지던 문제와, 컴퓨터가 절전에서 깨어날 때 로컬 MCP 서버의 긴 호출이 시간 초과되던 문제 수정
+- macOS·Linux에서 Claude Code가 로컬 MCP 서버를 멈출 때 관계없는 프로그램이 종료되기도 하던 문제 수정
+- 마켓플레이스를 읽을 수 없을 때 이름이 바뀐 플러그인이 제거되던 문제와, 마켓플레이스 업데이트로 잘못된 `marketplace.json`이 들어온 뒤 플러그인이 더는 로드되지 않던 문제 수정
+- Claude Code를 한 번도 연 적 없는 컴퓨터에서 공식 플러그인의 `claude plugin install`이 실패하던 문제 수정
+- Bitbucket이 bitbucket.org에서 ssh.bitbucket.org로 옮긴 뒤 Bitbucket의 플러그인 마켓플레이스가 SSH로 실패하던 문제 수정
+- Bedrock·Vertex·Foundry에서 `/model`이 계정이 쓸 수 없는 모델에 머물게 하고, 사용 중인 모델의 다른 버전을 숨기던 문제 수정
+- 관리자가 기본 모델을 정해 두었을 때, 모델을 저장한 Enterprise 멤버에게 `/model`이 잘못된 기본 모델을 표시·실행하던 문제 수정
+- `ANTHROPIC_BASE_URL` 게이트웨이 뒤에서 재개한 대화가 다른 모델 ID로 바뀌어 다음 메시지가 실패할 수 있던 문제 수정
+- Claude의 파일 수정이 거부된 뒤 rewind가 그 파일에 사용자가 직접 한 변경을 덮어쓰던 문제 수정
+- API가 사진이나 문서 하나를 거부하면 예고 없이 대화에서 제거되던 문제 수정
+- 백그라운드 hook이 조용히 실패하던 문제 수정: 이제 실패를 표시하고, exit code 2로 끝난 `async` hook의 메시지를 Claude가 받는다
+- `/cd` 뒤 프로젝트 설정의 hook이 잘못된 `$CLAUDE_PROJECT_DIR`을 받던 문제와, `SessionStart` hook이 만든 CLAUDE.md가 읽히지 않던 문제 수정
+- `~/.claude/rules` 폴더에 Claude Code가 읽을 수 없는 링크가 있으면 그 안의 규칙이 무시되던 문제 수정
+- worktree 세션과 subagent가 반복문이나 `source` 같은 일반 Bash 명령을 거부하던 문제 수정
+- `git status`가 느린 저장소에서 병렬 subagent의 Bash 명령이 때로 몇 분씩 기다리던 문제 수정
+- 예약 작업의 subagent가 작업 전체를 받아 때로 전부 수행하던 문제 수정 (anthropics/claude-code#115578)
+- subagent의 백그라운드 작업이 끝난 뒤 worktree가 잠긴 채 남거나, subagent가 끝나는 순간 메시지가 도착하면 worktree가 삭제되던 문제 수정
+- rewind·재시도·메시지 수정 뒤 Claude가 이미 끝난 백그라운드 에이전트를 기다리던 문제 수정
+- "Send now" 버튼이 백그라운드로 옮긴 명령을 Stop과 Esc로 끝내지 못하던 문제 수정
+- `claude agents`에서 입력한 `/stop`이 새 세션을 시작하던 문제 수정. 이제 해당 세션을 열어 그곳에서 `/stop`을 실행하라고 안내한다
+- 재시작 뒤 오래 실행되는 백그라운드 세션이 첫 턴에서 멈추던 문제 수정
+- 브랜치나 커밋이 체크아웃되지 않았을 때 `/code-review`가 읽기마다 권한을 묻던 문제 수정
+- 기존 skills 폴더에 Write나 Edit로 방금 저장한 스킬을 Claude가 호출하면 "Unknown skill" 오류가 나던 문제 수정
+- Windows의 PowerShell처럼 Claude Code 자신이 끈 도구를 우회하는 것으로 보고 auto mode가 일반 작업을 막던 문제 수정
+- auto-memory를 끈 뒤에도 열린 대화에서 Claude가 메모리를 계속 저장하던 문제 수정
+- `~/.claude/projects` 또는 그 안의 프로젝트 폴더가 심볼릭 링크일 때 `claude purge`가 데이터를 남기고도 성공으로 보고하던 문제 수정. 이제 status 1로 끝내고 직접 지울 대상을 나열한다
+- Claude가 아주 큰 파일을 편집하는 세션에서 프롬프트마다 메모리를 많이 쓰던 문제 수정
+- 작거나 좁은 창에서 질문과 `/model`의 선택 항목, MCP 도구 프롬프트의 "don't ask again", `/config`의 긴 설정 이름이 가려지던 문제 수정
+- 전체 화면 모드에서 선택 중 스크롤하면 복사한 텍스트가 중복되거나 순서가 뒤바뀌던 문제 수정
+- 홈 폴더에서 Claude Code를 시작할 때 macOS가 뚜렷한 이유 없이 폴더 접근 권한을 묻던 문제 수정
+- Linux에서 쓸 수 없는 폴더가 읽을 수 없는 폴더 안에 있으면 sandbox 명령이 때로 시작되지 않던 문제 수정 (anthropics/claude-code#111621)
+- Linux에서 `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`이 Bash의 `~/.profile` 로드를 막던 문제 수정
+- `/voice on`이 알 수 없는 모드로 거부되던 문제 수정 (anthropics/claude-code#113361)
+- `modelPicker` 설정의 `opusplan` 행이 `/model`에 보이지 않던 문제 수정 (anthropics/claude-code#89690)
+- OpenTelemetry의 활성 시간에 응답 중 컴퓨터가 절전한 시간이 포함되던 문제 수정 (anthropics/claude-code#109242)
+- cloud·Remote Control 세션이 때로 permission 프롬프트에서 끝없이 기다리거나, 모델 전환을 무시하거나, 사용자가 고른 permission mode를 바꾸던 문제 수정
+- Remote Control: 시계가 빠른 컴퓨터에서 요청이 한 번 거부되면 세션이 끝나던 문제와, `claude remote-control`이 로그 파일에 화면 제어 코드를 기록하던 문제 수정
+- Remote Control: 터미널이나 VS Code가 닫힌 동안 세션 이름을 바꾸면 옛 이름이 유지되던 문제 수정
+- Windows: 일본어·중국어·한국어 명령 출력이 깨지던 문제와, PowerShell에서 다운로드와 zip 명령이 느리던 문제 수정
+- Windows: 컴퓨터가 절전에서 깨어날 때 subagent와 워크플로가 실패하던 문제 수정
+- 시작 개선: 프롬프트가 최대 2초 빨리 나타난다
+- 스크린 리더 모드 개선: MCP 질문과 양식, 탭, `/diff`가 선택된 항목을 읽어 주고, 프롬프트에서 Ctrl+C로 입력창을 비운다
+- 스크린 리더 모드 개선: 위·아래 화살표로 `/`·`@` 제안을 이동하고, Enter는 화살표로 이동했거나 전체 이름을 입력한 명령만 실행한다
+- 자동 세션 제목 개선: 이제 작업의 목표를 담는다
+- `ANTHROPIC_BASE_URL` 프록시 환경의 비용 개선: subagent 상태 줄이 토큰을 훨씬 적게 쓴다
+- plan mode 변경: Explore·Plan 에이전트 사용 여부를 Claude가 판단하고, 올바른 접근이 불분명할 때만 plan mode를 제안한다
+- Claude가 질문한 뒤의 동작 변경: 같은 응답에서 계획했던 다른 동작은 더 이상 실행하지 않고, 사용자의 답을 받아 다시 판단한다
+- auto memory 변경: "커밋 후 항상 push" 처럼 기억하도록 요청한 허락에 대해 Claude가 매번 묻지 않고 다시 실행할 수 있다
+- `/release-notes`를 `/changelog`로 변경. 마지막 업데이트 이후 새 내용을 보여 주고 검색할 수 있다. 옛 이름도 동작한다
+- `claude login`과 `claude logout`이 세션을 시작하지 않고 `claude auth login`·`claude auth logout`을 안내하도록 변경
+- auto mode가 스킬·명령·에이전트 hook의 승인을 무시하도록 변경. 설정과 플러그인의 hook은 여전히 승인할 수 있다
+- auto mode가 sandbox Bash 명령도 다른 명령과 똑같이 검사하도록 변경: `sandbox.autoAllowBashIfSandboxed`는 더 이상 이를 승인하지 않으며, `Bash` 전체에 대한 ask 규칙도 이를 묻는다
+- Bedrock·Vertex의 `/model`이 `ANTHROPIC_DEFAULT_OPUS_MODEL` 같은 설정으로 고정한 버전보다 오래된 버전도 나열하도록 변경. 목록을 직접 정하려면 `modelPicker`를 쓴다
+- macOS managed preferences 프로필 변경: `Settings` 아래의 `cleanupPeriodDays`와 `desktopSessionCleanupPeriodDays`는 2.1.341 이전처럼 다시 무시된다. `Settings` 밖에 설정한다
+- macOS computer use 변경: 새 프롬프트를 입력하면 최근 24시간 안에 허용한 앱을 Claude가 다시 쓸 수 있다
+- sandbox가 PATH에서 `@anthropic-ai/sandbox-runtime`을 찾도록 변경. Java 도구가 네트워크를 잃으면 `--prefix ~/.npm-global`로 다시 설치한다
+- 변경(breaking, 2.1.283부터): 관리형 `sandbox` 설정에 잘못된 값이 있으면 더 이상 무시하지 않으며, 명령을 제한하거나 시작을 멈출 수 있다. `claude doctor`가 그런 값 대부분을 나열한다
+- Workforce Identity 관리자 대상 변경: 사용자가 업데이트하기 전에 `/gateway-sign-in/callback`으로 끝나는 redirect 주소를 ID 공급자에 등록해야 한다. 그렇지 않으면 로그인할 수 없다
+- Claude Desktop 관리자 대상 변경: `allowedWorkspaceFolders`만으로 sandbox가 켜진 경우, Code 탭의 sandbox 명령이 저장된 SSH·클라우드 로그인 정보를 다시 읽을 수 있다
+- Windows: `~/.claude`가 네트워크 공유에 연결된 경우 등 일부 환경에서 `claude purge`가 데이터를 그대로 두고 status 1로 끝나도록 변경. 직접 지울 대상은 출력에 나온다
+- Self-hosted runner: 세션 시작 단계별 소요 시간과, 실패한 `PreToolUse` hook이 검사하지 못한 도구 호출에 대한 로그 줄과 지표 추가
+- Self-hosted runner: Anthropic이 세션용 runner 시작 시도를 멈췄을 때와, `--exec-path`가 실행할 수 없는 파일을 가리킬 때 경고 추가
+- Self-hosted runner: `--push-outcome-on-release` 세션이 느린 push 뒤 커밋을 잃던 문제 수정
+- Self-hosted runner: runner가 처리할 수 없는 출력에 종료하던 문제와, 쓸 수 있는 임시 폴더가 없는 세션을 받던 문제 수정. 작업 지시가 있는 runner는 이제 등록을 계속 시도한다
+- Self-hosted runner: 보존된 디스크에서 `--push-outcome-on-release`로 재개한 세션 변경: 오래된 파일 사본이 커밋할 때 팀원의 작업을 되돌릴 수 있다. 세션마다 새 디스크를 쓴다
+- Self-hosted runner: 변경(breaking) Claude Code가 git에 넘기는 내용. git 자리에 자체 `git` 스크립트를 두고 모르는 것을 막게 했다면 세션과 플러그인 설치가 실패할 수 있다
+- Self-hosted runner: 변경(breaking) macOS·Linux에서 runner의 `--base-dir`을 편집할 수 있는 주체. 다른 sandbox 세션은 그 안에서 시작하거나 사용자·관리 설정에서 허용해야 한다
+- Self-hosted runner: 변경(breaking) `--hooks-dir`을 쓰는 runner: 그 폴더가 60초 동안 멈추거나 오류를 내면 runner나 세션이 시작에 실패할 수 있다
+- Self-hosted runner: 변경(breaking, 2.1.283에서) wrapper의 `--system-prompt`·`--append-system-prompt` 텍스트는 서버 프롬프트에 덧붙는다. 대체하려면 플래그의 `-file` 형식을 쓴다
+- Self-hosted runner: 변경(breaking, 2.1.283부터) TLS를 검사하는 프록시 뒤의 Anthropic 관리 git: `GIT_SSL_NO_VERIFY`로는 부족할 수 있으니 `GIT_SSL_CAINFO`에 CA 파일을 지정한다
+- Self-hosted runner: `--push-outcome-on-release` 변경: 느린 push가 세션을 최대 15분 붙잡을 수 있다. runner 종료에 최소 110초를 준다
+- Self-hosted runner: on-demand runner 변경: 등록을 계속 시도하며 그동안 `/healthz`가 응답하지 않는다. liveness probe에 2분 이상을 준다
+- Self-hosted runner: 호스트 `settings.json`의 백그라운드 hook이 프로젝트에 같은 hook이 있어도 실행되도록 변경. 한 곳에만 두지 않으면 두 번 실행될 수 있다
+- Self-hosted runner: 경보가 감지할 수 있는 로그 문구 변경: runner 종료 시 `account workload drained`, 그리고 `RefreshToken call:`과 `IssueSessionToken call:`을 찾는다
+- [VSCode] Claude가 최근 터미널 명령과 출력, 열린 탭 목록을 보는 도구 추가. permission 규칙으로 각각 묻게 하거나 끌 수 있다
+- [VSCode] permission 프롬프트 아래에 메시지를 입력한 뒤 Enter를 두 번 누르면 요청이 승인되던 문제 수정
+- [VSCode] 창을 열 때마다 세션 목록이 MCP 서버를 시작하고 세션 hook을 실행하던 문제 수정
+- [VSCode] Claude가 아주 큰 파일의 일부를 읽을 때 창이 멈추던 문제 수정
+- [VSCode] Claude 패널에서 입력한 `/model`이 새 채팅용 모델로 저장되지 않던 문제 수정
+- [VSCode] Bedrock·Vertex·Foundry에서 모델 선택기가 계정이 쓸 수 없는 모델에 머물게 하던 문제 수정
+- [VSCode] 채팅의 permission 프롬프트가 저절로 닫힐 때 입력 중인 파일이나 채팅에서 키보드 포커스를 가져가던 문제 수정
+- [VSCode] 다른 조직에 로그인한 상태에서 회사 조직 로그인이 거부되던 문제와, MCP 서버의 "Reopen sign-in page"가 작동하지 않는 페이지로 이동하던 문제 수정
+- [VSCode] Claude 응답 중 CPU 사용량과, 압축된 긴 세션을 여는 속도 개선
+- [VSCode] 짧은 채팅 패널의 permission 프롬프트와 질문 개선: No와 Submit이 화면 밖으로 밀려나는 일이 줄었다
+- [Claude Code on the web] 대부분의 새 cloud·Remote Control 세션에서 실행 중인 subagent 패널에 메시지 입력창 추가 (Remote Control은 Claude Code v2.1.339 이상 필요)
+- [Claude Code on the web] self-hosted 환경에서 대기 중인 세션이 이미 실패한 runner를 피하느라 배정되지 않을 때 관리자용 "Retry on any runner" 옵션 추가
+- [Claude Code on the web] Claude가 작업 중일 때 cloud 세션의 Add repository가 사이드 패널에 아무것도 표시하지 않던 문제 수정. 고른 저장소가 이제 바로 나타난다
+- [Claude Code on the web] /autocompact 개선: 설정한 크기가 같은 모델의 이후 cloud 세션 대부분에 저장된다 (터미널이나 VS Code에서는 v2.1.340 이상 필요)
+- [Claude Code on the web] 일회성·Run now·API 트리거 예약 작업 실행 개선: 시작 중 일시적 문제를 만난 실행 대부분이 실패하지 않고 재시도된다
+- [Claude Code on the web] cloud 세션에서 원하는 저장소에 접근할 수 없을 때 보이는 카드 개선: 저장소 이름을 표시하고, "See how to fix"가 GitHub 접근 점검을 연다
+- [Claude Code on the web] GitHub 이메일 미인증으로 저장소나 브랜치를 불러오지 못할 때 메시지 개선: GitHub 이메일 설정 링크를 제공한다
+- [Remote Control] fast mode를 쓸 수 있는 세션에서 claude.ai/code 모델 메뉴에 Fast mode 스위치 추가 (Claude Code v2.1.340 이상 필요)
+- [Claude Tag] Slack의 Claude Tag를 beta에서 Team·Enterprise 플랜 정식 출시로 변경
