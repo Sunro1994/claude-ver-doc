@@ -34,6 +34,8 @@ const PRODUCTS = {
   },
 };
 
+const MOBILE = window.matchMedia('(max-width: 768px)');
+
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function inView(v) {
@@ -202,7 +204,11 @@ function renderSidebar() {
   `).join('');
 
   nav.querySelectorAll('.ver-btn').forEach(b => {
-    b.addEventListener('click', () => selectVersion(b.dataset.file));
+    b.addEventListener('click', async () => {
+      await selectVersion(b.dataset.file);
+      // 휴대폰에서는 목록 아래에 본문이 있으니 본문 위치로 내려 준다
+      if (MOBILE.matches) $('#main').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   });
   nav.querySelectorAll('.zip-btn').forEach(b => {
     b.addEventListener('click', () => downloadDateZip(b.dataset.date, b));
@@ -262,6 +268,7 @@ function startGuide() {
 
   function draw() {
     const step = GUIDE_STEPS[i];
+    $(step.targets[0])?.scrollIntoView({ block: 'nearest' });
     const rects = step.targets.map(s => $(s)?.getBoundingClientRect()).filter(Boolean);
     const pad = 6;
     const r = {
@@ -297,6 +304,12 @@ function startGuide() {
     } else {
       left = r.right + gap;
       top = Math.min(r.top, window.innerHeight - h - 10);
+    }
+    // 오른쪽에 자리가 없으면 (휴대폰) 칸 아래에, 아래도 없으면 칸 위에 둔다
+    if (left + w > window.innerWidth - 10) {
+      left = 10;
+      top = r.bottom + gap;
+      if (top + h > window.innerHeight - 10) top = r.top - h - gap;
     }
     tip.style.left = `${Math.max(10, left)}px`;
     tip.style.top = `${Math.max(10, top)}px`;

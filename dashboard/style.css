@@ -265,3 +265,46 @@ body {
 #guideTip button.primary { background: #0a84ff; border-color: #0a84ff; color: #fff; }
 #guideTip button.link { border: none; background: none; padding: 5px 0; color: #86868b; text-decoration: underline; }
 #guideTip button.link:hover { color: #1d1d1f; }
+
+/* 휴대폰 (폭 768px 이하): 위에서 아래로 쌓고 페이지 전체를 스크롤.
+   index.html 안의 <style> 이 뒤에 오므로 선택자를 한 단계 더 구체적으로 쓴다 */
+@media (max-width: 768px) {
+  html body {
+    display: block;
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+  html #topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+  html #topbar .brand .subtitle { display: none; }
+  html #bulk { margin-left: 0; width: 100%; }
+  html #bulkDate { flex: 1 1 100%; padding: 6px; font-size: 13px; }
+  html .bulk-btn { flex: 1; padding: 8px 10px; font-size: 13px; }
+  html #sidebar {
+    height: auto;
+    overflow: visible;
+    border-right: none;
+    border-bottom: 1px solid #2a2a2e;
+  }
+  html #sidebar nav { max-height: 40vh; flex: none; }
+  .product-tab { padding: 9px 8px; font-size: 13.5px; }
+  .channel-tab { padding: 6px 12px; font-size: 13px; }
+  .ver-btn { padding: 10px; }
+  html #main {
+    height: auto;
+    overflow: visible;
+    padding: 20px 16px 48px;
+  }
+  #empty { height: auto; padding: 40px 0; }
+  #docTitle { font-size: 22px; }
+  #docBody { font-size: 15px; overflow-wrap: anywhere; }
+  #docBody h1 { font-size: 19px; }
+  #docBody h2 { font-size: 17px; }
+  #docBody table { display: block; max-width: 100%; overflow-x: auto; }
+  #docBody pre { max-width: 100%; }
+  #docBody img { max-width: 100%; height: auto; }
+}
