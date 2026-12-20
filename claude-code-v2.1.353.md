@@ -1,0 +1,235 @@
+# Claude Code v2.1.353
+
+> 배포일: 2026-12-19
+> 작성일: 2026-12-20
+
+---
+
+# 요약본
+
+## 신기능 (11건)
+- **MCP 서버 Skills 정식 출시** — MCP 서버가 제공하는 Skills 가 GA 로 전환됐다.
+- **`earlier_results` 출력 필드** — `claude -p --output-format json` 결과에 이전 턴들의 답변이 담긴다. 백그라운드 작업이 새 턴을 시작해도 앞선 결과를 잃지 않는다.
+- **`ctrl+x d` 단축키** — 차단된 사이트나 명령을 거부하고 바로 다음 프롬프트로 넘어간다.
+- **전체화면 UI 강화** — 서드파티 프로바이더에서는 적용되지 않는다.
+  - Ghostty·kitty: 트랜스크립트에 이미지 썸네일을 띄운다. 클릭하면 확대된다. `CLAUDE_CODE_IMAGE_THUMBNAILS=0` 으로 끈다.
+  - 링크에 마우스를 올리면 주소 툴팁이 뜬다.
+  - Ghostty·kitty·foot: 버튼과 링크 위에서 손가락 포인터가 나온다.
+- **Claude Opus 4.1 은퇴 경고** — Vertex 는 2026-09-14 에 이미 은퇴했고, Bedrock 은 2027-01-08 에 은퇴한다. `/model` 로 다른 모델로 바꾼다.
+- **`claude doctor` 진단 확장**
+  - Claude in Chrome 섹션: 조직 정책이 Chrome 연동을 막았을 때 알려 주고, 막은 정책 키 이름을 보여 준다.
+  - macOS·Linux: 사용자 설정에 Windows 형식의 샌드박스 경로가 있으면 경고한다. 관리형 `sandbox.enabled: false` 가 사용자 샌드박스 설정을 꺼 버릴 때도 경고한다.
+- **Mods `$.mcp.call` 의 `{ asApp: true }` 옵션** — 앱 전용(`_meta.ui.visibility: ["app"]`)으로 표시돼 모델에게는 숨겨진 MCP 도구를 Mod 에서 호출할 수 있다.
+- **Self-hosted runner 기능 추가**
+  - `claude self-hosted-agent-proxy` 로 Claude Tag 구성을 지원한다(Linux, 공개 베타).
+  - `--hide-token-from-sandbox`: Bash 샌드박스 안의 명령에는 실제 세션 토큰 대신 대체값을 준다(Windows 제외).
+- **[VSCode] `/plugin install` 직접 설치** — `<plugin>@<marketplace>` 또는 `<plugin> --marketplace <source>` 형식으로 입력하면 그 플러그인의 설치 단계가 바로 열린다.
+- **[Web] `with-network-secrets`** — 클라우드 환경 설정 스크립트에서 명령 앞에 붙이면 그 명령이 환경의 네트워크 시크릿을 쓴다. 사내 레지스트리 접속 등에 쓴다.
+- **[Code Review] PR 단위 비용 CSV** — 관리자 설정의 비용 CSV 에 "Pull request" 선택지가 추가됐다. 고른 기간에 리뷰한 PR 마다 한 줄씩 리뷰 횟수와 비용이 나온다.
+
+## 개선/수정 (27건)
+- **샌드박스 설정 오류 수정** — 관리형 `sandbox` 에 `false` 같은 잘못된 값이 들어가면 오히려 샌드박스가 켜져 macOS 에서 모든 사이트가 차단되던 2.1.352 회귀를 고쳤다. HTTPS 다운로드 끝부분이 잘리던 문제도 고쳤다.
+- **파일 유실·덮어쓰기 방지** — 다음 경우를 고쳤다.
+  - `-prune` 과 `-delete` 를 함께 쓴 `find` 가 제외한 폴더의 파일까지 지우던 문제. 이런 명령은 이제 거부한다.
+  - `/rewind` 가 이전 대화의 파일을 덮어쓰거나 잘못된 내용을 되살리던 문제.
+  - 사용자가 저장한 편집 내용을 Claude 가 덮어쓰던 문제.
+  - `claude purge` 가 이름이 비슷한 프로젝트의 공유 메모리를 지우던 문제.
+  - `pluginRedirects` 가 플러그인을 옮기기 전에 그 플러그인의 데이터가 삭제되던 문제.
+- **회귀 수정** — 2.1.348 에서 생긴 세 가지 문제를 고쳤다. 시작 폴더 이름이 바뀌면 서브에이전트가 빈 폴더에서 시작하던 문제, 다른 곳에서 push 가 있으면 `--teleport` 가 브랜치 전환을 거부하던 문제, Windows 에서 명령을 멈춘 직후 파일 이동이 실패하던 문제다.
+- **백그라운드 작업·중단 흐름** — 사용자가 멈춘 작업이 대기 메시지나 `/goal` 때문에 다시 시작되지 않는다. 세션을 백그라운드로 옮기는 중에 터미널을 닫아도 명령이 죽지 않는다. Ctrl+X Ctrl+K 로 멈춘 뒤에도 이미 끝난 결과를 놓치지 않는다.
+- **`claude -p`·SDK 출력** — 응답 도중 폴백 모델로 바뀌면 결과가 비던 문제를 고쳤다. 이후 턴이 시작되면 `structured_output` 이 빠지던 문제도 고쳤다.
+- **API 에러·지어낸 출력** — 깊게 중첩된 입력으로 도구를 호출하면 이후 모든 메시지가 실패하던 문제, 시스템 프롬프트가 공백뿐이면 400 에러가 나던 문제, `--tools ""` 로 도구를 다 끄면 Claude 가 도구 호출과 테스트 결과를 지어내던 문제를 고쳤다.
+- **도구 호출 순서·거부 전달** — 호출 하나를 거부하면 대기 중인 호출 전부를 거부한 것으로 전달되던 문제를 고쳤다. `sleep`·`browser_wait_for` 대기가 끝나기 전에 다음 호출이 실행되던 문제도 고쳤다.
+- **auto mode** — 다음을 고치거나 바꿨다.
+  - Opus 5 에서 안전 검사가 실패하던 문제.
+  - 내장 웹 도구가 거부된 설정에서 MCP 웹 도구를 쓰지 않던 문제.
+  - auto mode 로 바꾼 뒤에도 승인을 다시 묻던 문제.
+  - 훅이 호출을 바꾼 뒤 한 번 거부되던 문제.
+  - 설정의 차단 규칙(`permissions.deny`, `autoMode.soft_deny`, `autoMode.hard_deny`)을 Claude 에게 미리 보여 준다.
+  - 차단 뒤 뜨는 프롬프트가 명령 설명을 함께 보여 준다.
+  - 처음 전환할 때 나오던 긴 안내를 없앴다.
+- **훅** — `SubagentStop` 이 `SubagentHandback` 으로 보고하는 서브에이전트를 막지 못하던 문제와, 프로젝트 밖 폴더에서 명령이 끝나면 `FileChanged` 가 발동하지 않던 문제를 고쳤다. 사용자 설정의 `disableAllHooks` 등이 프로젝트 설정보다 우선하도록 바꿨다. `mcp_tool` 훅은 서버 연결이 끊기면 동작을 막을 수 있다. 막지 않으려면 `"onFailure": "continue"` 를 쓴다.
+- **컴팩션·첨부** — 쉴 때마다 대화 압축(컴팩션)이 반복되던 문제를 고쳤다. 압축 실패를 알리지 않던 문제도 고쳤다. Bedrock·Vertex·Foundry 에서는 자동 압축이 너무 늦게 시작되지 않게 했다. 긴 세션에서 첨부 이미지가 먼저 버려지던 문제도 고쳤다.
+- **MCP 연결 안정성** — 알림 스트림만 끊겨도 호출이 실패하던 문제, "Invalid session ID" 를 받으면 재연결하지 않던 문제, 같은 호출이 두 번 실행되던 문제, 도구 목록 변경을 놓치던 문제를 고쳤다. 디버그 로그에 stdio 서버의 stderr 도 남긴다.
+- **플러그인** — Git LFS 는 설정돼 있는데 `git-lfs` 가 없으면 설치가 실패하던 문제를 고쳤다. Enter 를 누르고 있으면 엉뚱한 플러그인이 설치되던 문제, `install --config` 와 `validate --strict` 의 안내 오류도 고쳤다. `claude plugin disable --all` 은 이제 내장 플러그인을 건드리지 않는다.
+- **로그인·인증·프록시** — Ctrl+C 를 누르면 로그아웃되던 문제, `CLAUDE_CONFIG_DIR` 을 쓰면 로그인을 인식하지 못하던 문제, Enterprise 로 옮긴 뒤에도 Team 플랜으로 남던 문제, 일부 프록시 뒤에서 관리형 설정이 로드되지 않던 문제를 고쳤다. `ANTHROPIC_AUTH_TOKEN` 을 쓰는 요청에는 이제 `x-api-key` 가 자동으로 붙지 않는다.
+- **Bash 실행 환경** — 로그인 파일이 `exec` 로 다른 셸을 띄우면 명령이 실행되지 않던 문제와 `module load` 실패를 고쳤다. 데스크톱 Code 탭이 매번 느린 로그인 파일을 기다리던 문제도 고쳤다. `rm -rf build` 처럼 상대 경로로 지울 때는 프롬프트에 명령이 실행될 폴더를 보여 준다.
+- **검색·웹** — 폴더가 없을 때 Grep·Glob 이 "No files found" 로 오답하던 문제, 와일드카드 도메인을 쓰면 웹 검색이 실패하던 문제, WebFetch 가 HTTPS 로 바꾼 사실을 알리지 않던 문제를 고쳤다. 웹 가져오기는 이제 도구 호출 한 줄로만 표시된다.
+- **샌드박스 UX** — 네트워크 프롬프트가 사라지던 문제와 전체화면 크래시를 고쳤다. 다음을 바꿨다.
+  - 사이트 차단 안내가 호출 바로 아래 두 줄로 짧아졌다.
+  - "always allow" 는 규칙을 지우면 재시작 없이 바로 풀린다.
+  - `/background` 는 실행 중인 명령이 네트워크를 잃게 되면 먼저 묻는다.
+  - `sandbox.autoAllowBashIfSandboxed` 를 켜는 관리형 설정은 사용자 승인을 받는다.
+- **화면 표시·한중일 텍스트** — 포트 뒤에 한글이 붙으면 `localhost` 링크가 깨지던 문제, `pbcopy` 로 복사한 텍스트가 깨지던 문제, vim 단어 구분 오류를 고쳤다. WSL 색상, `/diff`, urxvt 스크롤, `/stats` 색상 오류도 고쳤다.
+- **접근성** — macOS VoiceOver 가 짧은 응답·제안·권한 모드를 빠뜨리던 문제와 Windows NVDA 가 질문 일부를 건너뛰던 문제를 고쳤다. Reduce Motion 이 켜져 있으면 애니메이션이 멈춘다.
+- **Remote Control** — 명령 응답이 턴이 끝난 뒤에야 보이던 문제, 텔레메트리를 끄면 응답이 실시간으로 보이지 않던 문제, 차단 프롬프트가 다른 기기에 전달되지 않던 문제를 고쳤다.
+- **표시·알림 기본값 변경** — 대화상자가 열리면 뒤 화면을 어둡게 한다(`CLAUDE_CODE_DIM_BEHIND_DIALOGS=0` 으로 끈다). 보이지 않는 문자는 `U+` 코드로 보여 준다(`CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS=0` 으로 끈다). 데스크톱 알림에 응답 앞부분이 나온다. 폴더 신뢰 대화상자는 짧아졌다. MCP 로그인은 마지막에 확인을 받는다.
+- **성능·워크플로** — 턴 진행 중 CPU 사용량을 줄였다. 워크플로는 클라우드에서 재시작 후 스스로 이어서 진행하고, 이미 끝난 에이전트를 다시 돌리지 않는다. `--resume` 에서 앱이 남긴 메모가 한 줄로 정리돼 보인다. `/claude-api` 스킬 가이드를 보강했다.
+- **기타 버그 수정** — 다음 문제를 고쳤다.
+  - 프롬프트가 파일 경로로 시작하면 `ultrathink` 가 무시되던 문제.
+  - `@` 파일 검색이 동작하지 않던 문제.
+  - 커밋이 없는 저장소에서 백그라운드 세션이 파일을 편집하지 못하던 문제.
+  - 예약 작업이 20개를 넘으면 목록에서 빠지던 문제.
+  - `claude install` 을 중단해도 성공으로 보고하던 문제.
+  - `claude agents` 질문이 한 줄로 잘리던 문제.
+  - Agent teams 의 `TaskUpdate` 경고가 빠지던 문제.
+  - Mods 의 `$.config.set`·`$.mcp.call` 오류.
+- **설치·버전 정책** — 2027-01-06 부터는 릴리스 채널이 2.1.353 이전 버전으로 되돌아가도 네이티브 설치가 현재 버전에 머문다.
+- **Self-hosted runner** — 게이트웨이가 403 을 주면 더 오래된 모델로 내려가던 2.1.352 회귀를 고쳤다. 호환성이 깨지는 변경이 하나 있다: 워크스페이스 신뢰 없이 git 을 읽을 때 split index 에서 실패하고, 서브모듈 검색을 거부한다.
+- **VSCode** — 다음을 고치거나 바꿨다.
+  - 로그인이 만료되면 MCP 서버와 SessionStart 훅이 1분마다 다시 실행되던 문제.
+  - 같은 편집을 반복하던 문제.
+  - 거부한 변경이 파일에 써지던 문제.
+  - 저장되지 않은 변경을 Claude 가 인식하지 못하던 문제.
+  - 세션 모드·로그인 화면·색상 설정 오류.
+  - 샌드박스 질문을 명령 아래에 표시한다.
+  - Console 로그인 시 API 키를 기본으로 만들지 않는다.
+- **Claude Code on the web** — 서브에이전트가 일하는 중인데도 커밋·push 를 재촉하던 문제를 고쳤다. 예약 작업이 시작 후 실패하면 알림을 받을 수 있다. DSA·구형 Diffie-Hellman 만 지원하는 서버와의 연결은 2027-01-04 이후 끊긴다.
+- **Code Review 초점 변경** — 컴파일러나 타입 검사기가 잡을 오류는 더 찾지 않는다. 실행할 때 드러나는 버그에 집중한다.
+
+## 이번 버전의 핵심 키워드
+**"안전한 자동화"** — MCP Skills 정식 출시와 함께 파일 유실·샌드박스·auto mode·MCP 연결 문제를 대거 고쳐 자동 실행 환경의 신뢰성을 끌어올린 버전이다.
+
+---
+
+# 원문 (한글 번역본)
+
+> 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
+
+- MCP 서버의 Skills 가 정식 출시(GA)됐다.
+- `claude -p --output-format json` 에 `earlier_results` 를 추가했다: 백그라운드 작업이 다른 턴을 시작했을 때 이전 턴들의 답변이 담긴다.
+- 차단된 사이트나 명령을 거부하고 다음 프롬프트로 넘어가는 `ctrl+x d` 를 추가했다.
+- Ghostty 와 kitty 의 전체화면 트랜스크립트에 이미지 썸네일을 추가했다(서드파티 프로바이더 제외). 클릭하면 확대된다. `CLAUDE_CODE_IMAGE_THUMBNAILS=0` 으로 끈다.
+- 전체화면에서 링크에 마우스를 올리면 주소를 보여 주는 툴팁을 추가했다(서드파티 프로바이더 제외).
+- Ghostty, kitty, foot 의 전체화면에서 버튼과 링크 위에 손가락 포인터를 추가했다(서드파티 프로바이더 제외).
+- Claude Opus 4.1 은퇴 경고를 추가했다. Bedrock 에서는 2027년 1월 8일에 은퇴하고, Vertex 에서는 2026년 9월 14일에 은퇴했다. `/model` 로 전환한다.
+- `claude doctor` 에 Claude in Chrome 섹션을 추가했다. 조직 정책이 이를 비활성화했을 때 표시하고 해당 정책 키를 알려 준다.
+- macOS·Linux 에서 사용자 설정에 들어 있는 Windows 형식 샌드박스 경로와, 사용자 샌드박스 설정을 꺼 버리는 관리형 `sandbox.enabled: false` 에 대한 `claude doctor` 경고를 추가했다.
+- Mods: `$.mcp.call` 에 `{ asApp: true }` 옵션을 추가했다. 앱 전용(`_meta.ui.visibility: ["app"]`)으로 표시돼 모델에게 숨겨진 MCP 도구를 호출할 수 있다.
+- `false` 같은 잘못된 관리형 `sandbox` 값이 샌드박스를 켜서 macOS 에서 모든 사이트를 차단하던 문제를 수정했다(2.1.352 회귀).
+- 기존 마켓플레이스가 플러그인을 목록에서 빼고 `forceRemoveDeletedPlugins` 가 켜져 있을 때, 관리형 `pluginRedirects` 가 플러그인을 옮기기 전에 플러그인의 설정·시크릿·데이터가 삭제되던 문제를 수정했다.
+- Claude Code 를 시작한 폴더의 이름이 바뀌거나 삭제된 뒤 서브에이전트가 빈 폴더에서 시작하던 문제를 수정했다(2.1.348 회귀).
+- GitHub 의 Update branch 처럼 다른 곳에서 push 된 뒤 `--teleport` 가 클라우드 세션의 브랜치로 전환을 거부하던 문제를 수정했다. 이제 세션 자신의 마지막 커밋을 사용한다(2.1.348 회귀).
+- Bash 도구에서 `-prune` 과 `-delete` 를 함께 쓰는 `find` 명령이 prune 한 폴더의 파일을 삭제하던 문제를 수정했다(macOS·Linux). 이런 명령은 이제 거부한다.
+- 체크포인트가 없는 대화로 `/resume` 한 뒤 `/rewind` 가 이전 대화에서만 편집한 파일을 덮어쓰거나 삭제하던 문제를 수정했다.
+- 컴팩트된 세션을 재시작 없이 재개한 뒤 macOS·Windows 에서 `/rewind` 가 잘못된 텍스트를 복원하던 문제와, 재개된 세션에서 되돌린 프롬프트가 변경한 파일을 건너뛰던 문제를 수정했다.
+- 작은 파일의 다른 줄을 @-멘션한 뒤 사용자가 저장한 편집을 Claude 가 덮어쓰던 문제와, Claude 가 읽는 중에 사용자가 저장한 Jupyter 노트북을 덮어쓰던 문제를 수정했다.
+- `claude purge` 가 이름이 비슷한 프로젝트와 공유하는 메모리 등 파일을 삭제하던 문제(이제 남겨 두고 목록으로 보여 준다)와, 일부 하위 폴더의 세션을 건너뛰던 문제를 수정했다.
+- 서버가 먼저 연결을 닫을 때(Python `urllib` 처럼) 샌드박스 명령이 HTTPS 다운로드의 끝부분을 잃던 문제를 수정했다(anthropics/claude-code#99650).
+- Bedrock·Vertex·Foundry 에서 또는 텔레메트리가 꺼진 상태에서, 대기 중인 메시지·백그라운드 작업 보고·활성 `/goal` 이 사용자가 멈춘 작업을 다시 시작하던 문제를 수정했다.
+- 세션이 백그라운드로 이동하는 중에 터미널을 닫으면 백그라운드 명령이 중지되던 문제를 수정했다.
+- Ctrl+X Ctrl+K 로 백그라운드 에이전트를 멈췄을 때 Claude 가 완료된 백그라운드 명령과 에이전트 결과를 놓치던 문제를 수정했다.
+- 응답 도중 폴백 모델로 전환되면 `claude -p` 와 SDK 가 빈 결과를 반환하던 문제를 수정했다.
+- 백그라운드 작업이나 다른 세션의 메시지가 이후 턴을 시작했을 때 `claude -p --output-format json --json-schema` 에서 `structured_output` 이 빠지던 문제를 수정했다.
+- Claude 가 매우 깊게 중첩된 입력으로 도구를 호출한 뒤 대화의 이후 모든 메시지가 API 에러로 실패하던 문제를 수정했다.
+- 시스템 프롬프트가 공백뿐일 때 모든 턴이 400 에러로 실패하던 문제를 수정했다.
+- `--tools ""` 로 모든 도구를 끈 상태에서 Claude 가 지어낸 도구 호출과 테스트 결과를 쓰던 문제를 수정했다.
+- 대기 중인 도구 호출 하나에 No 라고 답하면 Claude 가 모든 호출을 거부당했다고 전달받던 문제와, 데스크톱 앱·VS Code 에서 다른 호출을 거부하면 실행 중인 호출도 거부했다고 전달받던 문제를 수정했다.
+- Claude 가 짧은 `sleep` 이나 Playwright 의 `browser_wait_for` 뒤에 둔 도구 호출이 대기가 끝나기 전에 실행돼, Claude 에게 오래된 페이지나 파일을 보여 줄 수 있던 문제를 수정했다.
+- auto mode 가 Opus 5 에서 실행될 때 안전 검사가 실패해 일부 동작을 거부하던 문제를 수정했다.
+- 설정이 내장 `WebSearch` 또는 `WebFetch` 를 거부할 때 auto mode 에서 Claude 가 MCP 웹 검색·가져오기 도구를 쓰지 않던 문제를 수정했다.
+- auto mode 로 전환한 뒤에도, Claude 가 줄 세워 두고 아직 시작하지 않은 파일 읽기·검색이 여전히 승인을 요청하던 문제를 수정했다.
+- 훅이 해당 호출 또는 같은 응답의 앞선 호출을 변경한 뒤 auto mode 가 도구 호출을 한 번 거부해 Claude 가 다시 보내야 했던 문제를 수정했다.
+- 권한 프롬프트가 auto mode 가 파일·Chrome·워크플로에 대해 묻는 이유를 보여 주지 않던 문제를 수정했다.
+- `SubagentStop` 훅이 `SubagentHandback` 으로 보고하는 서브에이전트를 차단하지 못하던 문제를 수정했다(최대 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` 회). 이제 `last_assistant_message` 에 해당 보고가 담긴다.
+- Bash 명령이 프로젝트 밖 폴더에서 끝난 뒤 `FileChanged` 훅이 `matcher` 파일에 대해 더 이상 발동하지 않던 문제를 수정했다.
+- Bedrock·Vertex·Foundry·게이트웨이의 긴 세션에서 첨부한 이미지·파일이 더 최근의 도구 스크린샷보다 먼저 버려지던 문제와, Claude 가 버려진 이미지나 PDF 를 사용자가 첨부한 적이 없다고 말하던 문제를 수정했다.
+- 도구가 많거나 지침 파일이 큰 세션에서 유휴 컴팩션이 멈출 때마다 반복되면서 거의 아무것도 비우지 못하던 문제를 수정했다.
+- 자동 컴팩션이 계속 실패할 때 Claude Desktop 의 Code 탭과 클라우드 세션이 아무것도 알리지 않던 문제를 수정했다.
+- HTTP 서버의 알림 스트림만 끊겼을 때나 서버의 질문에 대한 사용자 답을 기다리는 동안, MCP 도구 호출이 "transport dropped mid-call" 또는 "connection closed" 로 실패하던 문제를 수정했다.
+- 재시작 후 "Invalid session ID" 같은 에러로 응답하는 HTTP MCP 서버에 Claude Code 가 재연결하지 않던 문제를 수정했다.
+- HTTP 서버가 다른 요청의 자격 증명을 거부한 뒤 MCP 도구 호출이 두 번 실행될 수 있던 경우를 수정했다.
+- 디버그 로그에 연결된 로컬(stdio) MCP 서버의 stderr 가 빠지던 문제를 수정했다.
+- 서버 연결 직후 시작된 도구 호출이 실행 중일 때 MCP 도구 목록 변경을 놓치던 문제와, 더 오래된 도구 목록이 늦게 도착하면 새 도구가 사라지던 문제를 수정했다.
+- Stop 이 서버 재시작을 기다리는 MCP 도구 호출을 끝내지 못하던 문제와, 클라우드·SDK·Remote Control 세션에서 메시지가 턴을 중단한 뒤에도 Bash 명령이 계속 실행되던 문제를 수정했다.
+- git 이 Git LFS 용으로 설정돼 있지만 `git-lfs` 가 없을 때 마켓플레이스·플러그인 설치와 업데이트가 실패하던 문제를 수정했다. 이제 파일이 LFS 포인터로 받아졌으면 알려 준다.
+- `/plugin`, `/plugin enable`, `/plugin disable`, Uninstall 뒤 Enter 를 누르고 있으면 실수로 플러그인이 설치되거나 엉뚱한 플러그인이 켜지고 꺼지던 문제를 수정했다.
+- `claude plugin install --config` 가 새 옵션 값을 저장한 뒤에도 "already installed" 라고만 말하던 문제를 수정했다(anthropics/claude-code#102304).
+- `claude plugin validate --strict` 가 확장자 때문에 절대 로드되지 않는 `plugin.json` 의 `commands`·`outputStyles`·`workflows` 파일을 통과시키던 문제를 수정했다(anthropics/claude-code#114158).
+- Claude Code 가 로그인을 갱신하는 중에 시작 시 Ctrl+C 를 누르거나 macOS 에서 종료하려고 누르고 있으면 가끔 로그아웃되던 문제를 수정했다.
+- 사용자 설정에 `CLAUDE_CONFIG_DIR` 이 지정된 경우 macOS 에서 시작 시 저장된 로그인을 인식하지 못하던 문제를 수정했다.
+- 조직이 Enterprise 로 옮긴 뒤에도 다음 `/login` 까지 Claude Code 가 Team 플랜에 머물던 문제를 수정했다.
+- `Proxy-Connection: close` 와 함께 보낸 연결이나 ALPN 없이 보낸 연결을 리셋하는 프록시 뒤에서 조직 정책과 관리형 설정이 로드되지 않던 문제를 수정했다.
+- `~/.bash_profile` 같은 로그인 파일이 `exec` 로 다른 셸을 시작하는 환경에서 Bash 명령이 실행되지 않던 문제와, `module load`·`spack load` 가 "command not found" 에러로 실패하던 문제를 수정했다.
+- 데스크톱 앱 Code 탭에서 모든 Bash 명령이 `~/.zprofile` 같은 느린 로그인 파일을 매번 다시 기다리던 문제를 수정했다.
+- 세션 폴더, 또는 `path` 로 지정한 네트워크·WSL 폴더가 존재하지 않을 때 Grep 과 Glob 이 "No files found" 로 답하던 문제를 수정했다.
+- Claude 가 허용·차단 사이트를 URL 형태로 쓰거나 `*.example.com` 처럼 앞에 와일드카드를 붙여 쓰면 웹 검색이 실패하던 문제를 수정했다.
+- 사이트가 연결을 거부해 WebFetch 가 `http://` 주소를 HTTPS 로 바꿨을 때 그 사실을 알리지 않던 문제를 수정했다(anthropics/claude-code#100990).
+- 대형 저장소 인덱싱 중에 `/clear` 를 실행했거나 프로젝트 `.claude` 안의 폴더가 I/O 에러를 낼 때 `@` 가 파일을 찾지 못하던 문제를 수정했다.
+- 커밋이 없는 git 저장소에서 백그라운드 세션이 파일을 편집하지 못하던 문제를 수정했다. 이제 첫 커밋 전까지는 폴더를 직접 편집한다.
+- 프롬프트가 파일 경로로 시작하면 `ultrathink` 가 무시되던 문제를 수정했다.
+- `claude install` 이 Ctrl+C 로 중단돼도 성공으로 보고하던 문제(이제 종료 코드 130 으로 끝난다)와, 번들 ripgrep 이 실패해도 `claude doctor` 가 검색을 OK 로 보고하던 문제를 수정했다.
+- 클라우드 예약 작업을 나열할 때 Claude 가 처음 20개 이후를 놓치던 문제를 수정했다.
+- 모노레포 루트에서 시작하면 `/run-skill-generator` 가 앱의 기존 run 스킬을 놓치던 문제를 수정했다(anthropics/claude-code#81842).
+- "bash output unavailable" 알림이 모든 읽기 실패를 다른 Claude Code 프로세스 탓으로 돌리던 문제를 수정했다(anthropics/claude-code#89161).
+- `memory` 와 `isolation: worktree` 를 가진 서브에이전트가 부모 세션 디렉터리에 빈 메모리 폴더를 남기던 문제를 수정했다(anthropics/claude-code#103308).
+- 대기 중인 명령·메시지나 팀원의 보고 뒤에 샌드박스 네트워크 프롬프트가 사라지던 문제를 수정했다. 여러 사이트가 차단된 경우도 포함한다.
+- 샌드박스 프롬프트가 떠 있는 동안 차단된 명령을 클릭하거나 창 크기를 바꾸거나 백그라운드 세션을 열면 전체화면이 크래시하던 문제를 수정했다.
+- `claude agents` 가 긴 질문을 한 줄로 자르던 문제와, 백그라운드 세션의 두 번째 질문이 첫 질문에 답한 뒤 사라지던 문제를 수정했다.
+- 샌드박스가 네트워크 접근을 차단한 명령의 출력에 Claude 에게 보내는 지시가 표시되던 문제와, Claude 앱에서 중첩 서브에이전트의 보고 대신 그 지시가 표시되던 문제를 수정했다.
+- Windows Terminal 에서 시작한 WSL 세션의 색이 바래 보이던 문제를 수정했다(anthropics/claude-code#96982).
+- 포트 뒤에 중국어·일본어·한국어 텍스트가 오면 `http://localhost:3000` 같은 링크가 깨지던 문제와, Claude Desktop 에서 Claude 가 `pbcopy` 로 복사한 비영어 텍스트가 깨져 붙여넣어지던 문제를 수정했다.
+- vim 모드가 라틴 단어와 그 옆의 일본어·중국어·한국어 텍스트를 한 단어로 취급하던 문제를 수정했다(anthropics/claude-code#103206).
+- `/diff` 가 Claude 가 만든 파일마다 빈 줄을 하나 더 세던 문제(anthropics/claude-code#93710)와, 탭에서 긴 저장소 이름을 잘라 서로 똑같아 보이던 문제를 수정했다.
+- urxvt 에서 휠을 돌린 뒤 마우스만 움직여도 전체화면이 스크롤되던 문제(anthropics/claude-code#110876)와, 전체 너비 도구 요약 아래 빈 줄이 생기던 문제(anthropics/claude-code#105395)를 수정했다.
+- `/stats` 글머리표 색이 차트 색과 맞지 않던 문제(anthropics/claude-code#85473)와, 응답 속 인라인 코드가 커스텀 테마의 `permission` 색을 무시하던 문제(anthropics/claude-code#73837)를 수정했다.
+- macOS Terminal 의 스크린 리더 모드에서 VoiceOver 가 일부 짧은 응답을 건너뛰던 문제를 수정했다.
+- macOS Terminal 의 스크린 리더 모드에서 화살표로 이동한 첫 `/` 또는 `@` 제안을 VoiceOver 가 일부만 읽던 문제를 수정했다.
+- macOS Terminal 의 스크린 리더 모드에서 Shift+Tab 을 누르거나 플랜·전체 편집을 승인한 뒤 VoiceOver 가 새 권한 모드를 말하지 않던 문제를 수정했다.
+- Windows 의 스크린 리더 모드에서 NVDA 가 예/아니오 질문 일부를 건너뛰던 문제를 수정했다.
+- Agent teams: 에이전트가 아직 차단된 작업을 가져갈 때 `TaskUpdate` 가 경고하지 않던 문제를 수정했다(anthropics/claude-code#101029).
+- Mods: `$.config.set` 으로 설정한 테마가 재시작 전까지 적용되지 않고 다음 `$.config.list()` 에도 나오지 않던 문제를 수정했다(anthropics/claude-code#102379).
+- Mods: 내용을 가릴 수 있는 훅이 없을 때 `$.mcp.call` 이 `structuredContent`·`_meta`·긴 결과를 잃던 문제를 수정했다(anthropics/claude-code#115958).
+- Remote Control: Claude 가 작업 중일 때 터미널 세션에 보낸 `/usage`·`/goal`·`/rename` 등 명령의 응답이 턴이 끝난 뒤에야 표시되던 문제를 수정했다.
+- Remote Control: 텔레메트리가 꺼져 있을 때(`DISABLE_TELEMETRY` 또는 `DO_NOT_TRACK`) 응답이 작성되는 동안이 아니라 끝난 뒤에야 나타나던 문제를 수정했다.
+- Remote Control: 차단된 사이트·명령 프롬프트가 뜬 뒤에 Remote Control 이 연결되면 다른 기기에 전달되지 않던 문제와, 세션을 종료하고 재개한 뒤에도 프롬프트가 남아 있던 문제를 수정했다.
+- Windows: 느린 Git 저장소에서 명령을 멈춘 직후 스크립트가 파일 이동에 실패하던 경우의 대부분을 수정했다(2.1.348 회귀).
+- Bash 권한 프롬프트를 개선했다: `rm -rf build` 처럼 상대 경로를 쓴 단독 `rm -r` 에 대해 명령이 실행되는 폴더를 보여 준다.
+- auto mode 가 명령을 차단한 뒤 나오는 프롬프트를 개선했다: Claude 의 명령 설명을 보여 주고, auto mode 가 차단 이유를 줄 때만 뜬다.
+- 워크플로를 개선했다: 클라우드·Remote Control 세션에서 재시작 후 스스로 이어서 진행할 수 있고, 재개된 워크플로가 순서와 다르게 끝난 에이전트를 다시 실행하지 않는다.
+- Bedrock·Vertex·Foundry 및 텔레메트리가 꺼진 환경의 auto-compact 를 개선했다: 코드나 비영어 텍스트에서 너무 늦게 시작하지 않고, 진행 중에 보낸 메시지를 끝난 직후 Claude 가 읽는다.
+- 데스크톱 앱에서 사용한 세션의 `claude --resume` 을 개선했다: 앱이 Claude 에게 남긴 메모가 사용자 메시지로 보이지 않고 한 줄로 표시된다.
+- 턴 진행 중 CPU 사용량을 개선했다. 권한 규칙이 많을 때 효과가 가장 크다.
+- `/claude-api` 스킬을 개선했다: C# 용 Managed Agents 가이드, Ruby·Rust 용 batches·files 가이드를 추가했고, 현재 Anthropic SDK 에 맞고 내장 헬퍼를 쓰는 코드를 제공한다.
+- `ANTHROPIC_AUTH_TOKEN` 과 커스텀 `ANTHROPIC_BASE_URL` 을 쓰는 요청의 `x-api-key` 를 변경했다: 이제 `ANTHROPIC_API_KEY`, `apiKeyHelper`, 커스텀 헤더만 이 값을 설정한다. 프록시가 401 을 반환하면 이 중 하나를 설정한다.
+- auto mode 가 모든 프로바이더에서 설정의 차단 규칙(`permissions.deny`, `autoMode.soft_deny`, `autoMode.hard_deny`)을 Claude 에게 보여 주도록 변경했다. 규칙에 덜 부딪힌다.
+- Claude 가 준 링크로 진행하는 MCP 로그인을 변경했다: 브라우저에서 완료한 뒤 Claude Code 가 확인을 요청하며 기본 선택은 No 다. 확인을 물을 수 없는 세션은 `/mcp` 로 안내한다.
+- 시작 시 폴더 신뢰 대화상자를 변경했다: 규칙·훅·설정 파일 목록 대신 신뢰 대상 폴더나 저장소, 경고 하나, 문서 링크만 보여 준다.
+- 샌드박스가 차단한 사이트에 대한 프롬프트를 차단된 호출 아래 짧은 두 줄로 변경했다. 허용한 사이트는 초록색 줄로 확인해 준다.
+- 포그라운드 세션에서 샌드박스 사이트의 "always allow" 가 `/permissions` 에서 그 규칙을 지우는 즉시 재시작 없이 끝나도록 변경했다.
+- 실행 중인 샌드박스 명령이 네트워크 접근을 잃게 될 때 `/background` 가 먼저 묻도록 변경했다.
+- 웹 가져오기를 프롬프트 아래의 서브에이전트 행이나 별도의 "Message from @web-fetch" 줄 없이 단일 도구 호출로 표시하도록 변경했다.
+- Mac 의 동작 줄이기(Reduce Motion) 설정이 켜져 있으면 대부분의 애니메이션이 멈추도록 변경했다. 되살리려면 `/config` 에서 "Reduce motion" 을 끈다.
+- 전체화면에서 `/model` 같은 대화상자가 열리면 트랜스크립트를 어둡게 하도록 변경했다(서드파티 프로바이더 제외). `CLAUDE_CODE_DIM_BEHIND_DIALOGS=0` 으로 끈다.
+- 보이지 않는 문자를 `U+` 코드로 표시하도록 변경했다. 복사한 텍스트에도 포함된다(서드파티 프로바이더 제외). `CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS=0` 으로 끈다.
+- 대부분의 claude.ai 계정에서 데스크톱 알림이 세션 이름과 Claude 응답의 앞부분을 보여 주도록 변경했다. 숨기려면 `/config` 에서 "Show previews in local notifications" 를 끈다.
+- 사용자 설정의 `disableAllHooks`, `disableSkillShellExecution`, `"skipWebFetchPreflight": false` 가 프로젝트의 `.claude/settings.json` 보다 우선하도록 변경했다. 단 `settings.local.json` 보다는 우선하지 않는다.
+- `mcp_tool` 훅이 서버 연결이나 세션이 끊기면 일부 경우 보호 대상 동작을 차단하도록 변경했다. 동작을 그대로 진행하려면 훅에 `"onFailure": "continue"` 를 설정한다.
+- 게이트웨이의 관리형 설정이 `sandbox.autoAllowBashIfSandboxed` 를 켤 때 Claude Code 가 승인을 요청하도록 변경했다.
+- `claude plugin disable --all` 이 기본으로 켜져 있는 내장 플러그인은 건드리지 않도록 변경했다. 이전 실행에서 꺼졌다면 `claude plugin enable cc-plugin-<name>@builtin` 을 실행한다.
+- 2027년 1월 6일부터 릴리스 채널이 2.1.353 이전 릴리스로 되돌아가도 네이티브 설치가 현재 버전에 머물도록 변경했다. `claude install <version>` 으로는 여전히 그 버전을 설치할 수 있다.
+- 처음 auto mode 로 전환할 때 터미널에 표시되던 긴 안내를 제거했다.
+- Self-hosted runner: `claude self-hosted-agent-proxy` 를 통해 self-hosted 환경에서 Claude Tag 구성을 지원한다(공개 베타, Linux).
+- Self-hosted runner: `--hide-token-from-sandbox` 를 추가했다(Windows 제외). Bash 샌드박스 안의 명령에 세션 토큰 대신 대체값을 준다.
+- Self-hosted runner: 안전 검사에 403 으로 응답하는 게이트웨이 뒤에서 auto mode 세션이 더 오래된 모델로 옮겨 가던 문제를 수정했다(2.1.352 회귀).
+- Self-hosted runner: (호환성 깨짐) 워크스페이스 신뢰 없이 git 을 읽을 때 split index 에서 실패하도록 변경했다(`git update-index --no-split-index` 로 해제). 서브모듈 검색은 거부한다.
+- [VSCode] `/plugin install <plugin>@<marketplace>` 와 `/plugin install <plugin> --marketplace <source>` 를 추가했다. 해당 플러그인의 설치 단계를 연다.
+- [VSCode] 로그인이 만료된 뒤 열린 창이 MCP 서버를 시작하고 SessionStart 훅을 최대 1분에 한 번씩 실행하던 문제를 수정했다.
+- [VSCode] Opus 4.8 이전 모델에서 Claude 가 이미 고친 에디터 에러 때문에 같은 편집을 가끔 반복하던 문제를 수정했다(2.1.337 회귀).
+- [VSCode] 에디터가 바쁠 때 제안된 편집의 나머지를 곧바로 수락하면 거부한 변경까지 파일에 써지던 문제를 수정했다.
+- [VSCode] 느린 원격 연결에서 제안된 diff 가 방금 수락한 편집을 되돌리는 것처럼 보이던 문제와, 각 변경을 체크 표시로 수락한 뒤에도 권한 프롬프트가 열려 있던 문제를 수정했다.
+- [VSCode] 사용자가 권한 프롬프트에서 `rm` 명령에서 뺀 파일을 Claude 가 다시 삭제하려 하던 문제를 수정했다.
+- [VSCode] 저장할 수 없거나 Autosave 가 꺼져 있을 때 Claude 가 읽는 파일에 저장되지 않은 변경이 있다는 것을 알지 못하던 문제를 수정했다.
+- [VSCode] Manual 세션이 플래닝 중이거나 슬래시 명령만 담고 있을 때 다른 모드로 다시 열리던 문제와, Shift+Tab 을 빠르게 누르면 새 세션의 시작 모드가 바뀌던 문제를 수정했다.
+- [VSCode] 메시지 상자에서 지운 선택 줄이 다시 로드하면 되살아나던 문제와, 훅이 다른 프롬프트를 차단했을 때 Claude 가 이미 받은 프롬프트가 되살아나던 문제를 수정했다.
+- [VSCode] 다른 탭이나 터미널에서 로그인한 뒤에도 받아쓰기가 로그인을 요청하던 문제와, 터미널에서 같은 계정으로 다시 로그인한 뒤에도 로그인 화면이 남아 있던 문제를 수정했다.
+- [VSCode] 새 디자인이 `workbench.colorCustomizations` 의 `foreground` 와 `textPreformat.foreground` 를 무시하던 문제를 수정했다(anthropics/claude-code#118110).
+- [VSCode] 차단된 사이트에 대한 샌드박스 질문을 메시지 상자 위 카드 대신, 차단된 명령 아래에 짧은 답변과 함께 표시하도록 변경했다.
+- [VSCode] 열린 탭 목록과 최근 터미널 명령을 읽는 Claude 도구가 텔레메트리가 꺼진 상태에서도 동작하도록 변경했다. 앞의 도구는 Bedrock·Vertex·Foundry 에서도 동작한다.
+- [VSCode] "Anthropic Console" 로그인이 대부분의 환경에서 더 이상 API 키를 만들지 않도록 변경했다. 키를 만들려면 "Anthropic Console (API key)" 를 고른다.
+- [Claude Code on the web] 클라우드 환경 설정 스크립트에 `with-network-secrets` 를 추가했다. 명령 앞에 붙이면 사내 레지스트리 접속 등에 환경의 네트워크 시크릿을 쓴다.
+- [Claude Code on the web] 아직 작업 중인 서브에이전트를 기다리는 동안 자동 점검이 Claude 에게 커밋·push 를 자주 지시하던 문제를 수정했다.
+- [Claude Code on the web] 예약 작업 알림을 개선했다: 실행이 시작됐다가 실패했을 때도 알림을 받을 수 있다(사용량 한도 제외). 보통 다시 성공할 때까지 한 번만 알린다.
+- [Claude Code on the web] DSA 나 구형 Diffie-Hellman 만 지원하는 서버로의 클라우드 세션 연결을 지원 중단(deprecated)했다. 2027년 1월 4일 또는 그 이후에 끊기므로 그 전에 해당 서버를 업데이트한다.
+- [Code Review] Code Review 관리자 설정의 비용 CSV 에 "Pull request" 선택지를 추가했다. 고른 기간에 리뷰한 PR 마다 한 줄씩 리뷰 횟수와 비용을 보여 준다.
+- [Code Review] 컴파일러나 타입 검사기가 잡을 오류는 더 찾지 않도록 변경했다. 코멘트는 코드를 실행할 때 드러나는 버그에 집중한다.
