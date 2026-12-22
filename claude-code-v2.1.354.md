@@ -1,0 +1,215 @@
+# Claude Code v2.1.354
+
+> 배포일: 2026-12-22
+> 작성일: 2026-12-22
+
+---
+
+# 요약본
+
+## 신기능 (14건)
+- **Claude Opus 5.6 추가** — `claude-opus-5-6`. 대부분의 요금제와 프로바이더에서 기본 Opus 모델이 된다. 1M 컨텍스트, Mtok당 $4/$20.
+- **Claude Sonnet 5.6 추가** — `claude-sonnet-5-6`. 대부분의 요금제와 프로바이더에서 기본 Sonnet 모델이 된다. 1M 컨텍스트, Mtok당 $2/$10.
+- **Google Cloud에서 Opus 5.6 fast mode 지원** — Agent Platform(Vertex)과 Claude Models on Google Cloud(Anthropic 관리형)에서 쓸 수 있다.
+- **커넥터로 로컬 파일 보내기** — 파일을 받을 수 있는 커넥터에 로컬 파일을 보낸다. 커넥터마다 첫 파일을 보내기 전에 Claude가 묻는다.
+  - 터미널·VS Code·데스크톱 앱에서 동작하고 `-p`에서는 동작하지 않는다. Team·Enterprise는 소유자가 File transfers를 켜야 한다.
+- **커넥터가 주는 파일 저장** — `~/.claude/projects` 아래 `connector-downloads`에 저장한다. 지원 환경과 File transfers 조건은 위와 같다.
+- **Shift+Up/Down으로 effort 조절** — Apple Terminal에서는 Ctrl+X 다음 `=` 또는 `-`. 클라우드에서는 최신 모델에서만 된다. Claude apps gateway와 텔레메트리를 끈 Claude API에서는 쓸 수 없다.
+- **`sandbox.filesystem.ask` 추가** — 여기에 적은 경로는 샌드박스 안의 명령이 바로 열지 못한다. 프롬프트에서 허용해야 열린다.
+- **대화 동시 열림 알림** — 데스크톱 앱이나 다른 터미널에 아직 열려 있는 대화를 터미널에서 재개하면 알린다. 두 창은 서로의 작업을 보지 못한다.
+- **`MEMORY.md` 용량 초과 경고** — auto memory의 `MEMORY.md`가 로드 한도(200줄 또는 25KB)를 넘으면 시작할 때 경고하고 `/status`에 한 줄을 보여 준다.
+- **fullscreen 마우스 가로 스크롤** — 넓은 표와 코드 블록을 마우스로 가로 스크롤한다. 서드파티 프로바이더는 제외한다. `CLAUDE_CODE_HORIZONTAL_SCROLL=0`이면 줄바꿈으로 보여 준다.
+- **iTerm2 이미지 썸네일** — iTerm2 3.7.9 이상의 fullscreen 대화 기록에 이미지 썸네일을 보여 준다. tmux와 서드파티 프로바이더는 제외한다.
+- **[VSCode] 시스템 알림** — 다른 창에서 일하는 중에 Claude가 사용자를 기다리면 알린다. `claudeCode.systemNotifications`로 켠다.
+- **[VSCode] 프롬프트 캐싱 꺼짐 경고** — `DISABLE_PROMPT_CACHING`이나 `DISABLE_PROMPT_CACHING_OPUS` 같은 모델별 변수가 캐싱을 끄면 닫을 수 있는 경고를 띄운다.
+- **[Code Review] 저장소별 월 지출 한도** — 저장소마다 기본 한도를 정하거나 한 저장소에만 따로 한도를 건다. 바쁜 저장소 하나가 예산을 다 쓰지 못하게 막는다.
+
+## 개선/수정 (18건)
+- **5.5 선택을 5.6으로 자동 이전** — 계정에 저장된 Opus 5.5·Sonnet 5.5 선택이 5.6으로 바뀐다. 5.6의 effort는 medium에서 시작하고, 5.5에 저장한 effort와 auto-compact 설정은 이어지지 않는다. 되돌리려면 `/model claude-opus-5-5`를 쓴다.
+- **프로바이더별 기본 모델 변경** — Vertex와 대부분의 Bedrock 리전은 5.6으로 바뀐다. Bedrock의 EU·일본·호주 리전과 Claude apps gateway는 5.5에 남는다. Foundry 기본값은 Sonnet 5.6이다. Enterprise는 관리자가 켜기 전까지 5.6을 쓰지 않는다. quota가 없으면 `ANTHROPIC_DEFAULT_OPUS_MODEL`·`ANTHROPIC_DEFAULT_SONNET_MODEL`을 지정해야 한다.
+- **(Breaking) Sonnet 5.6 thinking 설정 제약** — `CLAUDE_CODE_EXTRA_BODY`가 thinking을 `disabled`나 `between_tools`로 설정하면 오류가 난다.
+- **`claude -p` 백그라운드 작업 안정화** — 너무 일찍 끝나거나, 10분 뒤 중단되거나, 끝나지 않거나, 응답을 출력하지 않던 문제를 고쳤다. `--json-schema` 관련 버그도 고쳤다.
+- **서브에이전트·worktree 데이터 유실 수정** — 다른 세션의 커밋하지 않은 변경이 지워지거나, 백그라운드 서브에이전트가 메인 체크아웃을 수정하거나, worktree가 남던 문제를 고쳤다.
+- **모델 선택·폴백 버그 수정** — `/model`이 alias를 고정 ID로 바꾸던 문제, 스킬의 `model`이 세션에 남던 문제, fallback이 실패하던 문제 등을 고쳤다.
+- **긴 응답 끊김 수정** — Foundry·Vertex에서 5분 뒤 응답이 잘리던 문제와 Bedrock에서 긴 답이 오지 않던 문제를 고쳤다.
+- **MCP 로그인·훅 수정** — Entra ID 로그인 실패, CI에서 `claude mcp login`이 로그아웃시키던 문제, 오류 페이지 HTML이 그대로 보이던 문제, `mcp_tool` 훅이 건너뛰어지던 문제를 고쳤다.
+- **auto mode·권한 수정** — 안전한 동작을 막거나 불필요하게 권한을 묻던 경우를 줄였다. 브랜치가 많은 저장소에서 메모리가 계속 늘던 문제도 고쳤다.
+- **`/usage` 통계 과다 집계 수정** — 토큰 합계가 2~3배로 잡히던 문제를 고쳤다. 응답 하나를 한 번만 센다.
+- **`/goal` 개선** — 최대 8,000자를 받는다. 목표를 이루면 더 빨리 멈추고, 한도 조건 때문에 끝났을 때는 그렇다고 알린다.
+- **로그인 안정성 수정** — 예상치 못한 로그아웃, 남은 `.oauth_refresh.lock` 때문에 나던 401, 요금제 정보가 저장되지 않던 문제를 고쳤다.
+- **Windows 수정** — 긴 명령이 거부되던 문제, worktree가 많을 때 나던 EMFILE 오류, Grep·Glob이 검색을 거부하던 문제 등을 고쳤다.
+- **Remote Control 수정** — 시작에 실패하면 worktree와 push하지 않은 커밋이 지워지던 문제, 세션 상태가 잘못 보이던 문제, 프록시 관련 오류를 고쳤다.
+- **VSCode 수정** — 숫자 키로 권한 프롬프트에 답하지 못하던 문제를 고쳤다. rewind·fork 버그, 스크롤이 튀던 문제, 보내지 않은 프롬프트가 사라지던 문제도 고쳤다.
+- **Self-hosted runner 변경** — 기본 Opus·Sonnet이 바뀐다. 접근 권한이나 quota가 없으면 두 환경변수를 지정해야 한다. git 읽기 실패 회귀를 고치고 오류 메시지를 바꿨다.
+- **`SubagentStop` 훅 기능 롤백** — 2.1.353에서 추가한 structured output 차단·읽기 기능을 되돌렸다. 대신 `StructuredOutput`에 `PreToolUse` 훅을 쓴다.
+- **`mcp_tool` 훅 재시도로 변경** — 서버가 재시작하거나 연결이 끊기면 막지 않고 다시 시도한다. 그래서 훅이 두 번 실행될 수 있다. `"onFailure": "block"`을 설정하면 재시도가 실패할 때 막는다.
+
+## 이번 버전의 핵심 키워드
+**"Opus·Sonnet 5.6 전환"** — 5.6 모델을 기본으로 올리고, 프로바이더별 기본값·폴백을 정리하고, 백그라운드 에이전트 안정성을 대규모로 손봤다.
+
+---
+
+# 원문 (한글 번역본)
+
+> 원문 ChangeLog를 원래 순서 그대로 한 줄도 빠짐없이 번역한 문서입니다.
+
+- Claude Opus 5.6(`claude-opus-5-6`)을 추가했다. 이제 대부분의 요금제와 프로바이더에서 기본 Opus 모델이다. 1M 컨텍스트, Mtok당 $4/$20.
+- Claude Sonnet 5.6(`claude-sonnet-5-6`)을 추가했다. 이제 대부분의 요금제와 프로바이더에서 기본 Sonnet 모델이다. 1M 컨텍스트, Mtok당 $2/$10.
+- 계정에 저장된 Opus 5.5·Sonnet 5.5 선택이 5.6으로 옮겨진다(Enterprise는 관리자가 허용한 뒤). 설정에 적은 모델 ID는 그대로다. 되돌리려면 `/model claude-opus-5-5`를 쓴다.
+- Opus 5.6과 Sonnet 5.6의 effort가 medium에서 시작한다. Opus 5.5·Sonnet 5.5에 저장한 effort 수준과 auto-compact 창은 이어지지 않는다. `/effort` 또는 `/autocompact`로 다시 설정한다.
+- Enterprise 요금제에서는 Opus 5.6과 Sonnet 5.6이 처음에 꺼져 있고 관리자가 켤 수 있다. 켜면 `opus`, `sonnet`, 저장된 5.5 선택이 5.6을 쓴다. 기본값은 당분간 Opus 5.5에 남는다.
+- Opus 5.6과 Sonnet 5.6은 아직 Amazon Bedrock의 Mantle 엔드포인트(`bedrock-mantle`)에서 쓸 수 없다.
+- Google Cloud의 Agent Platform(Vertex)과 Claude Models on Google Cloud(Anthropic 관리형)에 Opus 5.6 fast mode를 추가했다.
+- 터미널과 VS Code에서 fast mode를 켠 채 시작한 새 세션은 Opus 5.6을 fast로 돌릴 수 없는 곳에서 Opus 5.5에 머문다. 바꾸려면 모델 메뉴에서 Opus 5.6을 고른다.
+- 기본 Opus가 데이터 보존이 필요한 모델로 바뀐다. 조직이 그 모델에 대해 zero data retention으로 확인된 경우는 예외다. Opus 5.5에 남으려면 `ANTHROPIC_DEFAULT_OPUS_MODEL`을 설정한다.
+- Claude apps gateway는 5.5 모델에 남는다. `auto_include_builtin_models`는 Opus 5.6과 Sonnet 5.6을 넣지 않으며, 관리자가 `models`에 적기 전까지 두 모델의 요청은 거부된다.
+- Microsoft Foundry의 기본 모델을 Sonnet 5.6으로 바꿨다. `claude-sonnet-5-6`을 배포하거나, `ANTHROPIC_DEFAULT_SONNET_MODEL`을 배포해 둔 모델로 설정한다.
+- Amazon Bedrock의 EU·일본·호주 리전은 5.6 프로필이 생길 때까지 이전 Opus와 Sonnet에 남는다. `ANTHROPIC_BEDROCK_REGION_PREFIX=global`을 설정하면 모든 모델이 global 프로필로 옮겨진다.
+- Google Cloud의 Agent Platform과 대부분의 Bedrock 리전에서 Opus와 Sonnet이 5.6으로 바뀐다. quota가 없으면 요청이 실패하거나 멈춘다. 이때는 `ANTHROPIC_DEFAULT_OPUS_MODEL`과 `ANTHROPIC_DEFAULT_SONNET_MODEL`을 설정한다.
+- 대부분의 Bedrock 리전(이전 4.5)과 Claude Platform on AWS(이전 4.6)에서 `sonnet`과 `opusplan`이 Sonnet 5.6으로 바뀌면서 to-do 목록이 꺼진다. `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`로 유지한다.
+- Amazon Bedrock에서 Sonnet 5.6으로 옮겨진 터미널·VS Code 세션은 모드가 설정돼 있지 않으면 auto mode로 시작한다. 막으려면 `disableAutoMode`를 `"disable"`로 설정한다.
+- 파일을 받을 수 있는 커넥터에 로컬 파일을 보내는 기능을 추가했다(터미널, VS Code, 데스크톱 앱. `-p` 제외). 커넥터마다 첫 파일을 보내기 전에 Claude가 묻는다. Team과 Enterprise에서는 소유자가 File transfers를 켠다.
+- 커넥터가 주는 파일을 `~/.claude/projects` 아래 `connector-downloads`에 저장하는 기능을 추가했다(터미널, VS Code, 데스크톱 앱. `-p` 제외). Team과 Enterprise에서는 소유자가 File transfers를 켠다.
+- effort를 설정하는 Shift+Up/Down(Apple Terminal: Ctrl+X 다음 `=` 또는 `-`)을 추가했다(클라우드에서는 최신 모델만). Claude apps gateway와 텔레메트리를 끈 Claude API에서는 쓸 수 없다(anthropics/claude-code#61904).
+- `sandbox.filesystem.ask`를 추가했다. 여기 적은 경로는 사용자가 프롬프트에서 허용하기 전까지 샌드박스 안의 명령이 열 수 없다.
+- 데스크톱 앱이나 다른 터미널에 아직 열려 있는 대화를 터미널에서 재개하면 알림을 띄운다. 두 쪽은 서로의 작업을 보지 못한다.
+- auto memory의 `MEMORY.md`가 로드 한도인 200줄 또는 25KB를 넘으면 시작 경고와 `/status` 줄을 보여 준다.
+- fullscreen에서 넓은 표와 코드 블록을 마우스로 가로 스크롤하는 기능을 추가했다. 서드파티 프로바이더는 제외한다. 줄바꿈으로 보려면 `CLAUDE_CODE_HORIZONTAL_SCROLL=0`을 설정한다.
+- iTerm2 3.7.9 이상의 fullscreen 대화 기록에 이미지 썸네일을 추가했다. tmux와 서드파티 프로바이더는 제외한다.
+- 콘텐츠 필터가 응답을 멈췄는데도 `claude -p --json-schema`와 schema를 쓰는 workflow 에이전트가 성공으로 보고하던 문제를 고쳤다(2.1.353 회귀).
+- 홈 폴더 경로에 백슬래시가 있으면 Linux·macOS에서 npm 업데이트가 실패하던 문제를 고쳤다(2.1.353 회귀).
+- `/code-review --base <branch>`가 사용자의 변경 대신 그 브랜치를 리뷰하는 일이 잦던 문제를 고쳤다(2.1.349 회귀).
+- auto mode에서 Read·Grep·Glob만 쓰도록 제한된 서브에이전트가 사용자의 최근 메시지를 받던 문제를 고쳤다(2.1.347 회귀).
+- 백그라운드 세션을 지우면 그 worktree와 함께, 그 안에서 시작해 멈춰 있던 다른 세션의 커밋하지 않은 변경까지 지워지던 문제를 고쳤다.
+- 자기 worktree를 가진 백그라운드 서브에이전트가 아직 아무것도 바꾸지 않은 상태에서 사용량 한도나 턴 한도 뒤에 재개되면 메인 체크아웃을 수정하던 문제를 고쳤다.
+- 여러 에이전트가 동시에 끝날 때 끝난 에이전트의 worktree와 브랜치가 남는 경우가 있던 문제를 고쳤다.
+- sshfs에서 서버가 새 내용을 저장하지 못할 때 저장이 파일을 비우거나 망가뜨리던 문제를 고쳤다. 이제 저장이 실패하고 이전 파일이 남는다.
+- 깨진 링크나 `~/.claude/projects` 안의 파일 때문에 대화가 저장되지 않을 때 터미널 경고가 늦거나 나오지 않던 문제를 고쳤다. 이제 첫 저장 실패 때 폴더 이름과 함께 보여 준다.
+- `/clear` 같은 슬래시 명령과 메시지를 차례로 큐에 넣은 뒤 Up을 누르면 둘이 합쳐져 메시지가 보내지지 않던 문제를 고쳤다.
+- 백그라운드 서브에이전트의 Monitor나 백그라운드 명령이 끝나거나 막 끝날 때 메시지를 받으면 `claude -p`가 그 서브에이전트의 보고 전에 종료되던 문제를 고쳤다.
+- 예약된 wakeup이 실행을 열어 두는 중인데도 `claude -p`가 10분 뒤 백그라운드 서브에이전트와 workflow를 중단하던 문제를 고쳤다.
+- Claude가 설정한 fallback 타이머 때문에 `claude -p`가 백그라운드 작업이 끝난 뒤에도 열려 있다가 두 번째 답으로 끝나던 문제를 고쳤다.
+- 백그라운드 작업을 기다리던 중 SIGTERM이나 Ctrl+C로 멈추면 `claude -p`가 응답을 출력하지 않던 문제를 고쳤다.
+- 결과 뒤에 사용량 한도 업데이트가 도착하면 `claude -p`가 "No messages returned from query"와 함께 exit 1로 끝나던 문제를 고쳤다(anthropics/claude-code#103253).
+- `--agent`가 `tools` 목록을 가진 에이전트를 가리키면 `claude -p --json-schema`가 structured output을 반환하지 않던 문제를 고쳤다.
+- `claude -p`와 Agent SDK 세션에서 재시작 뒤 prompt cache가 빗나가던 문제를 고쳤다. system prompt의 차트 관련 힌트가 들어갔다 빠졌다 한 탓이었다.
+- 클라우드 세션에서 서브에이전트가 2분 넘게 걸린 자기 서브에이전트의 결과를 잃던 문제를 고쳤다.
+- 응답 도중 클라우드 세션이 종료된 뒤 Claude가 도구 호출을 무작정 반복하던 문제를 고쳤다. 이제 호출이 시작됐고 결과는 알 수 없다고 Claude에게 알린다.
+- 동시에 돌릴 수 있는 수보다 많은 서브에이전트를 요청하면 Claude가 중간에 멈추고 어떻게 할지 묻던 문제를 고쳤다. 이제 다른 에이전트가 끝나는 대로 나머지를 시작한다.
+- Ctrl+X Ctrl+K로 모든 에이전트를 멈춘 직후 Claude가 다음 서브에이전트 묶음을 시작하는 경우가 있던 문제를 고쳤다.
+- 데스크톱 앱, VS Code, 클라우드 세션에서 후속 메시지를 보낸 뒤 실행 중인 서브에이전트의 웹 검색 한도가 초기화되지 않던 문제를 고쳤다.
+- `claude stop`, `attach`, `logs`, `respawn`, `rm`이 `/status`에 보이는 전체 세션 ID를 받지 않던 문제를 고쳤다.
+- `claude agents`의 답장 상자가 목록이 다시 정렬될 때 닫혀서, 나머지 답장이 새 세션이나 다른 세션으로 가던 문제를 고쳤다.
+- 세션이 두 창에 열려 있으면 리마인더와 `/loop`가 두 번 실행되던 문제를 고쳤다. 이제 마지막으로 입력한 창에서 한 번만 실행된다.
+- `/goal`이 활성일 때 Claude가 스스로 다시 시작하는 경우가 있던 문제를 고쳤다. Esc를 누른 뒤 1분 안에, 또는 auto-continue를 끈 상태에서 사용량 한도가 초기화된 뒤 확인 시점에 일어났다.
+- 클라우드와 Remote Control 세션에서 파일을 첨부해 보낸 `/goal`이 목표를 설정하지 않거나 파일을 잃던 문제를 고쳤다.
+- Amazon Bedrock, Google Cloud의 Agent Platform, Microsoft Foundry에서 기본 모델이 활성화돼 있지 않으면 `claude --model default`가 실패하던 문제를 고쳤다.
+- Foundry, Bedrock, Vertex에서 모델 alias와 그 `--fallback-model` 또는 `fallbackModel` 목록이 모두 사용할 수 없을 때 턴이 실패하던 문제를 고쳤다. 이제 그 모델의 이전 버전이 답한다.
+- `availableModels`나 조직이 이전 버전만 허용할 때 `model: opus` 또는 `sonnet`을 지정한 스킬과 명령이 세션의 모델을 쓰던 문제를 고쳤다.
+- Bedrock과 Vertex의 새 모델 제안을 고쳤다. Yes를 누르면 고정된 모델이 `eu.`에서 `global.`처럼 다른 리전으로 옮겨질 수 있었고, 프로젝트 설정이 모델을 고정하면 제안이 다시 나타났다.
+- 서드파티 프로바이더에서 `/model`의 `sonnet`이나 `opus[1m]` 같은 저장된 alias 행에서 Enter를 누르면 고정 모델 ID로 바뀌어 새 모델을 따라가지 않던 문제를 고쳤다.
+- Microsoft Foundry나 Bedrock Mantle의 `/model`에서 Sonnet을 고르면 최신 Sonnet을 쓸 수 없을 때 이후 세션이 실패하던 문제를 고쳤다.
+- Claude apps gateway가 모델을 `eu.anthropic.claude-opus-5-5`처럼 프로바이더 ID로만 나열하면 요청이 실패하던 문제와, Haiku 5.5만 나열하면 `haiku`와 백그라운드 요청이 실패하던 문제를 고쳤다.
+- 도중에 로그인이 만료되어 `/login`으로 갱신하면 기본 모델 대화의 모델이 바뀌는 경우가 있던 문제를 고쳤다.
+- 한 턴에만 쓰려던 스킬·명령의 `model`이 백그라운드로 옮기거나 `--continue`·`--resume`을 쓴 뒤에도 세션에 남던 문제를 고쳤다.
+- fast mode를 끈 뒤에도 그 턴의 나머지와 서브에이전트에서 켜진 채 남던 문제를 고쳤다.
+- Microsoft Foundry와 Google Vertex AI에서 서버가 keep-alive ping을 보내는 중인데도 긴 응답이 5분 뒤 잘리던 문제를 고쳤다.
+- `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`를 설정했거나 스트림이 실패한 뒤 Amazon Bedrock의 긴 답이 도착하지 않거나, 5분 뒤 포기되고 다시 요청되던 문제를 고쳤다.
+- 이미지를 받지 않는 모델에 이미지가 전달된 뒤 모든 메시지와 `/compact`가 "does not support image input"으로 실패하던 문제를 고쳤다. 이제 `--fallback-model`을 쓰지 않고 이미지 없이 답한다.
+- 손상된 PNG를 읽거나 붙여 넣을 때 나던 API 오류와, Claude API가 손상된 이미지를 거부할 때 옆의 정상 이미지까지 대화에서 빠지던 문제를 고쳤다.
+- `find -print0`처럼 명령이 NUL 바이트를 출력한 뒤 일부 gateway 뒤에서 이후 메시지가 모두 실패하던 문제를 고쳤다.
+- Claude Code가 서버 주소에 슬래시를 덧붙여 Microsoft Entra ID를 쓰는 일부 MCP 서버의 로그인이 실패하던 문제를 고쳤다.
+- CI나 `-t` 없는 `ssh`처럼 터미널 없이 실행하면 `claude mcp login`이 MCP 서버에서 로그아웃시키던 문제를 고쳤다.
+- MCP 서버가 클라이언트 등록에 오류 페이지로 답하면 `/mcp`와 `claude mcp list`, `get`, `login`이 HTML 원문을 보여 주던 문제를 고쳤다. 이제 API 키처럼 확인할 항목을 알려 준다.
+- MCP 서버 세션이 만료된 직후 `mcp_tool` 훅이 건너뛰어지는 경우(주로 `claude -p`와 SDK)와, 원격 HTTPS 서버가 연결을 거부한 뒤 꺼진 채 남던 문제를 고쳤다. 훅이 답하지 않을 때 동작을 막으려면 `"onFailure": "block"`을 설정한다.
+- 설정 폴더가 읽기 전용이면 SessionStart, Setup, CwdChanged, FileChanged 훅이 건너뛰어지던 문제를 고쳤다.
+- 기본 모델을 아직 제공하지 않는 gateway 뒤에서 prompt 훅이 판정을 내지 않던 문제를 고쳤다. 이제 대화가 폴백하는 이전 모델로도 시도한다.
+- 서버 관리 설정에서 새로 활성화한 플러그인이 이전 설정이 캐시된 동안 VS Code와 데스크톱 앱에서 꺼진 채 남던 문제를 고쳤다.
+- 파라미터 이름 없이 `C:/` 경로를 쓴 MCP deny·ask 규칙에 경고가 없던 문제와, Claude가 저장하는 `Write(path)` deny 규칙 같은 규칙이 동작하지 않을 때 Claude에게 알리지 않던 문제를 고쳤다.
+- stop reason을 대문자 `END_TURN`으로 보내는 gateway 뒤에서 auto mode가 안전한 동작을 막던 문제를 고쳤다.
+- `cp`나 `$`·패턴을 쓴 `sed -n`이 작업 디렉터리 밖으로 이어지는 symlink를 거쳐 파일을 읽기만 할 때 auto mode가 권한을 묻던 문제를 고쳤다.
+- 병렬 서브에이전트가 서로 다른 사이트에서 작업할 때 auto mode가 Claude in Chrome 동작을 반복하게 만들던 문제를 고쳤다.
+- 추적 브랜치가 많은 저장소에서 auto mode의 도구 호출마다 메모리가 늘던 문제를 고쳤다.
+- Bedrock, Vertex, Foundry, gateway에서 불필요한 Bash 권한 프롬프트를 고쳤다. `Read` deny 규칙이 있을 때 `cd` 뒤에 허용된 읽기만 하는 경우와, 텍스트일 뿐인 `$$(`의 경우다.
+- 열린 세션에서 `/permissions`가 프로젝트에 저장된 규칙을 하나도 보여 주지 않는 경우가 있던 문제를 고쳤다.
+- git 저장소 밖에서 시작한 세션에서 Claude가 worktree 진입 승인을 요청한 뒤 "Cannot enter an existing worktree"로 실패하던 문제를 고쳤다.
+- 바쁜 Windows 머신처럼 `git` 응답이 잠깐 느릴 때 정상 worktree가 거부되고 `.git` 항목을 지우라는 안내가 나오던 문제를 고쳤다.
+- Bash 도구의 `grep`이 `grep -vE '(^#|^\s*$)'` 같은 필터에서 줄을 숨기거나 빈 줄을 남기던 문제를 고쳤다.
+- `~/.bashrc`나 `~/.zshrc`가 없는 계정에서 Bash 명령이 `module`, `ml`, `spack`을 찾지 못하던 문제를 고쳤다.
+- `~/.zshrc`에 fnm을 설정한 Mac에서 Claude Desktop의 Code 탭이 `fnm use`를 반영하지 않던 문제를 고쳤다.
+- 명령의 긴 출력을 저장하지 못해 잘렸을 때와, "Send now"로 보낸 메시지가 검색을 멈춰 Grep·Glob 결과가 일부뿐일 때 Claude에게 알리지 않던 문제를 고쳤다.
+- Linux에서 여러 세션이 동시에 돌 때 샌드박스 명령이 시작하지 못하는 경우와, macOS에서 Claude Code가 종료되거나 크래시한 뒤에도 샌드박스 명령이 계속 돌던 문제를 고쳤다.
+- 예상치 못한 로그아웃의 원인 하나를 고쳤다. 잠자던 노트북이 잠깐 깨어난 사이 유휴 세션이 로그인을 갱신하던 문제다.
+- 남아 있는 `.oauth_refresh.lock` 폴더에 파일이 있으면 로그인 만료 뒤 모든 프롬프트가 401로 실패하던 문제를 고쳤다.
+- 로그인 중 잠깐 서버·네트워크 오류가 나면 구독 요금제가 저장되지 않아 Sonnet이 기본 모델이 될 수 있던 문제를 고쳤다.
+- `/usage` Stats가 토큰 합계를 2~3배 높게 보여 주던 문제를 고쳤다. 이제 응답 하나를 한 번만 세므로 합계가 줄어든다. 저장된 합계는 대화 기록이 디스크에 남아 있는 날짜에 대해 보정된다.
+- `/usage` Stats가 Workflow 에이전트와, 대화 기록이 100MB를 넘는 세션의 시작 부분을 빼던 문제를 고쳤다.
+- API 키 없이 Console로 로그인한 경우 `/feedback`이 보고를 보내지 않고 파일로 저장하던 문제와, VS Code에서 세션 설문이 나타나지 않던 문제를 고쳤다.
+- Mac에서 `NODE_OPTIONS=--use-system-ca`로 연결이 실패하던 문제를 고쳤다. 이제 모든 OS에서 내장 인증서를 유지하며, `CLAUDE_CODE_CERT_STORE=system`을 설정한 경우만 예외다(anthropics/claude-code#91426).
+- `/config`의 푸시 알림 스위치가 기기 간에 서로의 값을 덮어쓰던 문제와, 로그인 만료 뒤 저장되지 않던 문제를 고쳤다. 저장에 실패하면 경고를 보여 준다.
+- 큐에 넣은 메시지가 IDE에서 다음 메시지용으로 선택해 둔 줄을 가져가던 문제를 고쳤다.
+- 링크를 거쳐 프로젝트 밖 파일로 가는 CLAUDE.md import가 묻지도 않고 빠지던 문제를 고쳤다(anthropics/claude-code#113267).
+- `--no-session-persistence`나 `CLAUDE_CODE_SKIP_PROMPT_HISTORY`를 쓰면 정상 종료 뒤에도 백그라운드 명령과 monitor 출력이 임시 폴더에 남던 문제를 고쳤다. 백그라운드 세션은 자기 출력을 유지한다.
+- fullscreen 모드에서 긴 프롬프트의 끝이 작업 목록 아래로 잘리던 문제를 고쳤다.
+- Claude가 작업 중일 때 첨부한 파일을 Claude Desktop의 Code 탭이 읽으려고 권한을 묻던 문제를 고쳤다.
+- Bash에 `PostToolUse` 훅이 돌 때 Claude Desktop의 Code 탭이 셸 명령으로 수정된 파일의 diff를 보여 주지 않던 문제와, 프로젝트의 `alwaysThinkingEnabled` 설정을 무시하는 경우가 있던 문제를 고쳤다.
+- 서드파티 프로바이더 토큰이 만료된 뒤 Claude Desktop에서 모델 전환이 실패하고 auto mode가 명령을 막던 문제를 고쳤다.
+- Linux: `wl-copy`가 설치된 Wayland에서 인증서나 Perl 코드 같은 일부 복사한 텍스트가 다른 앱에 붙여 넣어지지 않던 문제를 고쳤다.
+- Remote Control: 시작에 실패하면 돌아온 세션의 worktree와 push하지 않은 커밋이 지워지던 문제를 고쳤다. `WorktreeCreate` 훅이 만든 폴더도 남는다. 그 훅이 실패하면 폴더를 백업한 뒤 지운다.
+- Remote Control: `claude remote-control`이 제공하는 세션에서 보낸 파일이 Claude 모바일 앱에서 열리지 않던 문제를 고쳤다.
+- Remote Control: API 오류나 사용량 한도 뒤에 Claude 앱에서 세션이 유휴로 보이던 문제와, Claude Code가 조직의 필수 설정을 불러오지 못했는데도 계속 작업하는 것처럼 보이던 문제를 고쳤다.
+- Remote Control: `ALL_PROXY`만 설정했을 때의 오류를 고쳤다. `NO_PROXY`의 도메인 이름이 그 요청을 덮지 못하던 문제, 응답 없는 프록시 뒤에서 종료가 느리던 문제, 프록시 로그인의 `%` 하나가 시작을 막던 문제다.
+- Windows: 긴 명령이 거부되거나 시작하지 못하던 문제를 고쳤다. 긴 파일을 쓰는 명령처럼 약 30,000자를 넘는 Bash와 약 32,000자를 넘는 PowerShell이 해당한다.
+- Windows: git worktree가 수백 개인 저장소에서 auto mode가 "EMFILE: too many open files" 오류를 내던 문제를 고쳤다(2.1.348 회귀).
+- Windows: 상대 경로 `Read` deny 규칙이 있을 때 일부 Grep·Glob 검색이 주로 서브에이전트에서 "Refusing to search"로 실패하던 문제를 고쳤다.
+- Windows: 백그라운드 작업이나 큐에 넣은 프롬프트가 다음 턴을 시작할 때 Claude의 응답이 잠깐 사라지거나 늦게 보이던 문제를 고쳤다.
+- Windows: 회사 정책이 레지스트리 도구를 막은 PC에서 `/desktop`과 `claude --desktop`이 Claude Desktop이 설치되지 않았다고 하던 문제를 고쳤다.
+- `SubagentStop` 훅이 structured output을 막거나 `last_assistant_message`에서 읽게 하던 기능(2.1.353 추가)을 되돌렸다. 대신 `StructuredOutput`에 `PreToolUse` 훅을 쓴다.
+- `/goal`을 개선했다. 4,000자에서 8,000자까지 받고, 목표를 이루면 Claude가 더 빨리 멈추며, "or stop after 20 turns" 같은 한도만으로 목표가 끝났을 때는 그렇다고 알린다.
+- 사용자가 서브에이전트의 도구 호출을 거절한 뒤의 동작을 개선했다. 다른 방법을 찾을 가능성이 줄었다.
+- 요금제 사용량 한도 뒤에 재개된 서브에이전트를 개선했다. 이제 파일이 바뀌었을 수 있다고 알려 주므로, 기다리는 동안 사용자가 한 수정을 덮어쓸 가능성이 줄었다.
+- fullscreen 모드의 샌드박스 권한 프롬프트를 개선했다. 이제 키를 누르는 것 외에 선택지를 클릭해서도 답할 수 있다.
+- `/doctor prompt-audit`를 개선했다. 저장된 메모리를 검사하고, "sacrifice grammar"처럼 Claude의 글을 나쁘게 만드는 문체 규칙을 찾는다.
+- `/claude-api` 스킬을 Opus 5.6·Sonnet 5.6에 맞게 마이그레이션·프롬프트 작성 가이드와 함께 업데이트했다. Linux, WSL, macOS에서 `ant` CLI를 한 줄로 설치하는 방법도 제안한다.
+- Amazon Bedrock에서 `claude-opus-5-6` 같은 전체 모델 ID는 리전에 프로필이 없으면 `global.` 프로필로 갈 수 있다. 리전에 남으려면 `modelOverrides`에서 리전 프로필로 매핑한다.
+- Claude Platform on AWS, Claude Models on Google Cloud(Anthropic 관리형), Amazon Bedrock(Mantle)은 계정에 새 모델이 없으면 이전 Opus나 Sonnet으로 전환한다.
+- `enforceAvailableModels`는 목록이 이전 기본 모델은 허용하고 새 모델은 허용하지 않으면 첫 항목을 쓰지 않고 이전 기본 모델을 유지한다.
+- Amazon Bedrock, Google Cloud의 Agent Platform, Microsoft Foundry에서 `model: opus`, `sonnet`, `haiku`를 지정한 스킬과 명령은 세션이 쓰는 그 계열의 버전을 쓴다.
+- Google Cloud의 Agent Platform에서 5.6 모델은 5.5에 설정한 리전을 쓴다(그 리전에 5.6이 없으면 5.5에 남는다). `VERTEX_REGION_CLAUDE_5_6_OPUS` 또는 `VERTEX_REGION_CLAUDE_5_6_SONNET`을 설정하면 그 값을 쓴다.
+- Google Cloud의 Agent Platform 터미널에서 `/fast`는 fast로 돌릴 수 있는 곳에서 Opus 5.6으로 전환한다.
+- Google Cloud의 Agent Platform에서 Opus 5.5가 무시하던 `--settings`의 `"fastMode": true`가 이제 그곳에서 Opus 5.6을 두 배 가격의 fast로 돌린다(`global`, `us`, `eu` 리전. `-p`에서는 알림 없음).
+- (breaking) `sonnet`: `CLAUDE_CODE_EXTRA_BODY`가 thinking을 `disabled`나 `between_tools`로 설정하면 Sonnet 5.6이 오류를 낸다. 그 설정을 빼거나, `between_tools`를 받는 Sonnet 5.5로 고정한다.
+- Claude가 시작한 MCP 로그인이 다시 브라우저에서 끝난다. 2.1.353이 추가한 Claude Code 안의 두 번째 질문은 없어졌다.
+- `mcp_tool` 훅은 서버가 재시작하거나 연결이 계속 끊기면 막지 않고 재시도하므로 두 번 실행될 수 있다. 재시도가 실패할 때 막으려면 `"onFailure": "block"`을 설정한다.
+- 관리형 `PostToolUse` 훅이 실패한 도구 호출의 출력을 다시 쓰더라도 그 호출은 오류로 남는다. 훅이 실패를 성공으로 바꿀 수 없다.
+- betas를 끈 Bedrock 요청이나 스트림 실패 뒤의 요청은 최대 15분을 기다리고 재시도를 줄인다. `CLAUDE_CODE_RETRY_WATCHDOG`을 설정한 경우는 예외다. `CLAUDE_STREAM_IDLE_TIMEOUT_MS=300000`으로 되돌린다.
+- npm으로 설치한 플러그인은 npm 7 이상이 필요하다. `npm`을 감싸는 wrapper는 `NODE_OPTIONS`를 넘기고 같은 폴더에 머물러야 한다.
+- `forceLoginOrgUUID`: `forceRemoteSettingsRefresh`와 함께 쓰면 다른 조직으로 로그인한 일부 세션이 시작하지 않는다. `claude auth logout` 뒤 `claude auth login`을 실행한다.
+- `/rewind`에서 resume이나 `/branch` 이전의 프롬프트를 고르면 현재 권한 모드를 유지한다. plan mode 프롬프트는 여전히 plan mode를 켠다(anthropics/claude-code#104342).
+- @-mention은 프로젝트 밖으로 이어지는 일부 symlink를 뺀다. 첨부하려면 링크가 가리키는 파일에 `Read` allow 규칙을 추가한다.
+- 상태 요약과 `--bg` 이름은 `CLAUDE_CODE_EXTRA_BODY`에 설정된 `inference_geo`를 보낸다. small model(`ANTHROPIC_DEFAULT_HAIKU_MODEL`)이 Haiku 4.5이면 세션 모델을 쓴다.
+- 상세 beta tracing에서 `OTEL_LOG_ASSISTANT_RESPONSES=0`이면 요청 span에서 `response.model_output`도 뺀다. 이 속성을 유지하려면 설정을 지우거나 `1`로 설정한다.
+- Linux에서 GNOME이 동작 줄이기로 설정돼 있으면 대부분의 애니메이션이 멈춰 있다. 되살리려면 `/config`에서 "Reduce motion"을 끈다.
+- 클라우드와 Remote Control 세션은 시작할 때처럼 커넥터 목록이 갱신될 때 `workspace` 같은 예약된 이름의 커넥터를 건너뛴다. 쓰려면 커넥터 이름을 바꾼다.
+- Windows: 네트워크 공유로 연결되는 프로젝트 에이전트, 명령, `.mcp.json` 파일은 폴더를 신뢰한 뒤 불러온다.
+- 입력창 위의 "Sandbox blocked" 줄을 없앴다. 차단된 사이트는 차단된 명령 아래에 보이고, 백그라운드 명령 종료 알림에 그 수가 나온다.
+- Self-hosted runner: split index에서 workspace trust 없이 `git status`, `git diff` 등 git 읽기가 실패하던 문제를 고쳤다. `index.sparse`도 쓰는 경우는 예외다(2.1.353 회귀).
+- Self-hosted runner: 잘못된 git 설정 파일 등으로 `git --version`이 실패하거나 멈추면 시작할 때 git이 없는 것처럼 `found <none>`을 보고하던 문제를 고쳤다.
+- Self-hosted runner: 거부된 저장소 설정에 대한 오류가 파일과 항목을 밝힌다. 이전 문구에 맞춘 알림은 `[runner:session] repo-committed`를 찾도록 고친다.
+- Self-hosted runner: 기본 Opus와 Sonnet이 바뀐다. 접근 권한이나 quota가 없으면 세션이 실패하거나 멈추거나 모델이 바뀔 수 있다. `ANTHROPIC_DEFAULT_OPUS_MODEL`과 `ANTHROPIC_DEFAULT_SONNET_MODEL`을 모두 설정한다.
+- Self-hosted runner: 이 두 변수는 `claude-opus-5-6`을 이름으로 지정해 보낸 세션을 덮지 않는다. gateway에 그 모델이 없으면 추가하거나, runner 설정에 `"fallbackModel": ["claude-opus-5-5"]`를 설정한다.
+- [VSCode] 다른 창에 있을 때 Claude가 사용자를 기다리면 알리는 선택형 시스템 알림을 새 디자인에 추가했다(`claudeCode.systemNotifications`로 켠다).
+- [VSCode] `DISABLE_PROMPT_CACHING`이나 `DISABLE_PROMPT_CACHING_OPUS` 같은 모델별 변수가 prompt caching을 끄면 닫을 수 있는 경고를 추가했다.
+- [VSCode] 메시지 상자에서 숫자 키로 권한 프롬프트에 답하지 못하던 문제를 고쳤다. 숫자를 입력한 뒤 Enter로 확정한다(anthropics/claude-code#117825, anthropics/claude-code#118211).
+- [VSCode] 터미널 diff를 저장해 수락할 때 Claude의 수정이나 파일에 입력해 두고 저장하지 않은 텍스트를 잃던 경우를 고쳤다.
+- [VSCode] VS Code가 크래시하거나 닫았다 다시 열면 사이드바에서 보내지 않은 프롬프트가 사라지는 경우가 있던 문제를 고쳤다.
+- [VSCode] rewind한 원래 세션에서 Claude가 rewind한 프롬프트를 끝내거나, 백그라운드 작업이 끝날 때 rewind한 수정을 다시 하던 문제를 고쳤다.
+- [VSCode] 창을 다시 불러온 뒤 Rewind 목록에서 compaction 이전 프롬프트가 빠지던 문제("Show older messages" 참고)와, `/compact` 직후 rewind·fork가 스킬과 `/goal`을 잃던 문제를 고쳤다.
+- [VSCode] 세션 첫 프롬프트에서 rewind·fork하면 plan mode가 사라지던 문제와, 보내지 않은 메시지가 있는 새 세션을 다시 불러오거나 다른 창으로 옮기면 auto mode로 바뀌던 문제를 고쳤다.
+- [VSCode] 위로 스크롤한 뒤 권한 프롬프트나 질문에 답하면 채팅이 끝으로 튀던 문제와, 명령이 끝날 때 새 디자인이 읽던 위치에서 벗어나던 문제를 고쳤다.
+- [VSCode] 새 디자인을 끈 상태에서 실패한 요청이 재시도를 기다리는 중이라는 표시가 패널에 없던 문제를 고쳤다.
+- [VSCode] 차단된 명령 아래의 샌드박스 질문을 개선했다. 질문에 포커스가 있을 때 입력한 텍스트가 메시지 상자로 가고, 질문이 닫혀도 사라지지 않는다.
+- [VSCode] 에디터 탭의 Session history는 Claude가 작업 중일 때 고른 세션을 새 탭에서 연다. 그래서 그 탭을 닫아도 작업이 멈추지 않는다.
+- [VSCode] 새 디자인의 채팅 텍스트는 더 진한 색 대신 테마의 텍스트 색을 쓰고, 굵은 글씨는 한 단계 더 진하게 보인다(anthropics/claude-code#118341).
+- [Remote Control] 컴퓨터가 몇 시간 잠든 동안 열었던 일부 세션이 영영 끝나던 문제를 고쳤다. 이제 컴퓨터가 깨어나면 계속할 수 있다.
+- [Code Review] Code Review 관리자 설정에 저장소별 선택형 월 지출 한도를 추가했다. 저장소마다 기본값을 정하거나 한 저장소에만 한도를 걸어, 바쁜 저장소 하나가 예산을 다 쓰지 않게 한다.
