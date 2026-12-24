@@ -12,6 +12,7 @@ const RULES = [
   { re: /^agy-cli-v(?<ver>\d+\.\d+\.\d+)\.md$/, product: 'agy', channel: 'cli' },
   { re: /^agy-model-(?<slug>[a-z0-9.-]+)\.md$/, product: 'agy', channel: 'cli', kind: 'model' },
   { re: /^agy-app-v(?<ver>\d+\.\d+\.\d+)\.md$/, product: 'agy', channel: 'app' },
+  { re: /^tripo-api-(?<key>[\w.-]+)\.md$/, product: 'tripo', channel: 'api' },
 ];
 
 export function classify(f) {
@@ -43,7 +44,8 @@ export async function listEntries(dir) {
       version: g.ver || null,
       name: rule.kind === 'model' ? (pick(md, /^#\s+Antigravity 모델 출시:\s*(.+)$/m) || g.slug) : null,
       title: pick(md, /^#\s+(.+)$/m),
-      date: pick(md, />\s*배포일[:\s]*([0-9]{4}-[0-9]{2}-[0-9]{2})/) || pick(md, />\s*작성일[:\s]*([0-9]{4}-[0-9]{2}-[0-9]{2})/),
+      // Tripo 처럼 원문 날짜가 월 단위뿐이면 배포일을 "2026-12" 로 둔다
+      date: pick(md, />\s*배포일[:\s]*([0-9]{4}-[0-9]{2}-[0-9]{2})/) || pick(md, />\s*배포일[:\s]*([0-9]{4}-[0-9]{2})\b/) || pick(md, />\s*작성일[:\s]*([0-9]{4}-[0-9]{2}-[0-9]{2})/),
       keyword: pick(md, /##.*핵심 키워드[\s\S]*?\n\*\*"([^"]+)"\*\*/),
     });
   }

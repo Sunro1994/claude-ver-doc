@@ -32,6 +32,12 @@ const PRODUCTS = {
       app: { label: '앱', link: `${AGY_CHANGELOG}?tab=hub` },
     },
   },
+  tripo: {
+    label: 'Tripo',
+    channels: {
+      api: { label: 'API', link: 'https://developers.tripo3d.com/en/docs/changelog' },
+    },
+  },
 };
 
 const MOBILE = window.matchMedia('(max-width: 768px)');
@@ -240,7 +246,7 @@ async function selectVersion(file) {
 const GUIDE_KEY = 'guideSeen-v1';
 const GUIDE_STEPS = [
   { targets: ['#productTabs', '#channelTabs'], place: 'right',
-    text: 'Claude, Codex, Antigravity 패치 내역을 확인할 수 있어요. 제품을 고른 뒤 아래에서 분류(CLI · 앱 등)를 고르세요.' },
+    text: 'Claude, Codex, Antigravity, Tripo 패치 내역을 확인할 수 있어요. 제품을 고른 뒤 아래에서 분류(CLI · 앱 등)를 고르세요.' },
   { targets: ['#bulk'], place: 'below',
     text: '날짜를 고른 뒤 "이 날짜 전체"로 그날 자료를 한 번에 받거나, "전체 받기"로 모든 자료를 받을 수 있어요.' },
   { targets: ['#sidebar footer'], place: 'right',

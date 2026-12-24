@@ -11,6 +11,7 @@
 | Codex | 모바일 | `codex-mobile-<날짜>.md` |
 | Antigravity | CLI | `agy-cli-v<버전>.md`, `agy-model-<이름>.md` |
 | Antigravity | 앱 | `agy-app-v<버전>.md` |
+| Tripo | API | `tripo-api-<월>-<제목>.md` (날짜는 월 단위) |
 
 글은 `~/.claude/skills/claude-changelog-sync/daily-sync.sh` 가 매일 10:00 만들고 push 한다.
 
